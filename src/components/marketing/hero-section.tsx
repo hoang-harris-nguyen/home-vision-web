@@ -18,7 +18,6 @@ export function HeroSection() {
             </a>
             <a className={styles.secondaryLink} href="#vi-du">
               Xem brief mẫu
-              <span aria-hidden="true">↗</span>
             </a>
           </div>
         </div>
