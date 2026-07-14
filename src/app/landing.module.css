@@ -244,6 +244,10 @@
     height: 68px;
   }
 
+  .headerInner {
+    gap: 12px;
+  }
+
   .mainNav {
     display: none;
   }
@@ -291,5 +295,20 @@
     width: 226%;
     object-position: 58% center;
     transform: translateX(-43%);
+  }
+}
+
+@media (max-width: 380px) {
+  .headerInner {
+    gap: 8px;
+  }
+
+  .brandLogo {
+    width: 76px;
+  }
+
+  .headerCta {
+    padding-inline: 8px;
+    font-size: 10px;
   }
 }

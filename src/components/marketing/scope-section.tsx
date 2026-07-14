@@ -11,7 +11,7 @@ const explorerItems = [
   },
   {
     title: "Điểm chưa thống nhất",
-    body: "Nhìn thấy một conflict hoặc thông tin còn thiếu trước khi thiết kế.",
+    body: "Nhìn thấy một điểm chưa thống nhất hoặc thông tin còn thiếu trước khi thiết kế.",
   },
   {
     title: "Concept đầu tiên",
@@ -39,8 +39,9 @@ export function ScopeSection() {
           <div>
             <h2 id="scope-title">Bắt đầu miễn phí để biết điều gì cần làm rõ.</h2>
             <p>
-              Free Explorer tập trung vào những quyết định đầu tiên, đủ để gia
-              đình nhận ra Home Vision có phù hợp với dự án của mình hay không.
+              Gói khám phá miễn phí (Free Explorer) tập trung vào những quyết
+              định đầu tiên, đủ để gia đình nhận ra Home Vision có phù hợp với
+              dự án của mình hay không.
             </p>
           </div>
           <div className={styles.explorerGrid}>

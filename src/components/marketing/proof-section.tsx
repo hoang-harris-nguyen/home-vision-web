@@ -3,7 +3,7 @@ import styles from "@/app/landing-sections.module.css";
 
 const proofItems = [
   "Tóm tắt nhu cầu và ưu tiên của gia đình",
-  "Recommendation có căn cứ, lợi ích và trade-off",
+  "Gợi ý có căn cứ, lợi ích và điểm đánh đổi",
   "Điểm còn mâu thuẫn hoặc thiếu thông tin",
   "Concept bố trí và moodboard để cùng thảo luận",
 ];

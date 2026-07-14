@@ -11,7 +11,7 @@ export function FinalCtaSection() {
             <h2>Bắt đầu từ việc hiểu rõ điều gia đình bạn thực sự cần.</h2>
             <div>
               <Link className={styles.closingButton} href="/bat-dau">
-                Bắt đầu Home DNA
+                Bắt đầu Home DNA miễn phí
               </Link>
               <p>Concept để thảo luận. Không phải bản vẽ thi công.</p>
             </div>

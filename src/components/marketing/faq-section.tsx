@@ -32,7 +32,7 @@ export const faqItems = [
       "Phiên bản đầu không yêu cầu địa chỉ chính xác, giấy tờ đất, thu nhập chính xác hoặc ảnh thành viên. Bạn có thể xem, xuất và yêu cầu xóa dữ liệu dự án. Dữ liệu không dùng để huấn luyện theo mặc định.",
   },
   {
-    question: "Free Explorer bao gồm những gì?",
+    question: "Gói khám phá miễn phí bao gồm những gì?",
     answer:
       "Bạn có thể bắt đầu Home DNA, xem mức ưu tiên, một gợi ý được giải thích, một điểm còn mâu thuẫn hoặc thiếu thông tin và concept đầu tiên để đánh giá mức độ phù hợp.",
   },

@@ -23,9 +23,9 @@ export function MarketingHeader() {
           <a href="#vi-du">Brief mẫu</a>
           <a href="#cau-hoi">Câu hỏi</a>
         </nav>
-        <a className={styles.headerCta} href="#bat-dau">
-          Bắt đầu Home DNA
-        </a>
+        <Link className={styles.headerCta} href="/bat-dau">
+          Bắt đầu Home DNA miễn phí
+        </Link>
       </div>
     </header>
   );

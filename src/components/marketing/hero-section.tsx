@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import styles from "@/app/landing.module.css";
 
 export function HeroSection() {
@@ -15,9 +16,9 @@ export function HeroSection() {
             ràng với kiến trúc sư.
           </p>
           <div className={styles.heroActions}>
-            <a className={styles.primaryButton} href="#bat-dau">
-              Bắt đầu Home DNA
-            </a>
+            <Link className={styles.primaryButton} href="/bat-dau">
+              Bắt đầu Home DNA miễn phí
+            </Link>
             <a className={styles.secondaryLink} href="#vi-du">
               Xem brief mẫu
             </a>

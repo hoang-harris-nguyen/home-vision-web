@@ -11,7 +11,7 @@ const processItems = [
   },
   {
     title: "Mang concept đi thảo luận",
-    body: "Brief tổng hợp nhu cầu, giả định và trade-off để gia đình trao đổi rõ ràng hơn với kiến trúc sư.",
+    body: "Brief tổng hợp nhu cầu, giả định và điểm đánh đổi để gia đình trao đổi rõ ràng hơn với kiến trúc sư.",
   },
 ];
 

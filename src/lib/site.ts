@@ -8,4 +8,4 @@ export const siteTitle =
   "Chuẩn bị nhu cầu trước khi thiết kế nhà | Home Vision";
 
 export const siteDescription =
-  "Home Vision giúp gia đình lần đầu xây nhà phố xác định nhu cầu, thống nhất ưu tiên và chuẩn bị concept trước khi làm việc với kiến trúc sư.";
+  "Home Vision giúp gia đình lần đầu xây nhà phố làm rõ nhu cầu, thống nhất ưu tiên và chuẩn bị concept để trao đổi với kiến trúc sư trước khi bắt đầu thiết kế.";
