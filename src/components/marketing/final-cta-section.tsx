@@ -33,8 +33,8 @@ export function FinalCtaSection() {
           <nav aria-label="Điều hướng cuối trang">
             <a href="#cach-hoat-dong">Cách hoạt động</a>
             <a href="#vi-du">Brief mẫu</a>
-            <Link href="/quyen-rieng-tu">Quyền riêng tư</Link>
-            <Link href="/dieu-khoan">Điều khoản</Link>
+            <a href="#pham-vi">Phạm vi và dữ liệu</a>
+            <a href="#cau-hoi">Câu hỏi</a>
           </nav>
           <p>© 2026 Home Vision. Chuẩn bị rõ trước khi thiết kế nhà.</p>
         </div>

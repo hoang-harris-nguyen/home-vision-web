@@ -1,0 +1,26 @@
+# Home Vision
+
+Home Vision is a Vietnamese-first pre-architecture planning web product for families preparing to build their first townhouse.
+
+## What Home Vision does
+
+- Helps family members clarify household needs, priorities, constraints, and unresolved conflicts.
+- Creates a Home Vision Brief with an explainable concept, assumptions, recommendations, and trade-offs.
+- Supports families who already have land and families who are still looking for land.
+- Keeps the boundary between planning concepts and professional technical design visible.
+
+## Who it is for
+
+Vietnamese families preparing for a first townhouse project, especially when multiple family members need to align before meeting an architect.
+
+## Important boundary
+
+Home Vision does not replace architects or engineers. It does not produce construction drawings. All site, legal, structural, engineering, and construction decisions require qualified professionals.
+
+## Key page
+
+- [Home Vision landing page](https://homevision.vn/): Product overview, process, sample brief, scope, limitations, and frequently asked questions.
+
+## Language
+
+The primary public language is Vietnamese.

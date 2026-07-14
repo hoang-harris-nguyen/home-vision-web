@@ -31,6 +31,7 @@ export function ScopeSection() {
   return (
     <section
       className={`${styles.section} ${styles.paperSection}`}
+      id="pham-vi"
       aria-labelledby="scope-title"
     >
       <div className={`${styles.container} ${styles.scopeGrid}`}>

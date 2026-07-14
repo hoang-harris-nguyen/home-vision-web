@@ -8,11 +8,13 @@ import { ProblemSection } from "@/components/marketing/problem-section";
 import { ProcessSection } from "@/components/marketing/process-section";
 import { ProofSection } from "@/components/marketing/proof-section";
 import { ScopeSection } from "@/components/marketing/scope-section";
+import { SeoJsonLd } from "@/components/marketing/seo-json-ld";
 import styles from "./landing.module.css";
 
 export default function Home() {
   return (
     <div className={styles.pageShell}>
+      <SeoJsonLd />
       <MarketingHeader />
       <main id="noi-dung-chinh">
         <HeroSection />

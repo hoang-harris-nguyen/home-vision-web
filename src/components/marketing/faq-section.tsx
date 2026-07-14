@@ -1,6 +1,6 @@
 import styles from "@/app/landing-sections.module.css";
 
-const questions = [
+export const faqItems = [
   {
     question: "Home Vision có thay thế kiến trúc sư không?",
     answer:
@@ -59,7 +59,7 @@ export function FaqSection() {
           </p>
         </div>
         <div className={styles.faqList}>
-          {questions.map((item) => (
+          {faqItems.map((item) => (
             <details key={item.question}>
               <summary>{item.question}</summary>
               <p>{item.answer}</p>
