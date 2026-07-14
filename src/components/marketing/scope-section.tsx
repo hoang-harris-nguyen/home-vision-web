@@ -6,7 +6,7 @@ const explorerItems = [
     body: "Một bản tổng hợp điều gia đình cần, muốn và sẵn sàng đánh đổi.",
   },
   {
-    title: "Recommendation có giải thích",
+    title: "Gợi ý có giải thích",
     body: "Mỗi gợi ý đi cùng căn cứ, lợi ích và điểm cần cân nhắc.",
   },
   {

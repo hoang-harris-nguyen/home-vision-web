@@ -19,7 +19,7 @@ export const faqItems = [
   {
     question: "Home Vision khác ChatGPT hoặc ảnh Pinterest thế nào?",
     answer:
-      "Ảnh tham khảo giúp nói về phong cách, còn công cụ trò chuyện chung có thể tóm tắt ý tưởng. Home Vision tập trung lưu nhu cầu có cấu trúc, chỉ ra conflict, giải thích recommendation và giữ lại quyết định qua các lần thay đổi.",
+      "Ảnh tham khảo giúp nói về phong cách, còn công cụ trò chuyện chung có thể tóm tắt ý tưởng. Home Vision tập trung lưu nhu cầu có cấu trúc, chỉ ra điểm chưa thống nhất, giải thích căn cứ của từng gợi ý và giữ lại quyết định qua các lần thay đổi.",
   },
   {
     question: "Tôi cần chuẩn bị thông tin gì?",
@@ -34,7 +34,7 @@ export const faqItems = [
   {
     question: "Free Explorer bao gồm những gì?",
     answer:
-      "Bạn có thể bắt đầu Home DNA, xem mức ưu tiên, một recommendation được giải thích, một điểm còn mâu thuẫn hoặc thiếu thông tin và concept đầu tiên để đánh giá mức độ phù hợp.",
+      "Bạn có thể bắt đầu Home DNA, xem mức ưu tiên, một gợi ý được giải thích, một điểm còn mâu thuẫn hoặc thiếu thông tin và concept đầu tiên để đánh giá mức độ phù hợp.",
   },
   {
     question: "Hiện Home Vision hỗ trợ loại nhà nào?",

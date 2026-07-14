@@ -7,7 +7,7 @@ const processItems = [
   },
   {
     title: "Nhìn rõ điều quan trọng",
-    body: "Home DNA nhóm các nhu cầu, chỉ ra điểm còn mâu thuẫn và giải thích căn cứ của từng recommendation.",
+    body: "Home DNA nhóm các nhu cầu, chỉ ra điểm còn mâu thuẫn và giải thích căn cứ của từng gợi ý.",
   },
   {
     title: "Mang concept đi thảo luận",

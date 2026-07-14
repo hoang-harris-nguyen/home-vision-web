@@ -6,11 +6,13 @@ export function HeroSection() {
     <section className={styles.hero} aria-labelledby="hero-title">
       <div className={styles.heroInner}>
         <div className={styles.heroCopy}>
-          <p className={styles.eyebrow}>Chuẩn bị trước khi thiết kế</p>
+          <p className={styles.eyebrow}>
+            Dành cho gia đình chuẩn bị xây nhà phố
+          </p>
           <h1 id="hero-title">Hiểu rõ trước khi thiết kế nhà.</h1>
           <p className={styles.heroLead}>
-            Home Vision giúp gia đình thống nhất nhu cầu và chuẩn bị concept để
-            trao đổi rõ ràng với kiến trúc sư.
+            Giúp gia đình thống nhất nhu cầu và chuẩn bị concept để trao đổi rõ
+            ràng với kiến trúc sư.
           </p>
           <div className={styles.heroActions}>
             <a className={styles.primaryButton} href="#bat-dau">
@@ -35,7 +37,8 @@ export function HeroSection() {
             />
           </div>
           <figcaption>
-            Concept để thảo luận. Không phải bản vẽ thi công.
+            Brief mẫu từ dữ liệu minh họa. Concept để thảo luận, không phải bản
+            vẽ thi công.
           </figcaption>
         </figure>
       </div>
