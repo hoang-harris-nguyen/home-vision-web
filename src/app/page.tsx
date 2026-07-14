@@ -1,5 +1,9 @@
 import { HeroSection } from "@/components/marketing/hero-section";
 import { MarketingHeader } from "@/components/marketing/marketing-header";
+import { PathsSection } from "@/components/marketing/paths-section";
+import { ProblemSection } from "@/components/marketing/problem-section";
+import { ProcessSection } from "@/components/marketing/process-section";
+import { ProofSection } from "@/components/marketing/proof-section";
 import styles from "./landing.module.css";
 
 export default function Home() {
@@ -8,6 +12,10 @@ export default function Home() {
       <MarketingHeader />
       <main id="noi-dung-chinh">
         <HeroSection />
+        <ProblemSection />
+        <ProcessSection />
+        <PathsSection />
+        <ProofSection />
       </main>
     </div>
   );
