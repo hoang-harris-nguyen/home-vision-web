@@ -8,7 +8,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: new Date("2026-07-14"),
       changeFrequency: "monthly",
       priority: 1,
-      images: [new URL("/images/home-vision-brief-review.png", siteUrl).toString()],
+      images: [
+        new URL(
+          "/images/home-vision-brief-nhu-cau-nha-pho.png",
+          siteUrl,
+        ).toString(),
+      ],
     },
   ];
 }
