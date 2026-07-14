@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 144" role="img" aria-labelledby="title desc">
+  <title id="title">Home Vision reversed logo</title>
+  <desc id="desc">Open Frame and stacked wordmark for black backgrounds.</desc>
+  <g transform="translate(16 40)" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M25 0H0v22M39 0h25v22M64 42v22H39M25 64H0V42"/>
+    <path d="M8 32h48"/>
+  </g>
+  <circle cx="48" cy="72" r="4" fill="#FFFFFF"/>
+  <g fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-weight="800">
+    <text x="112" y="53" font-size="42" letter-spacing="-1.8">HOME</text>
+    <text x="112" y="120" font-size="42" letter-spacing="-1.8">VISION</text>
+  </g>
+  <text x="114" y="78" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" letter-spacing="3.1">CLARITY BEFORE DESIGN</text>
+</svg>

@@ -1,0 +1,297 @@
+.pageShell {
+  min-height: 100dvh;
+  overflow: clip;
+}
+
+.siteHeader {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  height: 72px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--canvas) 94%, transparent);
+  backdrop-filter: blur(16px);
+}
+
+.skipLink {
+  position: fixed;
+  z-index: 50;
+  top: 12px;
+  left: 12px;
+  transform: translateY(-150%);
+  background: var(--ink);
+  color: var(--inverse);
+  padding: 10px 14px;
+  text-decoration: none;
+}
+
+.skipLink:focus {
+  transform: translateY(0);
+}
+
+.headerInner,
+.heroInner {
+  width: min(calc(100% - 64px), 1320px);
+  margin-inline: auto;
+}
+
+.headerInner {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  gap: 28px;
+}
+
+.brandLink {
+  display: inline-flex;
+  align-items: center;
+}
+
+.brandLogo {
+  width: 112px;
+  height: auto;
+}
+
+.mainNav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-left: auto;
+  font-size: 13px;
+}
+
+.mainNav a,
+.secondaryLink {
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
+}
+
+.mainNav a {
+  text-decoration: none;
+}
+
+.mainNav a:hover,
+.secondaryLink:hover {
+  text-decoration: underline;
+}
+
+.headerCta,
+.primaryButton {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--inverse);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 160ms ease, background-color 160ms ease,
+    color 160ms ease;
+}
+
+.headerCta {
+  padding-inline: 18px;
+}
+
+.headerCta:hover,
+.primaryButton:hover {
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+.headerCta:active,
+.primaryButton:active {
+  transform: translateY(1px);
+}
+
+.hero {
+  min-height: calc(100dvh - 72px);
+  display: grid;
+  align-items: center;
+  padding-block: 56px;
+}
+
+.heroInner {
+  display: grid;
+  grid-template-columns: minmax(0, 6.2fr) minmax(480px, 5.8fr);
+  align-items: center;
+  gap: clamp(48px, 6vw, 88px);
+}
+
+.heroCopy {
+  display: grid;
+  align-content: center;
+  gap: 26px;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.heroCopy h1 {
+  max-width: 760px;
+  margin: 0;
+  font-size: clamp(3.35rem, 5.25vw, 5.15rem);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.025;
+}
+
+.heroLead {
+  max-width: 590px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+.heroActions {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.primaryButton {
+  padding-inline: 22px;
+}
+
+.secondaryLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.heroProof {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+}
+
+.productFrame {
+  aspect-ratio: 4 / 4.65;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  box-shadow: 0 28px 80px var(--shadow);
+}
+
+.heroImage {
+  width: 169%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  object-position: 56% center;
+  transform: translateX(-30%);
+  filter: saturate(0.9) contrast(1.02);
+}
+
+.heroProof figcaption {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  left: 18px;
+  border-radius: 4px;
+  background: #121310;
+  color: #ffffff;
+  padding: 14px 16px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (prefers-color-scheme: dark) {
+  .brandLogo {
+    filter: invert(1);
+  }
+}
+
+@media (max-width: 960px) {
+  .hero {
+    min-height: auto;
+    padding-block: 64px 88px;
+  }
+
+  .heroInner {
+    grid-template-columns: 1fr;
+    gap: 52px;
+  }
+
+  .heroCopy h1 {
+    max-width: 780px;
+  }
+
+  .heroProof {
+    max-width: 720px;
+  }
+}
+
+@media (max-width: 680px) {
+  .headerInner,
+  .heroInner {
+    width: min(calc(100% - 36px), 1320px);
+  }
+
+  .siteHeader {
+    height: 68px;
+  }
+
+  .mainNav {
+    display: none;
+  }
+
+  .headerCta {
+    margin-left: auto;
+    min-height: 40px;
+    padding-inline: 12px;
+    font-size: 11px;
+  }
+
+  .brandLogo {
+    width: 94px;
+  }
+
+  .hero {
+    padding-block: 44px 72px;
+  }
+
+  .heroCopy {
+    gap: 22px;
+  }
+
+  .heroCopy h1 {
+    font-size: clamp(2.35rem, 10.4vw, 3rem);
+    letter-spacing: -0.04em;
+    line-height: 1.075;
+  }
+
+  .heroLead {
+    font-size: 16px;
+    line-height: 1.65;
+  }
+
+  .heroActions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .productFrame {
+    aspect-ratio: 4 / 5.1;
+  }
+
+  .heroImage {
+    width: 226%;
+    object-position: 58% center;
+    transform: translateX(-43%);
+  }
+}
