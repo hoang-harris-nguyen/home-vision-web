@@ -25,6 +25,7 @@ export function ReadinessCheck() {
   const [error, setError] = useState("");
   const [hydrated, setHydrated] = useState(false);
   const focusTargetRef = useRef<HTMLElement | null>(null);
+  const shouldMoveFocusRef = useRef(false);
 
   useEffect(() => {
     const restoreTimer = window.setTimeout(() => {
@@ -58,8 +59,13 @@ export function ReadinessCheck() {
   useEffect(() => {
     if (!hydrated) return;
     sessionStorage.setItem(sessionKey, JSON.stringify({ step, answers }));
+  }, [answers, hydrated, step]);
+
+  useEffect(() => {
+    if (!shouldMoveFocusRef.current) return;
+    shouldMoveFocusRef.current = false;
     focusTargetRef.current?.focus();
-  }, [answers, hydrated, outcome, step]);
+  }, [outcome, step]);
 
   const question = readinessQuestions[step];
   const selectedValue = answers[question.id];
@@ -80,24 +86,29 @@ export function ReadinessCheck() {
 
     const result = evaluateReadiness(answers);
     if (result.status !== "incomplete") {
+      shouldMoveFocusRef.current = true;
       setOutcome(result);
       return;
     }
 
+    shouldMoveFocusRef.current = true;
     setStep((current) => Math.min(current + 1, readinessQuestions.length - 1));
   }
 
   function goBack() {
     setError("");
     if (outcome) {
+      shouldMoveFocusRef.current = true;
       setOutcome(null);
       return;
     }
+    shouldMoveFocusRef.current = true;
     setStep((current) => Math.max(0, current - 1));
   }
 
   function restart() {
     sessionStorage.removeItem(sessionKey);
+    shouldMoveFocusRef.current = true;
     setAnswers({});
     setOutcome(null);
     setError("");

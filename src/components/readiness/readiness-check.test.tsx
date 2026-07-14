@@ -12,7 +12,12 @@ describe("ReadinessCheck", () => {
   it("moves through the three questions and keeps answers when going back", async () => {
     render(<ReadinessCheck />);
 
-    fireEvent.click(screen.getByRole("radio", { name: "Nhà phố" }));
+    const homeTypeRadio = screen.getByRole("radio", { name: "Nhà phố" });
+    homeTypeRadio.focus();
+    fireEvent.click(homeTypeRadio);
+
+    expect(document.activeElement).toBe(homeTypeRadio);
+
     fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
 
     const stageLegend = screen.getByText("Bạn đang ở giai đoạn nào?");
