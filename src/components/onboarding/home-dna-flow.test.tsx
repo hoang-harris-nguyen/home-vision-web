@@ -89,3 +89,100 @@ describe("HomeDnaFlow family and lifestyle stages", () => {
     ).toBeTruthy();
   });
 });
+
+describe("HomeDnaFlow priority stage", () => {
+  afterEach(cleanup);
+
+  beforeEach(() => {
+    sessionStorage.clear();
+  });
+
+  async function reachPriorities() {
+    render(<HomeDnaFlow />);
+    fireEvent.click(screen.getByRole("radio", { name: "3–4 người" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Nấu ăn thường xuyên/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
+    await screen.findByRole("heading", { name: "Điều quan trọng" });
+  }
+
+  it("collects three to five candidates before ordered Top 3 classification", async () => {
+    await reachPriorities();
+
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: "Không gian sinh hoạt chung" }),
+    );
+    fireEvent.click(screen.getByRole("checkbox", { name: "Lưu trữ gọn gàng" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Riêng tư khi cần" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Ánh sáng tự nhiên" }));
+    expect(screen.getByText("4/5 đã chọn")).toBeTruthy();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Sắp xếp và phân loại" }),
+    );
+    const classifyHeading = screen.getByRole("heading", {
+      name: "Chọn top 3 và mức linh hoạt",
+    });
+    await waitFor(() => expect(document.activeElement).toBe(classifyHeading));
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Chọn Không gian sinh hoạt chung vào Top 3",
+      }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Chọn Riêng tư khi cần vào Top 3" }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Chọn Ánh sáng tự nhiên vào Top 3" }),
+    );
+    expect(screen.getByText("Top 1")).toBeTruthy();
+    expect(screen.getByText("Top 2")).toBeTruthy();
+    expect(screen.getByText("Top 3")).toBeTruthy();
+
+    fireEvent.change(
+      screen.getByRole("combobox", {
+        name: "Mức linh hoạt của Không gian sinh hoạt chung",
+      }),
+      { target: { value: "MUST_KEEP" } },
+    );
+    for (const priority of [
+      "Lưu trữ gọn gàng",
+      "Riêng tư khi cần",
+      "Ánh sáng tự nhiên",
+    ]) {
+      fireEvent.change(
+        screen.getByRole("combobox", { name: `Mức linh hoạt của ${priority}` }),
+        { target: { value: priority === "Ánh sáng tự nhiên" ? "UNKNOWN" : "FLEXIBLE" } },
+      );
+    }
+
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
+    expect(
+      screen.getByRole("heading", { name: "Khu đất và phạm vi" }),
+    ).toBeTruthy();
+  });
+
+  it("keeps classification guidance tied to its field group", async () => {
+    await reachPriorities();
+    for (const priority of [
+      "Không gian sinh hoạt chung",
+      "Riêng tư khi cần",
+      "Ánh sáng tự nhiên",
+    ]) {
+      fireEvent.click(screen.getByRole("checkbox", { name: priority }));
+    }
+    fireEvent.click(
+      screen.getByRole("button", { name: "Sắp xếp và phân loại" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
+
+    const error = screen.getByRole("alert");
+    expect(error.textContent).toContain("Chọn đúng ba ưu tiên chính");
+    expect(
+      screen
+        .getByRole("group", { name: "Top 3 và mức linh hoạt" })
+        .getAttribute("aria-describedby"),
+    ).toBe(error.id);
+  });
+});

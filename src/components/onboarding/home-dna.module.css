@@ -232,6 +232,69 @@
   font-weight: 650;
 }
 
+.priorityList {
+  display: grid;
+  gap: 10px;
+}
+
+.priorityRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px 170px;
+  gap: 12px;
+  align-items: center;
+  border: 1px solid var(--soft-line);
+  padding: 12px;
+}
+
+.priorityRow > strong {
+  font-size: 13px;
+}
+
+.rankButton,
+.rankSelected {
+  min-height: 40px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.rankSelected {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--inverse);
+}
+
+.rankButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.statusField {
+  display: grid;
+  gap: 5px;
+}
+
+.statusField > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.statusField select {
+  min-height: 40px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 8px;
+  font: inherit;
+  font-size: 11px;
+}
+
 .error {
   min-height: 22px;
   margin: 18px 0 0;
@@ -400,6 +463,13 @@
 }
 
 @media (max-width: 700px) {
+  .priorityRow {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .priorityRow > strong {
+    grid-column: 1 / -1;
+  }
   .stageNav li {
     font-size: 0;
   }

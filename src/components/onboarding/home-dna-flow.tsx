@@ -6,12 +6,14 @@ import { ConceptBoundary } from "@/components/project-flow/concept-boundary";
 import { ProjectFlowShell } from "@/components/project-flow/project-flow-shell";
 import { stageNames } from "./home-dna-content";
 import { HomeDnaStageFields } from "./home-dna-stage-fields";
+import { HomeDnaPriorityStage } from "./home-dna-priority-stage";
 import {
   buildHomeDnaSummary,
   validateHomeDnaStage,
   type HomeDnaAnswers,
   type HomeDnaStage,
   type HomeDnaValidation,
+  type PrioritySubstep,
 } from "./home-dna-model";
 import { parseStoredHomeDna } from "./home-dna-storage";
 import styles from "./home-dna.module.css";
@@ -66,9 +68,18 @@ export function HomeDnaFlow({ projectId = "demo-townhouse" }: HomeDnaFlowProps) 
     null,
   );
   const [hydrated, setHydrated] = useState(false);
+  const [prioritySubstep, setPrioritySubstep] =
+    useState<PrioritySubstep>("SELECT");
   const headingRef = useRef<HTMLHeadingElement>(null);
   const currentStage = stages[step];
-  const copy = stageCopy[currentStage];
+  const copy =
+    currentStage === "priorities" && prioritySubstep === "CLASSIFY"
+      ? {
+          eyebrow: "Home DNA · Chặng 3/5 · Bước 2/2",
+          title: "Chọn top 3 và mức linh hoạt",
+          intro: "Thứ tự và mức linh hoạt là hai quyết định riêng biệt.",
+        }
+      : stageCopy[currentStage];
   const summary = buildHomeDnaSummary(answers);
 
   useEffect(() => {
@@ -107,9 +118,19 @@ export function HomeDnaFlow({ projectId = "demo-townhouse" }: HomeDnaFlowProps) 
 
   function handleNext(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const validation = validateHomeDnaStage(currentStage, answers);
+    const validation = validateHomeDnaStage(
+      currentStage,
+      answers,
+      currentStage === "priorities" ? prioritySubstep : undefined,
+    );
     if (!validation.valid) {
       setError(validation);
+      return;
+    }
+    if (currentStage === "priorities" && prioritySubstep === "SELECT") {
+      setPrioritySubstep("CLASSIFY");
+      setError(null);
+      window.setTimeout(() => headingRef.current?.focus(), 0);
       return;
     }
     if (currentStage === "review") return;
@@ -184,13 +205,23 @@ export function HomeDnaFlow({ projectId = "demo-townhouse" }: HomeDnaFlowProps) 
         </header>
 
         <form onSubmit={handleNext} noValidate>
-          <HomeDnaStageFields
-            stage={currentStage}
-            answers={answers}
-            setAnswer={setAnswer}
-            errorField={error?.field}
-            errorId="home-dna-stage-error"
-          />
+          {currentStage === "priorities" ? (
+            <HomeDnaPriorityStage
+              answers={answers}
+              substep={prioritySubstep}
+              setAnswer={setAnswer}
+              errorField={error?.field}
+              errorId="home-dna-stage-error"
+            />
+          ) : (
+            <HomeDnaStageFields
+              stage={currentStage}
+              answers={answers}
+              setAnswer={setAnswer}
+              errorField={error?.field}
+              errorId="home-dna-stage-error"
+            />
+          )}
           <p
             className={styles.error}
             id="home-dna-stage-error"
@@ -201,7 +232,9 @@ export function HomeDnaFlow({ projectId = "demo-townhouse" }: HomeDnaFlowProps) 
           </p>
           <div className={styles.actions}>
             <button className={styles.primaryAction} type="submit">
-              {currentStage === "site"
+              {currentStage === "priorities" && prioritySubstep === "SELECT"
+                ? "Sắp xếp và phân loại"
+                : currentStage === "site"
                 ? "Kiểm tra lại"
                 : currentStage === "review"
                   ? "Đúng, dùng thông tin này để phân tích"
@@ -211,7 +244,18 @@ export function HomeDnaFlow({ projectId = "demo-townhouse" }: HomeDnaFlowProps) 
               <button
                 className={styles.textButton}
                 type="button"
-                onClick={() => moveTo(step - 1)}
+                onClick={() => {
+                  if (
+                    currentStage === "priorities" &&
+                    prioritySubstep === "CLASSIFY"
+                  ) {
+                    setPrioritySubstep("SELECT");
+                    setError(null);
+                    window.setTimeout(() => headingRef.current?.focus(), 0);
+                  } else {
+                    moveTo(step - 1);
+                  }
+                }}
               >
                 Quay lại
               </button>
