@@ -1,0 +1,54 @@
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { Flow3Provider } from "./flow3-provider";
+import { AnalysisScreen, ResultScreen } from "./result-screen";
+
+describe("Flow 3 analysis and result surfaces", () => {
+  afterEach(cleanup);
+  beforeEach(() => sessionStorage.clear());
+
+  it("shows real named synthetic job states without a fake percentage", () => {
+    render(
+      <Flow3Provider projectId="demo-townhouse">
+        <AnalysisScreen projectId="demo-townhouse" />
+      </Flow3Provider>,
+    );
+
+    expect(screen.queryByText(/%/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Bắt đầu phân tích" }));
+    expect(screen.getByText("Đang tổng hợp Home DNA")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp tục kiểm tra" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp tục kiểm tra" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hoàn tất kiểm tra" }));
+
+    expect(screen.getByRole("link", { name: "Xem kết quả" })).toBeTruthy();
+  });
+
+  it("renders explainable recommendations and a deterministic accessible diagram", () => {
+    render(
+      <Flow3Provider projectId="demo-townhouse">
+        <ResultScreen projectId="demo-townhouse" />
+      </Flow3Provider>,
+    );
+
+    const firstRecommendation = screen
+      .getByRole("heading", { name: "Tổ chức một lõi sinh hoạt chung liên tục." })
+      .closest("article");
+    expect(firstRecommendation).not.toBeNull();
+    expect(within(firstRecommendation!).getByText("Lợi ích dự kiến")).toBeTruthy();
+    expect(within(firstRecommendation!).getByText("Trade-off")).toBeTruthy();
+    expect(within(firstRecommendation!).getByText("Cần chuyên gia kiểm tra")).toBeTruthy();
+
+    expect(
+      screen.getByRole("img", { name: "Sơ đồ zoning concept của gia đình" }),
+    ).toBeTruthy();
+    expect(screen.getByText("Không theo tỷ lệ")).toBeTruthy();
+
+    fireEvent.click(
+      screen.getByRole("radio", { name: "Có, tôi thấy điều cần trao đổi" }),
+    );
+    fireEvent.click(screen.getByRole("radio", { name: "Đúng hướng để tiếp tục" }));
+    expect(screen.getByRole("link", { name: "Thử một thay đổi có kiểm soát" })).toBeTruthy();
+  });
+});
