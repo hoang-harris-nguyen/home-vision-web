@@ -1,11 +1,5 @@
-.flow,
-.result {
-  width: min(100%, 860px);
-  margin-inline: auto;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--surface);
-  padding: clamp(24px, 4vw, 52px);
+.flow {
+  width: 100%;
 }
 
 .stageNav {
@@ -63,7 +57,7 @@
   text-transform: uppercase;
 }
 
-.stageHeader h2,
+.stageHeader h1,
 .result > h2 {
   max-width: 18ch;
   margin: 0;
@@ -72,6 +66,51 @@
   font-weight: 500;
   letter-spacing: -0.035em;
   line-height: 1.04;
+}
+
+.reflectionKicker {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.reflectionMetrics {
+  margin: 0;
+}
+
+.reflectionMetrics > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+}
+
+.reflectionMetrics dt {
+  color: var(--muted);
+}
+
+.reflectionMetrics dd {
+  margin: 0;
+  font-weight: 650;
+}
+
+.reflectionInsight {
+  margin-top: 18px;
+  border-left: 3px solid var(--ink);
+  background: var(--surface);
+  padding: 14px;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.reflectionInsight p {
+  margin: 8px 0 0;
+  color: var(--muted);
 }
 
 .stageHeader > p:last-child,
@@ -209,6 +248,7 @@
   margin-top: 16px;
   padding-top: 24px;
   border-top: 1px solid var(--soft-line);
+  flex-direction: row-reverse;
 }
 
 .primaryAction,
@@ -377,7 +417,7 @@
   .actions,
   .resultActions {
     align-items: stretch;
-    flex-direction: column-reverse;
+    flex-direction: column;
   }
 
   .primaryAction,

@@ -8,59 +8,84 @@ import {
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { HomeDnaFlow } from "./home-dna-flow";
 
-describe("HomeDnaFlow", () => {
+describe("HomeDnaFlow family and lifestyle stages", () => {
   afterEach(cleanup);
 
   beforeEach(() => {
     sessionStorage.clear();
   });
 
-  it("moves through the five stages and accepts explicit unknown site data", async () => {
+  it("uses the shared project shell and exposes a calm editable reflection", () => {
+    render(<HomeDnaFlow projectId="demo-townhouse" />);
+
+    expect(
+      screen.getByRole("navigation", { name: "Tiến trình Home DNA" }),
+    ).toBeTruthy();
+    expect(screen.getByText("Nhà phố của gia đình")).toBeTruthy();
+    expect(screen.getByText("Bản nháp tạm trong phiên")).toBeTruthy();
+    expect(
+      screen.getByRole("region", { name: "Home Vision đang hiểu" }),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(/Concept để thảo luận — không phải bản vẽ thi công/),
+    ).toBeTruthy();
+  });
+
+  it("associates missing family guidance with the household field group", () => {
+    render(<HomeDnaFlow />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
+
+    const error = screen.getByRole("alert");
+    const householdGroup = screen.getByRole("group", {
+      name: "Gia đình có bao nhiêu người sống thường xuyên?",
+    });
+    expect(error.textContent).toContain("Chọn quy mô gia đình");
+    expect(householdGroup.getAttribute("aria-describedby")).toBe(error.id);
+  });
+
+  it("keeps the no-special-need choice exclusive and preserves optional roles", () => {
+    render(<HomeDnaFlow />);
+
+    fireEvent.click(screen.getByRole("radio", { name: "3–4 người" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Có người lớn tuổi/ }));
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: /Chưa có nhu cầu đặc biệt/ }),
+    );
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: "Vợ/chồng hoặc người đồng hành" }),
+    );
+
+    expect(
+      (screen.getByRole("checkbox", {
+        name: /Có người lớn tuổi/,
+      }) as HTMLInputElement).checked,
+    ).toBe(false);
+    expect(
+      (screen.getByRole("checkbox", {
+        name: /Chưa có nhu cầu đặc biệt/,
+      }) as HTMLInputElement).checked,
+    ).toBe(true);
+    expect(
+      (screen.getByRole("checkbox", {
+        name: "Vợ/chồng hoặc người đồng hành",
+      }) as HTMLInputElement).checked,
+    ).toBe(true);
+  });
+
+  it("moves focus to lifestyle and reflects one to five selected routines", async () => {
     render(<HomeDnaFlow />);
 
     fireEvent.click(screen.getByRole("radio", { name: "3–4 người" }));
     fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
 
-    const lifestyleHeading = screen.getByText("Cách gia đình sống");
+    const lifestyleHeading = screen.getByRole("heading", { name: "Cách sống" });
     await waitFor(() => expect(document.activeElement).toBe(lifestyleHeading));
-    fireEvent.click(screen.getByRole("checkbox", { name: "Nấu ăn thường xuyên" }));
-    fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
 
-    fireEvent.click(screen.getByRole("checkbox", { name: "Không gian sinh hoạt chung" }));
-    fireEvent.click(screen.getByRole("checkbox", { name: "Lưu trữ gọn gàng" }));
-    fireEvent.click(screen.getByRole("checkbox", { name: "Riêng tư khi cần" }));
-    fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
-
-    fireEvent.click(screen.getByRole("radio", { name: "Đã có đất" }));
-    fireEvent.click(screen.getByRole("radio", { name: "Tôi chưa biết kích thước" }));
-    fireEvent.click(screen.getByRole("radio", { name: "Chưa quyết định số tầng" }));
-    fireEvent.click(screen.getByRole("radio", { name: "Chưa xác định ngân sách" }));
-    fireEvent.click(screen.getByRole("button", { name: "Kiểm tra lại" }));
-
+    fireEvent.click(screen.getByRole("checkbox", { name: /Nấu ăn thường xuyên/ }));
+    expect(screen.getByText("1/5 đã chọn")).toBeTruthy();
     expect(
-      screen.getByRole("heading", { name: "Home Vision đang hiểu gì về gia đình bạn?" }),
+      screen.getByText(/Home Vision sẽ dùng 1 tình huống sống này/),
     ).toBeTruthy();
-    expect(screen.getByText("Kích thước khu đất chưa được cung cấp")).toBeTruthy();
-
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: "Đúng, dùng thông tin này để phân tích",
-      }),
-    );
-    const resultHeading = screen.getByRole("heading", {
-      name: "Gia đình bạn đã có một nền tảng để thảo luận.",
-    });
-    await waitFor(() => expect(document.activeElement).toBe(resultHeading));
-  });
-
-  it("shows field-level guidance instead of advancing with missing data", () => {
-    render(<HomeDnaFlow />);
-
-    fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
-
-    expect(screen.getByRole("alert").textContent).toContain(
-      "Chọn quy mô gia đình để tiếp tục.",
-    );
-    expect(screen.getByText("Gia đình và người cùng quyết định")).toBeTruthy();
   });
 });

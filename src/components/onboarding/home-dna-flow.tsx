@@ -1,18 +1,20 @@
 "use client";
 
-import { type FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { type FormEvent, useEffect, useRef, useState } from "react";
+import { ConceptBoundary } from "@/components/project-flow/concept-boundary";
+import { ProjectFlowShell } from "@/components/project-flow/project-flow-shell";
 import { stageNames } from "./home-dna-content";
 import { HomeDnaStageFields } from "./home-dna-stage-fields";
-import { HomeDnaSummaryView, LightResult } from "./home-dna-summary";
 import {
   buildHomeDnaSummary,
   validateHomeDnaStage,
   type HomeDnaAnswers,
   type HomeDnaStage,
+  type HomeDnaValidation,
 } from "./home-dna-model";
-import styles from "./home-dna.module.css";
 import { parseStoredHomeDna } from "./home-dna-storage";
+import styles from "./home-dna.module.css";
 
 const stages: HomeDnaStage[] = [
   "family",
@@ -21,44 +23,48 @@ const stages: HomeDnaStage[] = [
   "site",
   "review",
 ];
-const sessionKey = "home-vision-home-dna-v2-vi";
+const sessionKey = "home-vision:home-dna:v2";
 
 const stageCopy: Record<
   HomeDnaStage,
   { eyebrow: string; title: string; intro: string }
 > = {
   family: {
-    eyebrow: "Chặng 1 — Gia đình",
-    title: "Gia đình và người cùng quyết định",
-    intro: "Bắt đầu từ những người sẽ sống trong nhà, không cần thông tin định danh.",
+    eyebrow: "Home DNA · Chặng 1/5",
+    title: "Gia đình",
+    intro:
+      "Hiểu cấu trúc gia đình mà không thu thập danh tính không cần thiết.",
   },
   lifestyle: {
-    eyebrow: "Chặng 2 — Cách sống",
-    title: "Cách gia đình sống",
-    intro: "Những tình huống trong ngày giúp Home Vision tránh một danh sách phòng generic.",
+    eyebrow: "Home DNA · Chặng 2/5",
+    title: "Cách sống",
+    intro: "Hỏi về đời sống trước khi hỏi về phòng.",
   },
   priorities: {
-    eyebrow: "Chặng 3 — Điều quan trọng",
-    title: "Chọn điều cần được ưu tiên",
-    intro: "Giới hạn ba ưu tiên giúp các lựa chọn sau này có căn cứ rõ ràng.",
+    eyebrow: "Home DNA · Chặng 3/5",
+    title: "Điều quan trọng",
+    intro: "Bắt đầu rộng, sau đó làm rõ ba ưu tiên chính.",
   },
   site: {
-    eyebrow: "Chặng 4 — Khu đất",
-    title: "Đặt nhu cầu vào đúng phạm vi",
-    intro: "Bạn có thể chọn ‘Chưa biết’; Home Vision sẽ giữ điều đó như một giả định cần xác minh.",
+    eyebrow: "Home DNA · Chặng 4/5",
+    title: "Khu đất và phạm vi",
+    intro: "Đã có đất và chưa có đất đều là trạng thái hợp lệ.",
   },
   review: {
-    eyebrow: "Chặng 5 — Kiểm tra lại",
-    title: "Home Vision đang hiểu gì về gia đình bạn?",
-    intro: "Hãy kiểm tra trước khi dùng thông tin này để phân tích. Bạn luôn có thể quay lại sửa.",
+    eyebrow: "Home DNA · Chặng 5/5",
+    title: "Home Vision đang hiểu gì?",
+    intro: "Kiểm tra từng nhóm trước khi dùng thông tin này để phân tích.",
   },
 };
 
-export function HomeDnaFlow() {
+type HomeDnaFlowProps = { projectId?: string };
+
+export function HomeDnaFlow({ projectId = "demo-townhouse" }: HomeDnaFlowProps) {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<HomeDnaAnswers>({});
-  const [error, setError] = useState("");
-  const [showResult, setShowResult] = useState(false);
+  const [error, setError] = useState<Extract<HomeDnaValidation, { valid: false }> | null>(
+    null,
+  );
   const [hydrated, setHydrated] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const currentStage = stages[step];
@@ -67,15 +73,10 @@ export function HomeDnaFlow() {
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      try {
-        const stored = parseStoredHomeDna(sessionStorage.getItem(sessionKey));
-        if (stored) {
-          setStep(stored.step);
-          setAnswers(stored.answers);
-          setShowResult(stored.showResult);
-        }
-      } catch {
-        sessionStorage.removeItem(sessionKey);
+      const stored = parseStoredHomeDna(sessionStorage.getItem(sessionKey));
+      if (stored) {
+        setStep(stored.step);
+        setAnswers(stored.answers);
       }
       setHydrated(true);
     }, 0);
@@ -86,21 +87,21 @@ export function HomeDnaFlow() {
     if (!hydrated) return;
     sessionStorage.setItem(
       sessionKey,
-      JSON.stringify({ step, answers, showResult }),
+      JSON.stringify({ step, answers, showResult: false }),
     );
-  }, [answers, hydrated, showResult, step]);
+  }, [answers, hydrated, step]);
 
   function setAnswer<K extends keyof HomeDnaAnswers>(
     key: K,
     value: HomeDnaAnswers[K],
   ) {
     setAnswers((current) => ({ ...current, [key]: value }));
-    setError("");
+    setError(null);
   }
 
   function moveTo(nextStep: number) {
     setStep(nextStep);
-    setError("");
+    setError(null);
     window.setTimeout(() => headingRef.current?.focus(), 0);
   }
 
@@ -108,97 +109,124 @@ export function HomeDnaFlow() {
     event.preventDefault();
     const validation = validateHomeDnaStage(currentStage, answers);
     if (!validation.valid) {
-      setError(validation.message);
+      setError(validation);
       return;
     }
-    if (currentStage === "review") {
-      setShowResult(true);
-      window.setTimeout(
-        () => document.getElementById("light-result-title")?.focus(),
-        0,
-      );
-      return;
-    }
+    if (currentStage === "review") return;
     moveTo(Math.min(step + 1, stages.length - 1));
   }
 
-  function restart() {
-    sessionStorage.removeItem(sessionKey);
-    setAnswers({});
-    setShowResult(false);
-    moveTo(0);
-  }
+  const shellStages = stageNames.map((label, index) => ({
+    id: stages[index],
+    label,
+    status: (index < step
+      ? "complete"
+      : index === step
+        ? "current"
+        : "upcoming") as "complete" | "current" | "upcoming",
+    detail: index < step ? "Đã hoàn tất" : index === step ? "Đang thực hiện" : undefined,
+  }));
 
-  if (showResult) {
-    return <LightResult summary={summary} onRestart={restart} />;
-  }
+  const reflection = (
+    <div className={styles.reflectionPanelContent}>
+      <p className={styles.reflectionKicker}>Reflection · Có thể sửa</p>
+      <dl className={styles.reflectionMetrics}>
+        <div>
+          <dt>Gia đình</dt>
+          <dd>{answers.householdSize ? "Đã ghi nhận" : "Chưa rõ"}</dd>
+        </div>
+        <div>
+          <dt>Cách sống</dt>
+          <dd>{answers.routines?.length ?? 0} tín hiệu</dd>
+        </div>
+        <div>
+          <dt>Top priorities</dt>
+          <dd>{answers.topPriorities?.length ?? 0}/3</dd>
+        </div>
+        <div>
+          <dt>Khu đất</dt>
+          <dd>
+            {answers.siteMode === "known"
+              ? "Đã có đất"
+              : answers.siteMode === "unknown"
+                ? "Chưa có đất"
+                : "Chưa rõ"}
+          </dd>
+        </div>
+      </dl>
+      <div className={styles.reflectionInsight}>
+        <strong>Điểm đang được kiểm tra</strong>
+        <p>{summary.insight.body}</p>
+      </div>
+    </div>
+  );
 
   return (
-    <section className={styles.flow} aria-labelledby="home-dna-stage-title">
-      <nav className={styles.stageNav} aria-label="Tiến trình Home DNA">
-        <ol>
-          {stageNames.map((name, index) => (
-            <li
-              key={name}
-              className={index === step ? styles.currentStage : undefined}
-              aria-current={index === step ? "step" : undefined}
-            >
-              <span>{index + 1}</span>
-              {name}
-            </li>
-          ))}
-        </ol>
-      </nav>
+    <ProjectFlowShell
+      homeHref="/"
+      homeLabel="Trang chủ Home Vision"
+      stages={shellStages}
+      stageLabel="Tiến trình Home DNA"
+      reflection={reflection}
+      reflectionLabel="Home Vision đang hiểu"
+      boundary={<ConceptBoundary />}
+      projectName="Nhà phố của gia đình"
+      saveStatus="Bản nháp tạm trong phiên"
+      lang="vi"
+    >
+      <section className={styles.flow} aria-labelledby="home-dna-stage-title">
+        <header className={styles.stageHeader}>
+          <p className={styles.eyebrow}>{copy.eyebrow}</p>
+          <h1 id="home-dna-stage-title" ref={headingRef} tabIndex={-1}>
+            {copy.title}
+          </h1>
+          <p>{copy.intro}</p>
+        </header>
 
-      <div className={styles.stageHeader}>
-        <p className={styles.eyebrow}>{copy.eyebrow}</p>
-        <h2 id="home-dna-stage-title" ref={headingRef} tabIndex={-1}>
-          {copy.title}
-        </h2>
-        <p>{copy.intro}</p>
-      </div>
-
-      <form onSubmit={handleNext} noValidate>
-        {currentStage === "review" ? (
-          <HomeDnaSummaryView summary={summary} />
-        ) : (
+        <form onSubmit={handleNext} noValidate>
           <HomeDnaStageFields
             stage={currentStage}
             answers={answers}
             setAnswer={setAnswer}
+            errorField={error?.field}
+            errorId="home-dna-stage-error"
           />
-        )}
-
-        <p className={styles.error} role="alert" aria-live="polite">
-          {error}
-        </p>
-        <div className={styles.actions}>
-          {step > 0 ? (
-            <button
-              className={styles.textButton}
-              type="button"
-              onClick={() => moveTo(step - 1)}
-            >
-              Quay lại
+          <p
+            className={styles.error}
+            id="home-dna-stage-error"
+            role="alert"
+            aria-live="polite"
+          >
+            {error?.message}
+          </p>
+          <div className={styles.actions}>
+            <button className={styles.primaryAction} type="submit">
+              {currentStage === "site"
+                ? "Kiểm tra lại"
+                : currentStage === "review"
+                  ? "Đúng, dùng thông tin này để phân tích"
+                  : "Tiếp tục"}
             </button>
-          ) : (
-            <Link className={styles.textButton} href="/bat-dau">
-              Về kiểm tra ban đầu
-            </Link>
-          )}
-          <button className={styles.primaryAction} type="submit">
-            {currentStage === "site"
-              ? "Kiểm tra lại"
-              : currentStage === "review"
-                ? "Đúng, dùng thông tin này để phân tích"
-                : "Tiếp tục"}
-          </button>
-        </div>
-      </form>
-      <p className={styles.saveNote} role="status">
-        Câu trả lời được lưu tạm trong phiên trình duyệt này. Bạn có thể quay lại
-        mà không cần nhập lại.
-      </p>
-    </section>
+            {step > 0 ? (
+              <button
+                className={styles.textButton}
+                type="button"
+                onClick={() => moveTo(step - 1)}
+              >
+                Quay lại
+              </button>
+            ) : (
+              <Link className={styles.textButton} href="/bat-dau">
+                Về kiểm tra ban đầu
+              </Link>
+            )}
+          </div>
+        </form>
+        <p className={styles.saveNote} role="status">
+          Đây là adapter demo trong phiên trình duyệt, chưa phải dữ liệu dự án đã
+          lưu trên máy chủ. Project đích: {projectId}.
+        </p>
+      </section>
+    </ProjectFlowShell>
   );
 }
