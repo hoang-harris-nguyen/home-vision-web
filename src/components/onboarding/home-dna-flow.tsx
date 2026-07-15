@@ -8,6 +8,10 @@ import { stageNames } from "./home-dna-content";
 import { HomeDnaStageFields } from "./home-dna-stage-fields";
 import { HomeDnaPriorityStage } from "./home-dna-priority-stage";
 import {
+  HomeDnaSiteStage,
+  type SiteSubstep,
+} from "./home-dna-site-stage";
+import {
   buildHomeDnaSummary,
   validateHomeDnaStage,
   type HomeDnaAnswers,
@@ -70,10 +74,18 @@ export function HomeDnaFlow({ projectId = "demo-townhouse" }: HomeDnaFlowProps) 
   const [hydrated, setHydrated] = useState(false);
   const [prioritySubstep, setPrioritySubstep] =
     useState<PrioritySubstep>("SELECT");
+  const [siteSubstep, setSiteSubstep] = useState<SiteSubstep>("MODE");
   const headingRef = useRef<HTMLHeadingElement>(null);
   const currentStage = stages[step];
   const copy =
-    currentStage === "priorities" && prioritySubstep === "CLASSIFY"
+    currentStage === "site" && siteSubstep === "DETAILS"
+      ? {
+          eyebrow: "Home DNA · Chặng 4/5 · Bước 2/2",
+          title: answers.siteMode === "known" ? "Thông tin khu đất" : "Phạm vi tìm kiếm",
+          intro:
+            "Chỉ hỏi dữ liệu ảnh hưởng trực tiếp đến concept. Có thể chọn ‘Chưa biết’.",
+        }
+      : currentStage === "priorities" && prioritySubstep === "CLASSIFY"
       ? {
           eyebrow: "Home DNA · Chặng 3/5 · Bước 2/2",
           title: "Chọn top 3 và mức linh hoạt",
@@ -118,6 +130,20 @@ export function HomeDnaFlow({ projectId = "demo-townhouse" }: HomeDnaFlowProps) 
 
   function handleNext(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (currentStage === "site" && siteSubstep === "MODE") {
+      if (!answers.siteMode) {
+        setError({
+          valid: false,
+          field: "site-mode",
+          message: "Chọn tình trạng khu đất để tiếp tục.",
+        });
+        return;
+      }
+      setSiteSubstep("DETAILS");
+      setError(null);
+      window.setTimeout(() => headingRef.current?.focus(), 0);
+      return;
+    }
     const validation = validateHomeDnaStage(
       currentStage,
       answers,
@@ -213,6 +239,14 @@ export function HomeDnaFlow({ projectId = "demo-townhouse" }: HomeDnaFlowProps) 
               errorField={error?.field}
               errorId="home-dna-stage-error"
             />
+          ) : currentStage === "site" ? (
+            <HomeDnaSiteStage
+              answers={answers}
+              substep={siteSubstep}
+              setAnswer={setAnswer}
+              errorField={error?.field}
+              errorId="home-dna-stage-error"
+            />
           ) : (
             <HomeDnaStageFields
               stage={currentStage}
@@ -234,8 +268,10 @@ export function HomeDnaFlow({ projectId = "demo-townhouse" }: HomeDnaFlowProps) 
             <button className={styles.primaryAction} type="submit">
               {currentStage === "priorities" && prioritySubstep === "SELECT"
                 ? "Sắp xếp và phân loại"
-                : currentStage === "site"
-                ? "Kiểm tra lại"
+                : currentStage === "site" && siteSubstep === "MODE"
+                  ? "Mô tả phạm vi"
+                  : currentStage === "site"
+                    ? "Kiểm tra lại"
                 : currentStage === "review"
                   ? "Đúng, dùng thông tin này để phân tích"
                   : "Tiếp tục"}
@@ -245,7 +281,11 @@ export function HomeDnaFlow({ projectId = "demo-townhouse" }: HomeDnaFlowProps) 
                 className={styles.textButton}
                 type="button"
                 onClick={() => {
-                  if (
+                  if (currentStage === "site" && siteSubstep === "DETAILS") {
+                    setSiteSubstep("MODE");
+                    setError(null);
+                    window.setTimeout(() => headingRef.current?.focus(), 0);
+                  } else if (
                     currentStage === "priorities" &&
                     prioritySubstep === "CLASSIFY"
                   ) {

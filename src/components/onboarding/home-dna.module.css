@@ -160,6 +160,56 @@
   margin-top: 16px;
 }
 
+.choiceGridSingle {
+  display: grid;
+  gap: 8px;
+}
+
+.siteModeGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.siteModeGrid .choice {
+  min-height: 112px;
+}
+
+.siteNotice {
+  margin-top: 20px;
+  border-left: 3px solid var(--ink);
+  background: var(--paper);
+  padding: 16px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 10px 12px;
+  font: inherit;
+}
+
 .choice {
   display: grid;
   min-height: 64px;
@@ -463,6 +513,10 @@
 }
 
 @media (max-width: 700px) {
+  .siteModeGrid,
+  .fieldGrid {
+    grid-template-columns: 1fr;
+  }
   .priorityRow {
     grid-template-columns: 1fr 1fr;
   }

@@ -186,3 +186,114 @@ describe("HomeDnaFlow priority stage", () => {
     ).toBe(error.id);
   });
 });
+
+describe("HomeDnaFlow site stage", () => {
+  afterEach(cleanup);
+
+  beforeEach(() => {
+    sessionStorage.clear();
+  });
+
+  async function reachSite() {
+    render(<HomeDnaFlow />);
+    fireEvent.click(screen.getByRole("radio", { name: "3–4 người" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Nấu ăn thường xuyên/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
+    for (const priority of [
+      "Không gian sinh hoạt chung",
+      "Riêng tư khi cần",
+      "Ánh sáng tự nhiên",
+    ]) {
+      fireEvent.click(screen.getByRole("checkbox", { name: priority }));
+    }
+    fireEvent.click(
+      screen.getByRole("button", { name: "Sắp xếp và phân loại" }),
+    );
+    for (const priority of [
+      "Không gian sinh hoạt chung",
+      "Riêng tư khi cần",
+      "Ánh sáng tự nhiên",
+    ]) {
+      fireEvent.click(
+        screen.getByRole("button", { name: `Chọn ${priority} vào Top 3` }),
+      );
+      fireEvent.change(
+        screen.getByRole("combobox", { name: `Mức linh hoạt của ${priority}` }),
+        { target: { value: "FLEXIBLE" } },
+      );
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
+    await screen.findByRole("heading", { name: "Khu đất và phạm vi" });
+  }
+
+  it("collects dimensions only when a known-site household says they know them", async () => {
+    await reachSite();
+    fireEvent.click(screen.getByRole("radio", { name: "Đã có đất" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mô tả phạm vi" }));
+
+    expect(
+      screen.getByRole("heading", { name: "Thông tin khu đất" }),
+    ).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole("radio", { name: "Tôi đã có kích thước cơ bản" }),
+    );
+    fireEvent.change(screen.getByRole("spinbutton", { name: "Chiều rộng gần đúng" }), {
+      target: { value: "5" },
+    });
+    fireEvent.change(screen.getByRole("spinbutton", { name: "Chiều dài gần đúng" }), {
+      target: { value: "20" },
+    });
+    fireEvent.click(screen.getByRole("radio", { name: "3 tầng" }));
+    fireEvent.click(
+      screen.getByRole("radio", { name: "Chưa xác định ngân sách" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Kiểm tra lại" }));
+
+    expect(
+      screen.getByRole("heading", { name: "Home Vision đang hiểu gì?" }),
+    ).toBeTruthy();
+  });
+
+  it("asks only for a broad area when the household does not have land", async () => {
+    await reachSite();
+    fireEvent.click(screen.getByRole("radio", { name: "Chưa có đất" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mô tả phạm vi" }));
+
+    expect(
+      screen.getByRole("heading", { name: "Phạm vi tìm kiếm" }),
+    ).toBeTruthy();
+    expect(screen.queryByRole("spinbutton", { name: /Chiều rộng/ })).toBeNull();
+    fireEvent.change(screen.getByRole("combobox", { name: "Thành phố hoặc khu vực" }), {
+      target: { value: "Đà Nẵng" },
+    });
+    fireEvent.click(screen.getByRole("radio", { name: "Chưa quyết định số tầng" }));
+    fireEvent.click(
+      screen.getByRole("radio", { name: "Chưa xác định ngân sách" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Kiểm tra lại" }));
+
+    expect(
+      screen.getByRole("heading", { name: "Home Vision đang hiểu gì?" }),
+    ).toBeTruthy();
+  });
+
+  it("ties missing broad-area guidance to the area field", async () => {
+    await reachSite();
+    fireEvent.click(screen.getByRole("radio", { name: "Chưa có đất" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mô tả phạm vi" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Chưa quyết định số tầng" }));
+    fireEvent.click(
+      screen.getByRole("radio", { name: "Chưa xác định ngân sách" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Kiểm tra lại" }));
+
+    const error = screen.getByRole("alert");
+    expect(error.textContent).toContain("Chọn khu vực ở mức rộng");
+    expect(
+      screen
+        .getByRole("group", { name: "Khu vực ở mức rộng" })
+        .getAttribute("aria-describedby"),
+    ).toBe(error.id);
+  });
+});
