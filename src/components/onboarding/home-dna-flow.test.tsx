@@ -297,3 +297,102 @@ describe("HomeDnaFlow site stage", () => {
     ).toBe(error.id);
   });
 });
+
+describe("HomeDnaFlow review and conditional handoff", () => {
+  afterEach(cleanup);
+
+  beforeEach(() => {
+    sessionStorage.clear();
+  });
+
+  async function reachReviewWithUnknowns() {
+    render(<HomeDnaFlow projectId="demo-townhouse" />);
+    fireEvent.click(screen.getByRole("radio", { name: "3–4 người" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Nấu ăn thường xuyên/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
+    for (const priority of [
+      "Không gian sinh hoạt chung",
+      "Riêng tư khi cần",
+      "Ánh sáng tự nhiên",
+    ]) {
+      fireEvent.click(screen.getByRole("checkbox", { name: priority }));
+    }
+    fireEvent.click(
+      screen.getByRole("button", { name: "Sắp xếp và phân loại" }),
+    );
+    for (const priority of [
+      "Không gian sinh hoạt chung",
+      "Riêng tư khi cần",
+      "Ánh sáng tự nhiên",
+    ]) {
+      fireEvent.click(
+        screen.getByRole("button", { name: `Chọn ${priority} vào Top 3` }),
+      );
+      fireEvent.change(
+        screen.getByRole("combobox", { name: `Mức linh hoạt của ${priority}` }),
+        { target: { value: "FLEXIBLE" } },
+      );
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Đã có đất" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mô tả phạm vi" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Tôi chưa biết kích thước" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Chưa quyết định số tầng" }));
+    fireEvent.click(
+      screen.getByRole("radio", { name: "Chưa xác định ngân sách" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Kiểm tra lại" }));
+    await screen.findByRole("heading", { name: "Home Vision đang hiểu gì?" });
+  }
+
+  it("renders four independently editable groups and preserves other answers", async () => {
+    await reachReviewWithUnknowns();
+
+    for (const group of [
+      "Điều đã biết",
+      "Điều phải giữ",
+      "Điều đang ưu tiên",
+      "Điều chưa rõ",
+    ]) {
+      expect(screen.getByRole("heading", { name: group })).toBeTruthy();
+    }
+    expect(screen.getByText("Kích thước khu đất chưa được cung cấp")).toBeTruthy();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Sửa Điều đang ưu tiên" }),
+    );
+    expect(
+      screen.getByRole("heading", { name: "Chọn top 3 và mức linh hoạt" }),
+    ).toBeTruthy();
+    expect(screen.getByText("Top 1")).toBeTruthy();
+    expect(screen.getByText("Top 2")).toBeTruthy();
+    expect(screen.getByText("Top 3")).toBeTruthy();
+  });
+
+  it("asks at most three reasoned follow-ups before the Flow 3 handoff", async () => {
+    await reachReviewWithUnknowns();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Đúng, dùng thông tin này để phân tích",
+      }),
+    );
+
+    expect(screen.getByText("Câu hỏi bổ sung · 1/3")).toBeTruthy();
+    expect(screen.getByText(/^Vì sao hỏi:/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Câu tiếp theo" }));
+    expect(screen.getByText("Câu hỏi bổ sung · 2/3")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Câu tiếp theo" }));
+    expect(screen.getByText("Câu hỏi bổ sung · 3/3")).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Sẵn sàng phân tích" }),
+    );
+
+    expect(
+      screen.getByRole("heading", { name: "Sẵn sàng chuyển sang phân tích" }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Tiếp tục Flow 3" }).getAttribute("href"),
+    ).toBe("/du-an/demo-townhouse/phan-tich");
+  });
+});

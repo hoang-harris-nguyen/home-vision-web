@@ -1,11 +1,33 @@
-import Link from "next/link";
 import styles from "./home-dna.module.css";
 import type { HomeDnaSummary } from "./home-dna-model";
 
-function SummaryGroup({ title, items }: { title: string; items: string[] }) {
+type SummarySection = "family" | "priorities" | "site";
+
+function SummaryGroup({
+  title,
+  items,
+  editSection,
+  onEdit,
+}: {
+  title: string;
+  items: string[];
+  editSection: SummarySection;
+  onEdit?: (section: SummarySection) => void;
+}) {
   return (
     <section className={styles.summaryGroup}>
-      <h3>{title}</h3>
+      <header>
+        <h3>{title}</h3>
+        {onEdit ? (
+          <button
+            type="button"
+            aria-label={`Sửa ${title}`}
+            onClick={() => onEdit(editSection)}
+          >
+            Sửa
+          </button>
+        ) : null}
+      </header>
       {items.length ? (
         <ul>
           {items.map((item) => (
@@ -19,70 +41,39 @@ function SummaryGroup({ title, items }: { title: string; items: string[] }) {
   );
 }
 
-export function HomeDnaSummaryView({ summary }: { summary: HomeDnaSummary }) {
+export function HomeDnaSummaryView({
+  summary,
+  onEdit,
+}: {
+  summary: HomeDnaSummary;
+  onEdit?: (section: SummarySection) => void;
+}) {
   return (
     <div className={styles.summaryGrid}>
-      <SummaryGroup title="Điều đã biết" items={summary.facts} />
-      <SummaryGroup title="Điều phải giữ" items={summary.hardConstraints} />
+      <SummaryGroup
+        title="Điều đã biết"
+        items={summary.facts}
+        editSection="family"
+        onEdit={onEdit}
+      />
+      <SummaryGroup
+        title="Điều phải giữ"
+        items={summary.hardConstraints}
+        editSection="site"
+        onEdit={onEdit}
+      />
       <SummaryGroup
         title="Điều đang ưu tiên"
         items={summary.flexiblePriorities}
+        editSection="priorities"
+        onEdit={onEdit}
       />
-      <SummaryGroup title="Điều chưa rõ" items={summary.unknowns} />
+      <SummaryGroup
+        title="Điều chưa rõ"
+        items={summary.unknowns}
+        editSection="site"
+        onEdit={onEdit}
+      />
     </div>
-  );
-}
-
-export function LightResult({
-  summary,
-  onRestart,
-}: {
-  summary: HomeDnaSummary;
-  onRestart: () => void;
-}) {
-  return (
-    <section className={styles.result} aria-labelledby="light-result-title">
-      <p className={styles.eyebrow}>Home DNA đầu tiên</p>
-      <h2 id="light-result-title" tabIndex={-1}>
-        Gia đình bạn đã có một nền tảng để thảo luận.
-      </h2>
-      <p>
-        Kết quả này phản ánh các câu trả lời vừa xác nhận. Đây là concept để thảo
-        luận, không phải bản vẽ thi công.
-      </p>
-
-      <HomeDnaSummaryView summary={summary} />
-
-      <article className={styles.insight}>
-        <p>Điểm cần làm rõ</p>
-        <h3>{summary.insight.title}</h3>
-        <p>{summary.insight.body}</p>
-        <small>
-          Căn cứ: những ưu tiên và thông tin khu đất bạn vừa cung cấp. Kiến trúc
-          sư cần xác minh khi chuyển sang thiết kế kỹ thuật.
-        </small>
-      </article>
-
-      <fieldset className={styles.ahaCheck}>
-        <legend>Điều này có giúp bạn nhìn rõ hơn một điểm trước đây chưa rõ?</legend>
-        <label>
-          <input type="radio" name="aha" value="yes" />
-          Có, tôi đã thấy một điểm cần trao đổi thêm
-        </label>
-        <label>
-          <input type="radio" name="aha" value="no" />
-          Chưa, kết quả này chưa cho tôi điều mới
-        </label>
-      </fieldset>
-
-      <div className={styles.resultActions}>
-        <Link className={styles.primaryAction} href="/#sample-brief">
-          Xem phác thảo concept đầu tiên
-        </Link>
-        <button className={styles.textButton} type="button" onClick={onRestart}>
-          Làm lại Home DNA
-        </button>
-      </div>
-    </section>
   );
 }

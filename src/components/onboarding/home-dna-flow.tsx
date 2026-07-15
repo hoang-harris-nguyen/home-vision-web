@@ -5,6 +5,7 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { ConceptBoundary } from "@/components/project-flow/concept-boundary";
 import { ProjectFlowShell } from "@/components/project-flow/project-flow-shell";
 import { stageNames } from "./home-dna-content";
+import { HomeDnaFollowupView, HomeDnaHandoff } from "./home-dna-completion";
 import { HomeDnaStageFields } from "./home-dna-stage-fields";
 import { HomeDnaPriorityStage } from "./home-dna-priority-stage";
 import {
@@ -13,12 +14,14 @@ import {
 } from "./home-dna-site-stage";
 import {
   buildHomeDnaSummary,
+  buildConditionalFollowups,
   validateHomeDnaStage,
   type HomeDnaAnswers,
   type HomeDnaStage,
   type HomeDnaValidation,
   type PrioritySubstep,
 } from "./home-dna-model";
+import { HomeDnaSummaryView } from "./home-dna-summary";
 import { parseStoredHomeDna } from "./home-dna-storage";
 import styles from "./home-dna.module.css";
 
@@ -64,6 +67,7 @@ const stageCopy: Record<
 };
 
 type HomeDnaFlowProps = { projectId?: string };
+type FlowView = "STAGE" | "FOLLOWUP" | "HANDOFF";
 
 export function HomeDnaFlow({ projectId = "demo-townhouse" }: HomeDnaFlowProps) {
   const [step, setStep] = useState(0);
@@ -75,6 +79,8 @@ export function HomeDnaFlow({ projectId = "demo-townhouse" }: HomeDnaFlowProps) 
   const [prioritySubstep, setPrioritySubstep] =
     useState<PrioritySubstep>("SELECT");
   const [siteSubstep, setSiteSubstep] = useState<SiteSubstep>("MODE");
+  const [view, setView] = useState<FlowView>("STAGE");
+  const [followupIndex, setFollowupIndex] = useState(0);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const currentStage = stages[step];
   const copy =
@@ -93,6 +99,7 @@ export function HomeDnaFlow({ projectId = "demo-townhouse" }: HomeDnaFlowProps) 
         }
       : stageCopy[currentStage];
   const summary = buildHomeDnaSummary(answers);
+  const followups = buildConditionalFollowups(answers);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -159,7 +166,12 @@ export function HomeDnaFlow({ projectId = "demo-townhouse" }: HomeDnaFlowProps) 
       window.setTimeout(() => headingRef.current?.focus(), 0);
       return;
     }
-    if (currentStage === "review") return;
+    if (currentStage === "review") {
+      setFollowupIndex(0);
+      setView(followups.length ? "FOLLOWUP" : "HANDOFF");
+      window.setTimeout(() => headingRef.current?.focus(), 0);
+      return;
+    }
     moveTo(Math.min(step + 1, stages.length - 1));
   }
 
@@ -208,6 +220,23 @@ export function HomeDnaFlow({ projectId = "demo-townhouse" }: HomeDnaFlowProps) 
     </div>
   );
 
+  function editSummary(section: "family" | "priorities" | "site") {
+    const target = stages.indexOf(section);
+    if (section === "priorities") setPrioritySubstep("CLASSIFY");
+    if (section === "site") setSiteSubstep("DETAILS");
+    setView("STAGE");
+    moveTo(target);
+  }
+
+  function advanceFollowup() {
+    if (followupIndex < followups.length - 1) {
+      setFollowupIndex((current) => current + 1);
+    } else {
+      setView("HANDOFF");
+    }
+    window.setTimeout(() => headingRef.current?.focus(), 0);
+  }
+
   return (
     <ProjectFlowShell
       homeHref="/"
@@ -221,6 +250,20 @@ export function HomeDnaFlow({ projectId = "demo-townhouse" }: HomeDnaFlowProps) 
       saveStatus="Bản nháp tạm trong phiên"
       lang="vi"
     >
+      {view === "FOLLOWUP" && followups[followupIndex] ? (
+        <HomeDnaFollowupView
+          question={followups[followupIndex]}
+          index={followupIndex}
+          total={followups.length}
+          onNext={advanceFollowup}
+          onBack={() => {
+            setView("STAGE");
+            moveTo(stages.indexOf("review"));
+          }}
+        />
+      ) : view === "HANDOFF" ? (
+        <HomeDnaHandoff projectId={projectId} />
+      ) : (
       <section className={styles.flow} aria-labelledby="home-dna-stage-title">
         <header className={styles.stageHeader}>
           <p className={styles.eyebrow}>{copy.eyebrow}</p>
@@ -247,6 +290,8 @@ export function HomeDnaFlow({ projectId = "demo-townhouse" }: HomeDnaFlowProps) 
               errorField={error?.field}
               errorId="home-dna-stage-error"
             />
+          ) : currentStage === "review" ? (
+            <HomeDnaSummaryView summary={summary} onEdit={editSummary} />
           ) : (
             <HomeDnaStageFields
               stage={currentStage}
@@ -311,6 +356,7 @@ export function HomeDnaFlow({ projectId = "demo-townhouse" }: HomeDnaFlowProps) 
           lưu trên máy chủ. Project đích: {projectId}.
         </p>
       </section>
+      )}
     </ProjectFlowShell>
   );
 }
