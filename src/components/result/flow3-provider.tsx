@@ -40,12 +40,15 @@ export function Flow3Provider({
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    const stored = parseStoredFlow3State(
-      sessionStorage.getItem(flow3StorageKey(projectId)),
-      projectId,
-    );
-    if (stored) setState(stored);
-    setHydrated(true);
+    const timer = window.setTimeout(() => {
+      const stored = parseStoredFlow3State(
+        sessionStorage.getItem(flow3StorageKey(projectId)),
+        projectId,
+      );
+      if (stored) setState(stored);
+      setHydrated(true);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [projectId]);
 
   useEffect(() => {

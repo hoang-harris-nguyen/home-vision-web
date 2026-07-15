@@ -50,7 +50,7 @@ describe("Flow 3 controlled change and decision history", () => {
   });
 
   it("accepts one AGREE, CONCERN, or QUESTION response tied to a version", () => {
-    render(<Flow3Provider projectId="demo-townhouse"><ReviewerScreen projectId="demo-townhouse" token="review-demo-townhouse" /></Flow3Provider>);
+    render(<Flow3Provider projectId="demo-townhouse"><ReviewerScreen token="review-demo-townhouse" /></Flow3Provider>);
 
     fireEvent.click(screen.getByRole("radio", { name: "Cần hỏi lại" }));
     fireEvent.change(screen.getByLabelText("Ghi chú ngắn"), { target: { value: "Cần kiểm tra mặt bàn." } });

@@ -47,7 +47,7 @@ export function OwnerReviewScreen({ projectId }: { projectId: string }) {
   );
 }
 
-export function ReviewerScreen({ projectId, token }: { projectId: string; token: string }) {
+export function ReviewerScreen({ token }: { token: string }) {
   const { state, dispatch } = useFlow3();
   const [response, setResponse] = useState<ReviewResponse | "">("");
   const [note, setNote] = useState("");
