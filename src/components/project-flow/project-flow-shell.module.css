@@ -1,0 +1,358 @@
+.pageShell {
+  min-height: 100dvh;
+  overflow: clip;
+  background: var(--paper);
+}
+
+.skipLink {
+  position: fixed;
+  z-index: 50;
+  top: 12px;
+  left: 12px;
+  padding: 10px 14px;
+  transform: translateY(-160%);
+  background: var(--ink);
+  color: var(--inverse);
+  font-size: 13px;
+}
+
+.skipLink:focus {
+  transform: translateY(0);
+}
+
+.header {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-inline: max(20px, calc((100% - 1340px) / 2));
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  backdrop-filter: blur(14px);
+}
+
+.logoLink {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.logo {
+  width: 136px;
+  height: auto;
+}
+
+.headerContext {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 18px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.headerContext > strong {
+  overflow: hidden;
+  color: var(--ink);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.saveStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.saveStatus::before {
+  width: 7px;
+  height: 7px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: var(--surface);
+  content: "";
+}
+
+.flowGrid {
+  display: grid;
+  width: min(calc(100% - 40px), 1340px);
+  min-height: calc(100dvh - 72px);
+  grid-template-columns: 190px minmax(0, 1fr) 300px;
+  align-items: start;
+  gap: 28px;
+  margin-inline: auto;
+  padding-block: clamp(38px, 6vw, 82px) 120px;
+}
+
+.stageRail ol {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stageRail li {
+  position: relative;
+  display: grid;
+  min-height: 78px;
+  grid-template-columns: 25px minmax(0, 1fr);
+  gap: 0 8px;
+  align-content: start;
+  padding-block: 8px;
+  color: var(--muted);
+}
+
+.stageRail li:not(:last-child)::after {
+  position: absolute;
+  top: 40px;
+  bottom: -6px;
+  left: 12px;
+  width: 1px;
+  background: var(--line);
+  content: "";
+}
+
+.stageRail li > span {
+  z-index: 1;
+  display: inline-grid;
+  width: 25px;
+  height: 25px;
+  grid-row: 1 / 3;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper);
+  font-size: 10px;
+}
+
+.stageRail li > strong {
+  padding-top: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.stageRail li > small {
+  margin-top: 6px;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.stageRail .current {
+  color: var(--ink);
+}
+
+.stageRail .current > span {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--inverse);
+}
+
+.stageRail .complete > span {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.mainPanel {
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: clamp(24px, 4vw, 50px);
+}
+
+.reflectionPanel {
+  position: sticky;
+  top: 100px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  padding: 26px;
+}
+
+.reflectionToggle {
+  display: none;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.reflectionContent {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.reflectionContent > :first-child {
+  margin-top: 0;
+}
+
+.reflectionContent > :last-child {
+  margin-bottom: 0;
+}
+
+.boundary {
+  grid-column: 2 / 4;
+  padding-top: 4px;
+}
+
+.boundaryCopy {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.boundaryCopy::before {
+  display: inline-grid;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  content: "i";
+  font-size: 10px;
+}
+
+.boundaryCopy strong {
+  color: var(--ink);
+}
+
+:global(html[data-theme="dark"]) .logo {
+  filter: invert(1);
+}
+
+@media (max-width: 1080px) {
+  .flowGrid {
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+
+  .reflectionPanel,
+  .boundary {
+    position: static;
+    grid-column: 2;
+  }
+
+  .reflectionPanel {
+    padding-block: 10px;
+  }
+
+  .reflectionToggle {
+    display: flex;
+  }
+
+  .reflectionContent {
+    display: none;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+
+  .reflectionExpanded {
+    display: block;
+  }
+}
+
+@media (max-width: 720px) {
+  .header {
+    min-height: 62px;
+    padding-inline: 18px;
+  }
+
+  .logo {
+    width: 112px;
+  }
+
+  .headerContext {
+    gap: 8px;
+  }
+
+  .headerContext > strong,
+  .saveStatus {
+    display: none;
+  }
+
+  .flowGrid {
+    width: min(calc(100% - 28px), 100%);
+    min-height: calc(100dvh - 62px);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding-block: 24px 72px;
+  }
+
+  .stageRail ol {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .stageRail li {
+    min-height: auto;
+    grid-template-columns: 25px;
+    padding: 0;
+  }
+
+  .stageRail li:not(:last-child)::after,
+  .stageRail li > strong,
+  .stageRail li > small {
+    display: none;
+  }
+
+  .mainPanel {
+    padding: 25px 18px;
+  }
+
+  .reflectionPanel,
+  .boundary {
+    grid-column: 1;
+  }
+
+  .reflectionPanel {
+    padding: 0;
+    border-inline: 0;
+  }
+
+  .reflectionToggle {
+    padding-inline: 2px;
+  }
+
+  .reflectionContent {
+    padding: 16px 2px 2px;
+  }
+
+  .boundaryCopy {
+    display: block;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+
+  .boundaryCopy::before {
+    float: left;
+    margin: 1px 8px 4px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skipLink {
+    transition: none;
+  }
+}

@@ -1,0 +1,79 @@
+import Image from "next/image";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { ProjectReflectionPanel } from "./project-reflection-panel";
+import {
+  ProjectStageRail,
+  type ProjectFlowStage,
+} from "./project-stage-rail";
+import styles from "./project-flow-shell.module.css";
+
+type ProjectFlowShellProps = {
+  children: ReactNode;
+  homeHref: string;
+  homeLabel: string;
+  stages: ProjectFlowStage[];
+  stageLabel: string;
+  reflection: ReactNode;
+  reflectionLabel: string;
+  boundary?: ReactNode;
+  headerActions?: ReactNode;
+  projectName?: string;
+  saveStatus?: ReactNode;
+  continueLater?: ReactNode;
+  lang?: string;
+};
+
+export function ProjectFlowShell({
+  children,
+  homeHref,
+  homeLabel,
+  stages,
+  stageLabel,
+  reflection,
+  reflectionLabel,
+  boundary,
+  headerActions,
+  projectName,
+  saveStatus,
+  continueLater,
+  lang,
+}: ProjectFlowShellProps) {
+  return (
+    <div className={styles.pageShell} lang={lang}>
+      <a className={styles.skipLink} href="#project-flow-main">
+        Bỏ qua đến nội dung chính
+      </a>
+      <header className={styles.header}>
+        <Link className={styles.logoLink} href={homeHref} aria-label={homeLabel}>
+          <Image
+            className={styles.logo}
+            src="/brand/home-vision-logo-horizontal.svg"
+            alt="Home Vision"
+            width={300}
+            height={94}
+            priority
+          />
+        </Link>
+        <div className={styles.headerContext}>
+          {projectName ? <strong>{projectName}</strong> : null}
+          {saveStatus ? (
+            <span className={styles.saveStatus} aria-live="polite">
+              {saveStatus}
+            </span>
+          ) : null}
+          {continueLater}
+          {headerActions}
+        </div>
+      </header>
+      <main className={styles.flowGrid} id="project-flow-main">
+        <ProjectStageRail label={stageLabel} stages={stages} />
+        <section className={styles.mainPanel}>{children}</section>
+        <ProjectReflectionPanel label={reflectionLabel}>
+          {reflection}
+        </ProjectReflectionPanel>
+        {boundary ? <aside className={styles.boundary}>{boundary}</aside> : null}
+      </main>
+    </div>
+  );
+}
