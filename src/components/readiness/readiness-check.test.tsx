@@ -59,7 +59,11 @@ describe("ReadinessCheck", () => {
     ).toHaveProperty("pathname", "/");
     expect(
       screen.getByRole("link", { name: "Bắt đầu làm rõ nhu cầu" }),
-    ).toHaveProperty("pathname", "/bat-dau/home-dna");
+    ).toHaveProperty("pathname", "/auth/dang-ky");
+    const resultSummary = screen.getByText("Dự án").closest("dl")?.textContent;
+    expect(resultSummary?.includes("Nhà phố")).toBe(true);
+    expect(resultSummary?.includes("Đang tìm hiểu về ngôi nhà")).toBe(true);
+    expect(resultSummary?.includes("Diễn đạt và thống nhất nhu cầu")).toBe(true);
   });
 
   it("stops an unsupported home type with a clear next action", () => {
@@ -75,6 +79,31 @@ describe("ReadinessCheck", () => {
     ).toBeTruthy();
     expect(
       screen.getByRole("button", { name: "Điều chỉnh câu trả lời" }),
+    ).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Bắt đầu làm rõ nhu cầu" })).toBeNull();
+    expect(screen.getByText("Dự án").closest("dl")?.textContent?.includes("Biệt thự")).toBe(true);
+  });
+
+  it("reflects the current answer beside the active question", () => {
+    render(<ReadinessCheck />);
+
+    fireEvent.click(screen.getByRole("radio", { name: "Nhà phố" }));
+
+    expect(
+      screen
+        .getByRole("region", { name: "Home Vision đang hiểu" })
+        .textContent?.includes("Nhà phố"),
+    ).toBe(true);
+  });
+
+  it("places the primary action before the secondary action in reading order", () => {
+    render(<ReadinessCheck />);
+
+    const primary = screen.getByRole("button", { name: "Tiếp tục" });
+    const secondary = screen.getByRole("link", { name: "Về trang chủ" });
+
+    expect(
+      primary.compareDocumentPosition(secondary) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
 

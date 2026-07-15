@@ -11,6 +11,7 @@ type ReadinessResultProps = {
   focusTargetRef: RefObject<HTMLElement | null>;
   onAdjust: () => void;
   onRestart: () => void;
+  answerLabels: string[];
 };
 
 export function ReadinessResultView({
@@ -19,6 +20,7 @@ export function ReadinessResultView({
   focusTargetRef,
   onAdjust,
   onRestart,
+  answerLabels,
 }: ReadinessResultProps) {
   const { outOfScope, ui } = getReadinessContent(locale);
   const homeHref = locale === "en" ? "/en" : "/";
@@ -27,7 +29,7 @@ export function ReadinessResultView({
     return (
       <section className={styles.resultPanel} aria-labelledby="result-title">
         <p className={styles.resultLabel}>{ui.resultLabel}</p>
-        <h2
+        <h1
           id="result-title"
           ref={(node) => {
             focusTargetRef.current = node;
@@ -35,12 +37,29 @@ export function ReadinessResultView({
           tabIndex={-1}
         >
           {ui.qualifiedTitle}
-        </h2>
+        </h1>
         <p>{ui.qualifiedBody}</p>
+        <dl className={styles.summaryList}>
+          {answerLabels.map((answer, index) => (
+            <div className={styles.summaryRow} key={ui.summaryNames[index]}>
+              <dt>{ui.summaryNames[index]}</dt>
+              <dd>{answer}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className={styles.valueGrid}>
+          {ui.valueTitles.map((title, index) => (
+            <article key={title}>
+              <span>0{index + 1}</span>
+              <h2>{title}</h2>
+              <p>{ui.valueBodies[index]}</p>
+            </article>
+          ))}
+        </div>
         <div className={styles.prototypeNotice}>{ui.prototype}</div>
         <div className={styles.resultActions}>
           {locale === "vi" ? (
-            <Link className={styles.primaryAction} href="/bat-dau/home-dna">
+            <Link className={styles.primaryAction} href="/auth/dang-ky">
               Bắt đầu làm rõ nhu cầu
             </Link>
           ) : null}
@@ -66,7 +85,7 @@ export function ReadinessResultView({
   return (
     <section className={styles.resultPanel} aria-labelledby="result-title">
       <p className={styles.resultLabel}>{ui.resultLabel}</p>
-      <h2
+      <h1
         id="result-title"
         ref={(node) => {
           focusTargetRef.current = node;
@@ -74,8 +93,16 @@ export function ReadinessResultView({
         tabIndex={-1}
       >
         {content.title}
-      </h2>
+      </h1>
       <p>{content.body}</p>
+      <dl className={styles.summaryList}>
+        {answerLabels.map((answer, index) => (
+          <div className={styles.summaryRow} key={ui.summaryNames[index]}>
+            <dt>{ui.summaryNames[index]}</dt>
+            <dd>{answer}</dd>
+          </div>
+        ))}
+      </dl>
       <div className={styles.guidance}>{content.guidance}</div>
       <div className={styles.resultActions}>
         <button

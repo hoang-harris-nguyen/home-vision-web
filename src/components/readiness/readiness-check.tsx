@@ -1,8 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useEffect, useRef, useState } from "react";
+import {
+  FormEvent,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import styles from "@/app/bat-dau/readiness.module.css";
+import { ConceptBoundary } from "@/components/project-flow/concept-boundary";
+import { ProjectFlowShell } from "@/components/project-flow/project-flow-shell";
+import type { ProjectFlowStage } from "@/components/project-flow/project-stage-rail";
 import type { Locale } from "@/lib/i18n";
 import { getReadinessContent } from "./readiness-content";
 import {
@@ -17,7 +26,15 @@ type StoredReadiness = {
   answers: ReadinessAnswers;
 };
 
-export function ReadinessCheck({ locale = "vi" }: { locale?: Locale }) {
+type ReadinessCheckProps = {
+  locale?: Locale;
+  headerActions?: ReactNode;
+};
+
+export function ReadinessCheck({
+  locale = "vi",
+  headerActions,
+}: ReadinessCheckProps) {
   const { questions, ui } = getReadinessContent(locale);
   const sessionKey = `home-vision-readiness-v1-${locale}`;
   const homeHref = locale === "en" ? "/en" : "/";
@@ -117,27 +134,74 @@ export function ReadinessCheck({ locale = "vi" }: { locale?: Locale }) {
     setStep(0);
   }
 
+  const answerLabels = questions.flatMap((item) => {
+    const answer = answers[item.id];
+    const option = item.options.find((candidate) => candidate.value === answer);
+    return option ? [option.label] : [];
+  });
+  const activeStage = outcome ? 3 : step;
+  const stages: ProjectFlowStage[] = ui.stageNames.map((label, index) => ({
+    id: String(index),
+    label,
+    status:
+      index < activeStage
+        ? "complete"
+        : index === activeStage
+          ? "current"
+          : "upcoming",
+  }));
+  const reflection = (
+    <div className={styles.reflection}>
+      <p className={styles.reflectionEyebrow}>Reflection</p>
+      {answerLabels.length > 0 ? (
+        <ul>
+          {answerLabels.map((answer) => (
+            <li key={answer}>{answer}</li>
+          ))}
+        </ul>
+      ) : (
+        <p>{ui.reflectionEmpty}</p>
+      )}
+      <p className={styles.reflectionNote}>{ui.reflectionNote}</p>
+    </div>
+  );
+  const shellProps = {
+    homeHref,
+    homeLabel: locale === "vi" ? "Trang chủ Home Vision" : "Home Vision home",
+    stages,
+    stageLabel: ui.stageLabel,
+    reflection,
+    reflectionLabel: ui.reflectionLabel,
+    boundary: <ConceptBoundary locale={locale} />,
+    headerActions,
+    lang: locale,
+  };
+
   if (outcome && outcome.status !== "incomplete") {
     return (
-      <ReadinessResultView
-        outcome={outcome}
-        locale={locale}
-        focusTargetRef={focusTargetRef}
-        onAdjust={goBack}
-        onRestart={restart}
-      />
+      <ProjectFlowShell {...shellProps}>
+        <ReadinessResultView
+          outcome={outcome}
+          locale={locale}
+          focusTargetRef={focusTargetRef}
+          onAdjust={goBack}
+          onRestart={restart}
+          answerLabels={answerLabels}
+        />
+      </ProjectFlowShell>
     );
   }
 
   const helpId = `readiness-help-${question.id}`;
   return (
-    <section className={styles.checkPanel} aria-labelledby="check-title">
+    <ProjectFlowShell {...shellProps}>
+      <section className={styles.checkPanel} aria-labelledby="check-title">
       <div className={styles.checkHeader}>
         <div>
           <p className={styles.progressText}>
             {ui.progress(step + 1, questions.length)}
           </p>
-          <h2 id="check-title">{ui.title}</h2>
+          <h1 id="check-title">{ui.title}</h1>
         </div>
         <p>{ui.storageNote}</p>
       </div>
@@ -182,6 +246,9 @@ export function ReadinessCheck({ locale = "vi" }: { locale?: Locale }) {
           {error}
         </p>
         <div className={styles.formActions}>
+          <button className={styles.primaryAction} type="submit">
+            {step === questions.length - 1 ? ui.result : ui.continue}
+          </button>
           {step > 0 ? (
             <button className={styles.textButton} type="button" onClick={goBack}>
               {ui.back}
@@ -191,11 +258,9 @@ export function ReadinessCheck({ locale = "vi" }: { locale?: Locale }) {
               {ui.home}
             </Link>
           )}
-          <button className={styles.primaryAction} type="submit">
-            {step === questions.length - 1 ? ui.result : ui.continue}
-          </button>
         </div>
       </form>
-    </section>
+      </section>
+    </ProjectFlowShell>
   );
 }

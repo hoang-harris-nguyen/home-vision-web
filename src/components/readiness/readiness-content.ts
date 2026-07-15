@@ -36,7 +36,7 @@ export const readinessQuestions: ReadinessQuestion[] = [
   {
     id: "homeType",
     legend: "Bạn đang muốn chuẩn bị cho loại nhà nào?",
-    help: "Giai đoạn prototype hiện tập trung vào gia đình chuẩn bị xây nhà phố.",
+    help: "Home Vision hiện tập trung vào gia đình chuẩn bị xây mới nhà phố.",
     options: [
       {
         value: "townhouse",
@@ -127,7 +127,7 @@ export const outOfScopeContent: Record<
 > = {
   unsupported_home_type: {
     title: "Home Vision chưa phù hợp với loại dự án này.",
-    body: "Prototype hiện chỉ hỗ trợ gia đình chuẩn bị xây mới nhà phố.",
+    body: "Home Vision hiện tập trung hỗ trợ gia đình chuẩn bị xây mới nhà phố.",
     guidance:
       "Với loại hình bạn chọn, hãy trao đổi trực tiếp với kiến trúc sư có kinh nghiệm phù hợp để xác định phạm vi.",
   },
@@ -149,7 +149,7 @@ const englishQuestions: ReadinessQuestion[] = [
   {
     id: "homeType",
     legend: "What type of home are you preparing for?",
-    help: "The current prototype focuses on families preparing to build a townhouse.",
+    help: "Home Vision currently focuses on families preparing to build a townhouse.",
     options: [
       { value: "townhouse", label: "Townhouse", description: "A new urban home for your family." },
       { value: "villa", label: "Villa", description: "A detached home with a broader and more complex site scope." },
@@ -184,7 +184,7 @@ const englishQuestions: ReadinessQuestion[] = [
 const englishOutOfScopeContent: typeof outOfScopeContent = {
   unsupported_home_type: {
     title: "Home Vision does not yet fit this project type.",
-    body: "The current prototype only supports families preparing to build a new townhouse.",
+    body: "Home Vision currently focuses on families preparing to build a new townhouse.",
     guidance: "For the selected project type, speak directly with an architect who has relevant experience to define the scope.",
   },
   project_too_advanced: {
@@ -212,10 +212,18 @@ const readinessUi = {
     resultLabel: "Kết quả kiểm tra",
     qualifiedTitle: "Home Vision phù hợp với giai đoạn hiện tại của bạn.",
     qualifiedBody: "Home Vision có thể giúp gia đình làm rõ nhu cầu và tạo concept để thảo luận. Kết quả không phải bản vẽ thi công và cần kiến trúc sư kiểm tra.",
-    prototype: "Đây là readiness check của prototype. Bước tạo tài khoản và dự án chưa được kết nối trong phiên bản này.",
+    prototype: "Tài khoản giúp lưu và tiếp tục, kiểm soát dữ liệu riêng tư của dự án, đồng thời giữ lại lịch sử quyết định. Ba câu trả lời này sẽ được mang sang bước tiếp theo.",
     sampleBrief: "Xem Home Vision Brief mẫu",
     restart: "Làm lại kiểm tra",
     adjust: "Điều chỉnh câu trả lời",
+    reflectionLabel: "Home Vision đang hiểu",
+    reflectionEmpty: "Chưa có câu trả lời. Home Vision chỉ phản hồi những gì bạn đã cung cấp.",
+    reflectionNote: "Các câu trả lời được giữ qua bước đăng nhập để bạn không phải nhập lại.",
+    stageLabel: "Tiến trình kiểm tra mức độ phù hợp",
+    stageNames: ["Loại dự án", "Giai đoạn", "Mục tiêu", "Kết quả", "Lưu tiến trình", "Home DNA"],
+    summaryNames: ["Dự án", "Giai đoạn", "Điều cần trước tiên"],
+    valueTitles: ["Mô tả cách gia đình sống", "Nhận Home DNA có cấu trúc", "Concept để thảo luận"],
+    valueBodies: ["Không bắt đầu bằng thuật ngữ kiến trúc hoặc danh sách phòng.", "Thấy ưu tiên, trade-off và thông tin còn thiếu.", "Không thay thế kiến trúc sư, kỹ sư hoặc hồ sơ thi công."],
   },
   en: {
     progress: (current: number, total: number) => `Question ${current} of ${total}`,
@@ -229,10 +237,18 @@ const readinessUi = {
     resultLabel: "Readiness result",
     qualifiedTitle: "Home Vision fits your current project stage.",
     qualifiedBody: "Home Vision can help your family clarify needs and create a concept for discussion. The result is not a construction drawing and still needs an architect's review.",
-    prototype: "This is the prototype readiness check. Account and project creation are not connected in this version.",
+    prototype: "An account lets you save and resume, control private project data, and keep a decision record. These three answers will continue with you.",
     sampleBrief: "View a sample Home Vision Brief",
     restart: "Restart check",
     adjust: "Adjust answers",
+    reflectionLabel: "What Home Vision understands",
+    reflectionEmpty: "No answer yet. Home Vision only reflects what you provide.",
+    reflectionNote: "Your answers continue through sign-in, so you do not have to enter them again.",
+    stageLabel: "Fit-check progress",
+    stageNames: ["Project type", "Stage", "Goal", "Result", "Save progress", "Home DNA"],
+    summaryNames: ["Project", "Stage", "First need"],
+    valueTitles: ["Describe how your family lives", "Receive structured Home DNA", "A concept for discussion"],
+    valueBodies: ["Start with daily life, not architectural terminology or a room list.", "See priorities, trade-offs, and missing information.", "This does not replace architects, engineers, or construction documents."],
   },
 } as const;
 
