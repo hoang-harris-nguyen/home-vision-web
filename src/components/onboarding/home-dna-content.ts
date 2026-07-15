@@ -4,7 +4,9 @@ import type {
   Floors,
   HouseholdSize,
   Priority,
+  PriorityStatus,
   Routine,
+  SpaceNeed,
 } from "./home-dna-model";
 
 export type Choice<T extends string> = {
@@ -24,6 +26,29 @@ export const decisionMakerChoices: Choice<DecisionMaker>[] = [
   { value: "partner", label: "Vợ/chồng hoặc người đồng hành" },
   { value: "parents", label: "Bố mẹ hoặc người thân" },
   { value: "sponsor", label: "Người cùng tài trợ dự án" },
+];
+
+export const spaceNeedChoices: Choice<SpaceNeed>[] = [
+  {
+    value: "young_children",
+    label: "Có trẻ nhỏ",
+    description: "Cần chú ý khả năng quan sát và di chuyển an toàn.",
+  },
+  {
+    value: "older_adult",
+    label: "Có người lớn tuổi",
+    description: "Cần cân nhắc khả năng tiếp cận; không hỏi thông tin y tế.",
+  },
+  {
+    value: "mobility",
+    label: "Có nhu cầu vận động đặc biệt",
+    description: "Chỉ ghi nhận ảnh hưởng đến cách sử dụng không gian.",
+  },
+  {
+    value: "none",
+    label: "Chưa có nhu cầu đặc biệt",
+    description: "Có thể sửa lại khi hoàn cảnh thay đổi.",
+  },
 ];
 
 export const routineChoices: Choice<Routine>[] = [
@@ -61,6 +86,12 @@ export const priorityChoices: Choice<Priority>[] = [
   { value: "flexibility", label: "Không gian linh hoạt theo thời gian" },
   { value: "daylight", label: "Ánh sáng tự nhiên" },
   { value: "easy_movement", label: "Di chuyển thuận tiện" },
+];
+
+export const priorityStatusChoices: Choice<PriorityStatus>[] = [
+  { value: "MUST_KEEP", label: "Phải giữ" },
+  { value: "FLEXIBLE", label: "Có thể cân nhắc" },
+  { value: "UNKNOWN", label: "Chưa chắc" },
 ];
 
 export const floorChoices: Choice<Floors>[] = [

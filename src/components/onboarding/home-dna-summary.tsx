@@ -23,8 +23,11 @@ export function HomeDnaSummaryView({ summary }: { summary: HomeDnaSummary }) {
   return (
     <div className={styles.summaryGrid}>
       <SummaryGroup title="Điều đã biết" items={summary.facts} />
-      <SummaryGroup title="Điều phải giữ" items={summary.constraints} />
-      <SummaryGroup title="Điều đang ưu tiên" items={summary.priorities} />
+      <SummaryGroup title="Điều phải giữ" items={summary.hardConstraints} />
+      <SummaryGroup
+        title="Điều đang ưu tiên"
+        items={summary.flexiblePriorities}
+      />
       <SummaryGroup title="Điều chưa rõ" items={summary.unknowns} />
     </div>
   );
