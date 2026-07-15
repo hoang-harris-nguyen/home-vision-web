@@ -1,16 +1,19 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { getMarketingCopy } from "@/content/marketing-copy";
 import { FinalCtaSection } from "./final-cta-section";
 import { HeroSection } from "./hero-section";
 import { MarketingHeader } from "./marketing-header";
 
 describe("landing primary CTA", () => {
   it("uses the accepted label and links every placement to readiness", () => {
+    const copy = getMarketingCopy("vi");
+
     render(
       <>
-        <MarketingHeader />
-        <HeroSection />
-        <FinalCtaSection />
+        <MarketingHeader locale="vi" copy={copy} />
+        <HeroSection locale="vi" copy={copy} />
+        <FinalCtaSection locale="vi" copy={copy} />
       </>,
     );
 
@@ -22,5 +25,16 @@ describe("landing primary CTA", () => {
     for (const cta of ctas) {
       expect(cta.getAttribute("href")).toBe("/bat-dau");
     }
+  });
+
+  it("links English calls to action to the English readiness check", () => {
+    const copy = getMarketingCopy("en");
+
+    render(<HeroSection locale="en" copy={copy} />);
+
+    expect(screen.getByRole("link", { name: copy.nav.cta })).toHaveProperty(
+      "pathname",
+      "/en/get-started",
+    );
   });
 });

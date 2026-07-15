@@ -1,19 +1,28 @@
 import Image from "next/image";
 import Link from "next/link";
 import styles from "@/app/landing-sections.module.css";
+import type { MarketingCopy } from "@/content/marketing-copy";
+import type { Locale } from "@/lib/i18n";
+import { readinessPath } from "@/lib/i18n";
 
-export function FinalCtaSection() {
+export function FinalCtaSection({ locale, copy }: { locale: Locale; copy: MarketingCopy }) {
+  const homeHref = locale === "en" ? "/en" : "/";
+
   return (
     <>
       <section className={styles.closingSection} id="bat-dau">
         <div className={styles.container}>
           <div className={styles.closingPanel}>
-            <h2>Bắt đầu từ việc hiểu rõ điều gia đình bạn thực sự cần.</h2>
+            <h2>{copy.closing.title}</h2>
             <div>
-              <Link className={styles.closingButton} href="/bat-dau">
-                Bắt đầu Home DNA miễn phí
+              <Link
+                className={styles.closingButton}
+                href={readinessPath(locale)}
+                prefetch={false}
+              >
+                {copy.nav.cta}
               </Link>
-              <p>Concept để thảo luận. Không phải bản vẽ thi công.</p>
+              <p>{copy.closing.note}</p>
             </div>
           </div>
         </div>
@@ -21,7 +30,7 @@ export function FinalCtaSection() {
 
       <footer className={styles.footer}>
         <div className={`${styles.container} ${styles.footerGrid}`}>
-          <Link href="/" aria-label="Trang chủ Home Vision">
+          <Link href={homeHref} aria-label={copy.closing.homeLabel}>
             <Image
               className={styles.footerLogo}
               src="/brand/home-vision-logo-horizontal.svg"
@@ -30,13 +39,13 @@ export function FinalCtaSection() {
               height={94}
             />
           </Link>
-          <nav aria-label="Điều hướng cuối trang">
-            <a href="#cach-hoat-dong">Cách hoạt động</a>
-            <a href="#vi-du">Brief mẫu</a>
-            <a href="#pham-vi">Phạm vi và dữ liệu</a>
-            <a href="#cau-hoi">Câu hỏi</a>
+          <nav aria-label={copy.closing.footerLabel}>
+            <a href="#how-it-works">{copy.nav.process}</a>
+            <a href="#sample-brief">{copy.nav.brief}</a>
+            <a href="#scope">{copy.nav.scope}</a>
+            <a href="#questions">{copy.nav.faq}</a>
           </nav>
-          <p>© 2026 Home Vision. Chuẩn bị rõ trước khi thiết kế nhà.</p>
+          <p>{copy.closing.copyright}</p>
         </div>
       </footer>
     </>

@@ -35,7 +35,13 @@
   align-items: center;
 }
 
-.siteHeader > a:last-of-type {
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.headerActions > a {
   color: var(--muted);
   font-size: 13px;
   font-weight: 600;
@@ -45,7 +51,7 @@
   transition: color 160ms ease, text-decoration-color 160ms ease;
 }
 
-.siteHeader > a:last-of-type:hover {
+.headerActions > a:hover {
   color: var(--ink);
   text-decoration-color: currentColor;
 }
@@ -344,10 +350,8 @@
   margin-top: 32px;
 }
 
-@media (prefers-color-scheme: dark) {
-  .logo {
-    filter: invert(1);
-  }
+:global(html[data-theme="dark"]) .logo {
+  filter: invert(1);
 }
 
 @media (max-width: 900px) {

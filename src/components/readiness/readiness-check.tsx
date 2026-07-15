@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import styles from "@/app/bat-dau/readiness.module.css";
-import { readinessQuestions } from "./readiness-content";
+import type { Locale } from "@/lib/i18n";
+import { getReadinessContent } from "./readiness-content";
 import {
   evaluateReadiness,
   type ReadinessAnswers,
@@ -11,14 +12,15 @@ import {
 } from "./readiness-model";
 import { ReadinessResultView } from "./readiness-result";
 
-const sessionKey = "home-vision-readiness-v1";
-
 type StoredReadiness = {
   step: number;
   answers: ReadinessAnswers;
 };
 
-export function ReadinessCheck() {
+export function ReadinessCheck({ locale = "vi" }: { locale?: Locale }) {
+  const { questions, ui } = getReadinessContent(locale);
+  const sessionKey = `home-vision-readiness-v1-${locale}`;
+  const homeHref = locale === "en" ? "/en" : "/";
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<ReadinessAnswers>({});
   const [outcome, setOutcome] = useState<ReadinessResult | null>(null);
@@ -36,7 +38,7 @@ export function ReadinessCheck() {
           if (
             Number.isInteger(parsed.step) &&
             parsed.step >= 0 &&
-            parsed.step < readinessQuestions.length &&
+            parsed.step < questions.length &&
             parsed.answers
           ) {
             setStep(parsed.step);
@@ -54,12 +56,12 @@ export function ReadinessCheck() {
     }, 0);
 
     return () => window.clearTimeout(restoreTimer);
-  }, []);
+  }, [questions.length, sessionKey]);
 
   useEffect(() => {
     if (!hydrated) return;
     sessionStorage.setItem(sessionKey, JSON.stringify({ step, answers }));
-  }, [answers, hydrated, step]);
+  }, [answers, hydrated, sessionKey, step]);
 
   useEffect(() => {
     if (!shouldMoveFocusRef.current) return;
@@ -67,7 +69,7 @@ export function ReadinessCheck() {
     focusTargetRef.current?.focus();
   }, [outcome, step]);
 
-  const question = readinessQuestions[step];
+  const question = questions[step];
   const selectedValue = answers[question.id];
 
   function updateAnswer(value: string) {
@@ -80,7 +82,7 @@ export function ReadinessCheck() {
   function submitAnswer(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selectedValue) {
-      setError("Hãy chọn một câu trả lời để tiếp tục.");
+      setError(ui.required);
       return;
     }
 
@@ -92,7 +94,7 @@ export function ReadinessCheck() {
     }
 
     shouldMoveFocusRef.current = true;
-    setStep((current) => Math.min(current + 1, readinessQuestions.length - 1));
+    setStep((current) => Math.min(current + 1, questions.length - 1));
   }
 
   function goBack() {
@@ -119,6 +121,7 @@ export function ReadinessCheck() {
     return (
       <ReadinessResultView
         outcome={outcome}
+        locale={locale}
         focusTargetRef={focusTargetRef}
         onAdjust={goBack}
         onRestart={restart}
@@ -132,11 +135,11 @@ export function ReadinessCheck() {
       <div className={styles.checkHeader}>
         <div>
           <p className={styles.progressText}>
-            Câu hỏi {step + 1} trong {readinessQuestions.length}
+            {ui.progress(step + 1, questions.length)}
           </p>
-          <h2 id="check-title">Kiểm tra mức độ phù hợp</h2>
+          <h2 id="check-title">{ui.title}</h2>
         </div>
-        <p>Câu trả lời chỉ được lưu tạm trong phiên trình duyệt này.</p>
+        <p>{ui.storageNote}</p>
       </div>
 
       <form onSubmit={submitAnswer} noValidate>
@@ -181,15 +184,15 @@ export function ReadinessCheck() {
         <div className={styles.formActions}>
           {step > 0 ? (
             <button className={styles.textButton} type="button" onClick={goBack}>
-              Quay lại
+              {ui.back}
             </button>
           ) : (
-            <Link className={styles.textButton} href="/">
-              Về trang chủ
+            <Link className={styles.textButton} href={homeHref}>
+              {ui.home}
             </Link>
           )}
           <button className={styles.primaryAction} type="submit">
-            {step === readinessQuestions.length - 1 ? "Xem kết quả" : "Tiếp tục"}
+            {step === questions.length - 1 ? ui.result : ui.continue}
           </button>
         </div>
       </form>

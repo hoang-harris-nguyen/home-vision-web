@@ -1,11 +1,13 @@
 import Link from "next/link";
 import type { RefObject } from "react";
 import styles from "@/app/bat-dau/readiness.module.css";
-import { outOfScopeContent } from "./readiness-content";
+import type { Locale } from "@/lib/i18n";
+import { getReadinessContent } from "./readiness-content";
 import type { ReadinessResult } from "./readiness-model";
 
 type ReadinessResultProps = {
   outcome: Exclude<ReadinessResult, { status: "incomplete" }>;
+  locale: Locale;
   focusTargetRef: RefObject<HTMLElement | null>;
   onAdjust: () => void;
   onRestart: () => void;
@@ -13,14 +15,18 @@ type ReadinessResultProps = {
 
 export function ReadinessResultView({
   outcome,
+  locale,
   focusTargetRef,
   onAdjust,
   onRestart,
 }: ReadinessResultProps) {
+  const { outOfScope, ui } = getReadinessContent(locale);
+  const homeHref = locale === "en" ? "/en" : "/";
+
   if (outcome.status === "qualified") {
     return (
       <section className={styles.resultPanel} aria-labelledby="result-title">
-        <p className={styles.resultLabel}>Kết quả kiểm tra</p>
+        <p className={styles.resultLabel}>{ui.resultLabel}</p>
         <h2
           id="result-title"
           ref={(node) => {
@@ -28,37 +34,38 @@ export function ReadinessResultView({
           }}
           tabIndex={-1}
         >
-          Home Vision phù hợp với giai đoạn hiện tại của bạn.
+          {ui.qualifiedTitle}
         </h2>
-        <p>
-          Home Vision có thể giúp gia đình làm rõ nhu cầu và tạo concept để
-          thảo luận. Kết quả không phải bản vẽ thi công và cần kiến trúc sư kiểm
-          tra.
-        </p>
-        <div className={styles.prototypeNotice}>
-          Đây là readiness check của prototype. Bước tạo tài khoản và dự án chưa
-          được kết nối trong phiên bản này.
-        </div>
+        <p>{ui.qualifiedBody}</p>
+        <div className={styles.prototypeNotice}>{ui.prototype}</div>
         <div className={styles.resultActions}>
-          <Link className={styles.primaryAction} href="/#vi-du">
-            Xem Home Vision Brief mẫu
+          {locale === "vi" ? (
+            <Link className={styles.primaryAction} href="/bat-dau/home-dna">
+              Bắt đầu làm rõ nhu cầu
+            </Link>
+          ) : null}
+          <Link
+            className={locale === "vi" ? styles.textButton : styles.primaryAction}
+            href={`${homeHref}#sample-brief`}
+          >
+            {ui.sampleBrief}
           </Link>
           <button
             className={styles.textButton}
             type="button"
             onClick={onRestart}
           >
-            Làm lại kiểm tra
+            {ui.restart}
           </button>
         </div>
       </section>
     );
   }
 
-  const content = outOfScopeContent[outcome.reason];
+  const content = outOfScope[outcome.reason];
   return (
     <section className={styles.resultPanel} aria-labelledby="result-title">
-      <p className={styles.resultLabel}>Kết quả kiểm tra</p>
+      <p className={styles.resultLabel}>{ui.resultLabel}</p>
       <h2
         id="result-title"
         ref={(node) => {
@@ -76,10 +83,10 @@ export function ReadinessResultView({
           type="button"
           onClick={onAdjust}
         >
-          Điều chỉnh câu trả lời
+          {ui.adjust}
         </button>
-        <Link className={styles.textButton} href="/">
-          Về trang chủ
+        <Link className={styles.textButton} href={homeHref}>
+          {ui.home}
         </Link>
       </div>
     </section>

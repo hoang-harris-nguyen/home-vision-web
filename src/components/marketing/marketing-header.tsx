@@ -1,15 +1,28 @@
 import Image from "next/image";
 import Link from "next/link";
 import styles from "@/app/landing.module.css";
+import type { MarketingCopy } from "@/content/marketing-copy";
+import type { Locale } from "@/lib/i18n";
+import { readinessPath } from "@/lib/i18n";
+import { AppearanceControls } from "@/components/ui/appearance-controls";
 
-export function MarketingHeader() {
+export function MarketingHeader({
+  locale,
+  copy,
+}: {
+  locale: Locale;
+  copy: MarketingCopy;
+}) {
+  const homeHref = locale === "en" ? "/en" : "/";
+  const alternateHref = locale === "en" ? "/" : "/en";
+
   return (
     <header className={styles.siteHeader}>
-      <a className={styles.skipLink} href="#noi-dung-chinh">
-        Đi tới nội dung chính
+      <a className={styles.skipLink} href="#main-content">
+        {copy.controls.skip}
       </a>
       <div className={styles.headerInner}>
-        <Link className={styles.brandLink} href="/" aria-label="Home Vision">
+        <Link className={styles.brandLink} href={homeHref} aria-label="Home Vision">
           <Image
             className={styles.brandLogo}
             src="/brand/home-vision-logo-horizontal.svg"
@@ -18,13 +31,14 @@ export function MarketingHeader() {
             height={94}
           />
         </Link>
-        <nav className={styles.mainNav} aria-label="Điều hướng chính">
-          <a href="#cach-hoat-dong">Cách hoạt động</a>
-          <a href="#vi-du">Brief mẫu</a>
-          <a href="#cau-hoi">Câu hỏi</a>
+        <nav className={styles.mainNav} aria-label={copy.controls.navLabel}>
+          <a href="#how-it-works">{copy.nav.process}</a>
+          <a href="#sample-brief">{copy.nav.brief}</a>
+          <a href="#questions">{copy.nav.faq}</a>
         </nav>
-        <Link className={styles.headerCta} href="/bat-dau">
-          Bắt đầu Home DNA miễn phí
+        <AppearanceControls locale={locale} alternateHref={alternateHref} />
+        <Link className={styles.headerCta} href={readinessPath(locale)} prefetch={false}>
+          {copy.nav.cta}
         </Link>
       </div>
     </header>

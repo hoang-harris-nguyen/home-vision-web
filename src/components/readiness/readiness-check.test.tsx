@@ -57,6 +57,9 @@ describe("ReadinessCheck", () => {
     expect(
       screen.getByRole("link", { name: "Xem Home Vision Brief mẫu" }),
     ).toHaveProperty("pathname", "/");
+    expect(
+      screen.getByRole("link", { name: "Bắt đầu làm rõ nhu cầu" }),
+    ).toHaveProperty("pathname", "/bat-dau/home-dna");
   });
 
   it("stops an unsupported home type with a clear next action", () => {
@@ -73,5 +76,17 @@ describe("ReadinessCheck", () => {
     expect(
       screen.getByRole("button", { name: "Điều chỉnh câu trả lời" }),
     ).toBeTruthy();
+  });
+
+  it("renders the same readiness flow in English", () => {
+    render(<ReadinessCheck locale="en" />);
+
+    expect(
+      screen.getByRole("heading", { name: "Check your fit" }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("radio", { name: "Townhouse" }),
+    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Continue" })).toBeTruthy();
   });
 });
