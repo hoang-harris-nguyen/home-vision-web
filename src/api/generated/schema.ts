@@ -11,9 +11,361 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["HealthController_getStatus_v1"];
+        get: operations["getHealthV1"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listProjectsV1"];
+        put?: never;
+        post: operations["createProjectV1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getProjectV1"];
+        put?: never;
+        post?: never;
+        delete: operations["deleteProjectV1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/intake": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["saveProjectHomeDnaDraftV1"];
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/confirm-understanding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["confirmProjectUnderstandingV1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/analysis-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["startProjectAnalysisV1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/result-feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["submitProjectResultFeedbackV1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/confirm-overall": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["confirmProjectOverallV1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/change-proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createProjectChangeProposalV1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/changes/{changeId}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["confirmProjectChangeV1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/undo-last-change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["undoProjectLastChangeV1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listProjectVersionsV1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/versions/{projectVersionId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["restoreProjectVersionV1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createProjectExportV1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getProjectReviewStateV1"];
+        put?: never;
+        post: operations["createProjectReviewInvitationV1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/invitations/{invitationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["revokeProjectReviewInvitationV1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{jobId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getJobV1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviews/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPrivateReviewV1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviews/{token}/responses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["submitPrivateReviewResponseV1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/entitlements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getEntitlementV1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createCheckoutV1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/webhooks/payos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["acceptPayosWebhookV1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/refund-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createRefundRequestV1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -41,6 +393,687 @@ export interface components {
              */
             version: "1.0.0";
         };
+        ValidationFieldErrorDto: {
+            /** @example draft.householdSize */
+            field: string;
+            /** @example IS_REQUIRED */
+            reasonCode: string;
+        };
+        ApiErrorDetailsDto: {
+            expectedVersion?: number;
+            currentVersion?: number;
+            retryAfterSeconds?: number;
+            /** Format: uuid */
+            resourceId?: string;
+            fieldErrors?: components["schemas"]["ValidationFieldErrorDto"][];
+            reasonCodes?: string[];
+        };
+        ApiErrorDto: {
+            /**
+             * @example VALIDATION_ERROR
+             * @enum {string}
+             */
+            code: "VALIDATION_ERROR" | "UNAUTHORIZED" | "FORBIDDEN" | "RESOURCE_NOT_FOUND" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_CONFLICT" | "PROJECT_VERSION_CONFLICT" | "INTAKE_VALIDATION_FAILED" | "UNDERSTANDING_NOT_CONFIRMED" | "ANALYSIS_ALREADY_RUNNING" | "ANALYSIS_INPUT_UNSUPPORTED" | "ANALYSIS_FAILED_RETRYABLE" | "CHANGE_FOUNDATIONAL_REBRIEF_REQUIRED" | "CHANGE_PREVIEW_STALE" | "CONSTRAINT_RETENTION_FAILED" | "QUOTA_EXHAUSTED" | "REVIEW_LINK_UNAVAILABLE" | "REVIEW_RESPONSE_ALREADY_SUBMITTED" | "NOT_IMPLEMENTED";
+            /**
+             * @description Safe default message. Presentation copy is owned by the web app.
+             * @example Dữ liệu gửi lên chưa hợp lệ.
+             */
+            message: string;
+            /** @example req_01JZ8F4AJQK0P7GJABCD123456 */
+            requestId: string;
+            /** @description Safe machine-readable context; never contains secrets. */
+            details?: components["schemas"]["ApiErrorDetailsDto"];
+        };
+        ApiErrorResponseDto: {
+            error: components["schemas"]["ApiErrorDto"];
+        };
+        PriorityStatusMapDto: {
+            /** @enum {string} */
+            shared_space?: "MUST_KEEP" | "FLEXIBLE" | "UNKNOWN";
+            /** @enum {string} */
+            storage?: "MUST_KEEP" | "FLEXIBLE" | "UNKNOWN";
+            /** @enum {string} */
+            privacy?: "MUST_KEEP" | "FLEXIBLE" | "UNKNOWN";
+            /** @enum {string} */
+            flexibility?: "MUST_KEEP" | "FLEXIBLE" | "UNKNOWN";
+            /** @enum {string} */
+            daylight?: "MUST_KEEP" | "FLEXIBLE" | "UNKNOWN";
+            /** @enum {string} */
+            easy_movement?: "MUST_KEEP" | "FLEXIBLE" | "UNKNOWN";
+        };
+        ConfirmedKnownSiteHomeDnaDto: {
+            /** @enum {string} */
+            householdSize: "one_to_two" | "three_to_four" | "five_plus";
+            spaceNeeds: ("young_children" | "older_adult" | "mobility" | "none")[];
+            decisionMakers: ("partner" | "parents" | "sponsor" | "self")[];
+            routines: ("cook" | "work_study" | "host" | "care" | "quiet_time")[];
+            priorities: ("shared_space" | "storage" | "privacy" | "flexibility" | "daylight" | "easy_movement")[];
+            topPriorities: ("shared_space" | "storage" | "privacy" | "flexibility" | "daylight" | "easy_movement")[];
+            priorityStatus: components["schemas"]["PriorityStatusMapDto"];
+            /** @enum {string} */
+            floors: "two" | "three" | "four_plus" | "unknown";
+            /** @enum {string} */
+            budgetBand: "under_two" | "two_to_three" | "over_three" | "unknown";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            siteMode: "known";
+            /** @enum {string} */
+            siteDimensions: "known" | "unknown";
+            siteWidthM: number | null;
+            siteDepthM: number | null;
+        };
+        ConfirmedUnknownSiteHomeDnaDto: {
+            /** @enum {string} */
+            householdSize: "one_to_two" | "three_to_four" | "five_plus";
+            spaceNeeds: ("young_children" | "older_adult" | "mobility" | "none")[];
+            decisionMakers: ("partner" | "parents" | "sponsor" | "self")[];
+            routines: ("cook" | "work_study" | "host" | "care" | "quiet_time")[];
+            priorities: ("shared_space" | "storage" | "privacy" | "flexibility" | "daylight" | "easy_movement")[];
+            topPriorities: ("shared_space" | "storage" | "privacy" | "flexibility" | "daylight" | "easy_movement")[];
+            priorityStatus: components["schemas"]["PriorityStatusMapDto"];
+            /** @enum {string} */
+            floors: "two" | "three" | "four_plus" | "unknown";
+            /** @enum {string} */
+            budgetBand: "under_two" | "two_to_three" | "over_three" | "unknown";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            siteMode: "unknown";
+            broadArea: string;
+        };
+        ReadinessAnswersDto: {
+            /** @enum {string} */
+            homeType: "townhouse" | "villa" | "apartment" | "renovation" | "other";
+            /** @enum {string} */
+            stage: "exploring" | "land_ready" | "designed_or_building";
+            /** @enum {string} */
+            goal: "align_needs" | "understand_priorities" | "concept_for_architect" | "technical_drawings";
+        };
+        ProjectConsentDto: {
+            /**
+             * @example true
+             * @enum {boolean}
+             */
+            privacyAccepted: true;
+            /**
+             * @example true
+             * @enum {boolean}
+             */
+            conceptBoundaryAccepted: true;
+            /** @example privacy-v1.0 */
+            policyVersion: string;
+        };
+        CreateProjectRequestDto: {
+            /** @example Nhà phố của gia đình */
+            name: string;
+            readiness: components["schemas"]["ReadinessAnswersDto"];
+            consent: components["schemas"]["ProjectConsentDto"];
+            sourceCode?: string;
+        };
+        ProjectIdentityDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            homeType: "townhouse" | "villa" | "apartment" | "renovation" | "other";
+            /** @enum {string} */
+            stage: "READINESS" | "HOME_DNA_DRAFT" | "UNDERSTANDING_REVIEW" | "ANALYSIS_PENDING" | "ANALYSIS_RUNNING" | "LIGHT_RESULT_READY" | "OVERALL_CONFIRMED" | "CHANGE_DRAFT" | "CHANGE_PREVIEW" | "VERSION_GENERATING" | "VERSION_READY" | "PRIVATE_REVIEW" | "COMPLETED" | "PAUSED";
+            optimisticVersion: number;
+            /** Format: uuid */
+            currentProjectVersionId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ProjectPermissionsDto: {
+            canEdit: boolean;
+            canGenerate: boolean;
+            canInvite: boolean;
+            canDelete: boolean;
+        };
+        HomeDnaDraftDto: {
+            /** @enum {string} */
+            householdSize?: "one_to_two" | "three_to_four" | "five_plus";
+            spaceNeeds?: ("young_children" | "older_adult" | "mobility" | "none")[];
+            decisionMakers?: ("partner" | "parents" | "sponsor" | "self")[];
+            routines?: ("cook" | "work_study" | "host" | "care" | "quiet_time")[];
+            priorities?: ("shared_space" | "storage" | "privacy" | "flexibility" | "daylight" | "easy_movement")[];
+            /** @description Explicitly ordered top three priorities. */
+            topPriorities?: ("shared_space" | "storage" | "privacy" | "flexibility" | "daylight" | "easy_movement")[];
+            priorityStatus?: components["schemas"]["PriorityStatusMapDto"];
+            /** @enum {string} */
+            siteMode?: "known" | "unknown";
+            /** @enum {string} */
+            siteDimensions?: "known" | "unknown";
+            /** @example 5 */
+            siteWidthM?: number;
+            /** @example 20 */
+            siteDepthM?: number;
+            /** @example Thành phố Thủ Đức */
+            broadArea?: string;
+            /** @enum {string} */
+            floors?: "two" | "three" | "four_plus" | "unknown";
+            /** @enum {string} */
+            budgetBand?: "under_two" | "two_to_three" | "over_three" | "unknown";
+        };
+        HomeDnaCompletionDto: {
+            /** @enum {string} */
+            family: "NOT_STARTED" | "IN_PROGRESS" | "COMPLETE";
+            /** @enum {string} */
+            lifestyle: "NOT_STARTED" | "IN_PROGRESS" | "COMPLETE";
+            /** @enum {string} */
+            priorities: "NOT_STARTED" | "IN_PROGRESS" | "COMPLETE";
+            /** @enum {string} */
+            site: "NOT_STARTED" | "IN_PROGRESS" | "COMPLETE";
+            /** @enum {string} */
+            review: "NOT_STARTED" | "IN_PROGRESS" | "COMPLETE";
+        };
+        HomeDnaResumePositionDto: {
+            /** @enum {string} */
+            stage: "family" | "lifestyle" | "priorities" | "site" | "review";
+            /** @enum {string} */
+            prioritySubstep: "SELECT" | "CLASSIFY";
+            /** @enum {string} */
+            siteSubstep: "MODE" | "DETAILS";
+            /** @enum {string} */
+            view: "STAGE" | "FOLLOWUP" | "CONFIRMED" | "HANDOFF";
+            followupIndex: number;
+        };
+        HomeDnaFollowupDto: {
+            /** @enum {string} */
+            id: "SITE_DIMENSIONS" | "FLOORS" | "BUDGET";
+            title: string;
+            reason: string;
+        };
+        HomeDnaDraftStateDto: {
+            draft: components["schemas"]["HomeDnaDraftDto"];
+            completion: components["schemas"]["HomeDnaCompletionDto"];
+            resumePosition: components["schemas"]["HomeDnaResumePositionDto"];
+            followups: components["schemas"]["HomeDnaFollowupDto"][];
+            /** Format: uuid */
+            confirmedSnapshotId: string | null;
+            optimisticVersion: number;
+            /** Format: date-time */
+            savedAt: string;
+        };
+        JobFailureDto: {
+            /** @enum {string} */
+            code: "ANALYSIS_INPUT_UNSUPPORTED" | "ANALYSIS_FAILED_RETRYABLE" | "CONSTRAINT_RETENTION_FAILED" | "EXPORT_FAILED_RETRYABLE" | "PROJECT_DELETION_FAILED_RETRYABLE" | "JOB_CANCELLED";
+            message: string;
+            isRetryable: boolean;
+        };
+        JobDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            type: "ANALYSIS" | "CHANGE_GENERATION" | "EXPORT" | "PROJECT_DELETION";
+            /** @enum {string} */
+            status: "PENDING" | "LEASED" | "RUNNING" | "RETRY_SCHEDULED" | "SUCCEEDED" | "FAILED" | "CANCELLED";
+            /** @enum {string} */
+            step: "QUEUED" | "SYNTHESIZING_HOME_DNA" | "CHECKING_CONFLICTS" | "CHECKING_BOUNDARIES" | "GENERATING_VERSION" | "RENDERING_EXPORT" | "DELETING_PROJECT" | "COMPLETED";
+            /** Format: uuid */
+            projectId: string | null;
+            /** Format: uuid */
+            projectVersionId: string | null;
+            /** Format: uuid */
+            resultResourceId: string | null;
+            failure: components["schemas"]["JobFailureDto"] | null;
+            attempt: number;
+            maxAttempts: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: date-time */
+            completedAt: string | null;
+        };
+        InputReferenceDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "FACT" | "CONSTRAINT" | "PRIORITY" | "UNKNOWN";
+            label: string;
+        };
+        ConflictPathDto: {
+            title: string;
+            benefit: string;
+            costOrTradeOff: string;
+        };
+        ConflictDto: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            explanation: string;
+            inputRefs: components["schemas"]["InputReferenceDto"][];
+            paths: components["schemas"]["ConflictPathDto"][];
+            /** @enum {string} */
+            confidence: "LOW" | "MEDIUM" | "HIGH";
+            missingInformation: string[];
+        };
+        ConflictInsightDto: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "CONFLICT";
+            conflict: components["schemas"]["ConflictDto"];
+        };
+        HighestImpactUnknownInsightDto: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "HIGHEST_IMPACT_UNKNOWN";
+            unknown: string;
+        };
+        RecommendationDto: {
+            /** Format: uuid */
+            id: string;
+            rank: number;
+            title: string;
+            rationale: string;
+            inputRefs: components["schemas"]["InputReferenceDto"][];
+            expectedBenefit: string;
+            tradeOffs: string[];
+            /** @enum {string} */
+            confidence: "LOW" | "MEDIUM" | "HIGH";
+            confidenceReason: string;
+            professionalChecks: string[];
+            nextQuestion: string | null;
+        };
+        DiagramZoneDto: {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            /** @enum {string} */
+            role: "COMMON" | "SERVICE" | "PRIVATE" | "BUFFER";
+            requirementRefs: string[];
+        };
+        DiagramRelationshipDto: {
+            /** Format: uuid */
+            fromZoneId: string;
+            /** Format: uuid */
+            toZoneId: string;
+            /** @enum {string} */
+            kind: "ADJACENT" | "BUFFERED" | "SEPARATED" | "CONNECTED";
+        };
+        DiagramStateDto: {
+            schemaVersion: number;
+            zones: components["schemas"]["DiagramZoneDto"][];
+            relationships: components["schemas"]["DiagramRelationshipDto"][];
+            assumptions: string[];
+        };
+        LightResultDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            projectVersionId: string;
+            conceptSummary: string;
+            recommendations: components["schemas"]["RecommendationDto"][];
+            insight: components["schemas"]["ConflictInsightDto"] | components["schemas"]["HighestImpactUnknownInsightDto"];
+            diagram: components["schemas"]["DiagramStateDto"];
+            assumptions: string[];
+            professionalChecks: string[];
+            /** @enum {string|null} */
+            ahaDecision: "YES_NEW_DECISION" | "NO_NEW_VALUE" | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ChangeProposalDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            projectId: string;
+            /** Format: uuid */
+            baseProjectVersionId: string;
+            /** @enum {string} */
+            scope: "SMALL" | "MEDIUM" | "FOUNDATIONAL";
+            /** @enum {string} */
+            reasonCode: "BOUNDED_PREFERENCE_ADJUSTMENT" | "LAYOUT_RELATIONSHIP_ADJUSTMENT" | "SPATIAL_PROGRAM_CHANGE" | "LOCKED_CONSTRAINT_CONFLICT" | "INSUFFICIENT_INFORMATION" | "OTHER_REVIEW_REQUIRED";
+            changed: string[];
+            retained: string[];
+            impacts: string[];
+            uncertainties: string[];
+            /** @enum {string} */
+            quotaEffect: "CONSUME_ON_SUCCESS" | "NO_QUOTA_FOR_REBRIEF";
+            canConfirm: boolean;
+            rebriefGroups: ("family" | "lifestyle" | "priorities" | "site" | "review")[];
+            /** @description Opaque version used to reject confirmation of a stale preview. */
+            previewVersion: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        /**
+         * @description Canonical server-owned resume target. Must be LIGHT_RESULT_READY while project.stage is PAUSED and null otherwise.
+         * @enum {string}
+         */
+        PausedProjectResumeTarget: "LIGHT_RESULT_READY";
+        ProjectVersionSummaryDto: {
+            /** Format: uuid */
+            id: string;
+            versionNumber: number;
+            label: string;
+            isCurrent: boolean;
+            changed: string[];
+            retained: string[];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ProjectEntitlementSummaryDto: {
+            successfulChangesRemaining: number | null;
+        };
+        ReviewInvitationSummaryDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            projectId: string;
+            /** Format: uuid */
+            projectVersionId: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "RESPONDED" | "REVOKED" | "EXPIRED";
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ReviewResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            invitationId: string;
+            /** Format: uuid */
+            projectVersionId: string;
+            /** @enum {string} */
+            decision: "AGREE" | "CONCERN" | "QUESTION";
+            note: string | null;
+            /** Format: date-time */
+            submittedAt: string;
+        };
+        ProjectReviewStateDto: {
+            invitation: components["schemas"]["ReviewInvitationSummaryDto"];
+            response: components["schemas"]["ReviewResponseDto"] | null;
+        };
+        ProjectFlowReadModelDto: {
+            project: components["schemas"]["ProjectIdentityDto"];
+            permissions: components["schemas"]["ProjectPermissionsDto"];
+            intake: components["schemas"]["HomeDnaDraftStateDto"];
+            activeJob: components["schemas"]["JobDto"] | null;
+            result: components["schemas"]["LightResultDto"] | null;
+            activeChangeProposal: components["schemas"]["ChangeProposalDto"] | null;
+            /** @description Canonical server-owned resume target. Must be LIGHT_RESULT_READY while project.stage is PAUSED and null otherwise. */
+            pausedResumeTarget: components["schemas"]["PausedProjectResumeTarget"] | null;
+            versions: components["schemas"]["ProjectVersionSummaryDto"][];
+            entitlement: components["schemas"]["ProjectEntitlementSummaryDto"];
+            privateReview: components["schemas"]["ProjectReviewStateDto"] | null;
+        };
+        ProjectSummaryDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            homeType: "townhouse" | "villa" | "apartment" | "renovation" | "other";
+            /** @enum {string} */
+            stage: "READINESS" | "HOME_DNA_DRAFT" | "UNDERSTANDING_REVIEW" | "ANALYSIS_PENDING" | "ANALYSIS_RUNNING" | "LIGHT_RESULT_READY" | "OVERALL_CONFIRMED" | "CHANGE_DRAFT" | "CHANGE_PREVIEW" | "VERSION_GENERATING" | "VERSION_READY" | "PRIVATE_REVIEW" | "COMPLETED" | "PAUSED";
+            optimisticVersion: number;
+            /** Format: uuid */
+            currentProjectVersionId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        CursorPageInfoDto: {
+            /** @example 20 */
+            itemCount: number;
+            /** @example true */
+            hasNextPage: boolean;
+            /** @example eyJpZCI6IjEyMyJ9 */
+            nextCursor: string | null;
+        };
+        ProjectPageDto: {
+            data: components["schemas"]["ProjectSummaryDto"][];
+            pageInfo: components["schemas"]["CursorPageInfoDto"];
+        };
+        SaveHomeDnaDraftRequestDto: {
+            expectedVersion: number;
+            draft: components["schemas"]["HomeDnaDraftDto"];
+            resumePosition: components["schemas"]["HomeDnaResumePositionDto"];
+        };
+        ConfirmUnderstandingRequestDto: {
+            expectedVersion: number;
+        };
+        ConfirmedUnderstandingDto: {
+            /** Format: uuid */
+            snapshotId: string;
+            schemaVersion: number;
+            answers: components["schemas"]["ConfirmedKnownSiteHomeDnaDto"] | components["schemas"]["ConfirmedUnknownSiteHomeDnaDto"];
+            /** @enum {string} */
+            projectStage: "READINESS" | "HOME_DNA_DRAFT" | "UNDERSTANDING_REVIEW" | "ANALYSIS_PENDING" | "ANALYSIS_RUNNING" | "LIGHT_RESULT_READY" | "OVERALL_CONFIRMED" | "CHANGE_DRAFT" | "CHANGE_PREVIEW" | "VERSION_GENERATING" | "VERSION_READY" | "PRIVATE_REVIEW" | "COMPLETED" | "PAUSED";
+            optimisticVersion: number;
+            /** Format: date-time */
+            confirmedAt: string;
+        };
+        StartAnalysisRequestDto: {
+            expectedVersion: number;
+            /** Format: uuid */
+            confirmedSnapshotId: string;
+        };
+        SubmitResultFeedbackRequestDto: {
+            expectedVersion: number;
+            /** Format: uuid */
+            projectVersionId: string;
+            /** @enum {string} */
+            ahaDecision: "YES_NEW_DECISION" | "NO_NEW_VALUE";
+        };
+        ResultFeedbackDto: {
+            /** Format: uuid */
+            projectVersionId: string;
+            /** @enum {string} */
+            ahaDecision: "YES_NEW_DECISION" | "NO_NEW_VALUE";
+            /** Format: date-time */
+            recordedAt: string;
+        };
+        ConfirmOverallRequestDto: {
+            expectedVersion: number;
+            /** @enum {string} */
+            decision: "CONFIRMED" | "PAUSED";
+        };
+        ProjectStateMutationDto: {
+            /** Format: uuid */
+            projectId: string;
+            /** @enum {string} */
+            stage: "READINESS" | "HOME_DNA_DRAFT" | "UNDERSTANDING_REVIEW" | "ANALYSIS_PENDING" | "ANALYSIS_RUNNING" | "LIGHT_RESULT_READY" | "OVERALL_CONFIRMED" | "CHANGE_DRAFT" | "CHANGE_PREVIEW" | "VERSION_GENERATING" | "VERSION_READY" | "PRIVATE_REVIEW" | "COMPLETED" | "PAUSED";
+            optimisticVersion: number;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        CreateChangeProposalRequestDto: {
+            expectedVersion: number;
+            request: string;
+        };
+        ConfirmChangeRequestDto: {
+            expectedVersion: number;
+            previewVersion: string;
+        };
+        UndoLastChangeRequestDto: {
+            expectedVersion: number;
+        };
+        ProjectVersionDto: {
+            /** Format: uuid */
+            id: string;
+            versionNumber: number;
+            label: string;
+            isCurrent: boolean;
+            changed: string[];
+            retained: string[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            projectId: string;
+            result: components["schemas"]["LightResultDto"];
+            schemaVersion: number;
+        };
+        ProjectVersionPageDto: {
+            data: components["schemas"]["ProjectVersionDto"][];
+            pageInfo: components["schemas"]["CursorPageInfoDto"];
+        };
+        RestoreProjectVersionRequestDto: {
+            expectedVersion: number;
+        };
+        CreateExportRequestDto: {
+            expectedVersion: number;
+            /** Format: uuid */
+            projectVersionId: string;
+            /** @enum {string} */
+            format: "HTML" | "PDF";
+            /** @enum {string} */
+            audience: "FAMILY" | "ARCHITECT";
+        };
+        CreateReviewInvitationRequestDto: {
+            expectedVersion: number;
+            /** Format: uuid */
+            projectVersionId: string;
+            /** @description When omitted, the future invitation service will use 72 hours. */
+            expiresInHours?: number;
+        };
+        ReviewInvitationDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            projectId: string;
+            /** Format: uuid */
+            projectVersionId: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "RESPONDED" | "REVOKED" | "EXPIRED";
+            /**
+             * Format: uri
+             * @description Returned only when an invitation is created.
+             */
+            reviewUrl: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        RevokeReviewInvitationRequestDto: {
+            expectedVersion: number;
+        };
+        DeleteProjectRequestDto: {
+            expectedVersion: number;
+        };
+        ReviewArtifactDto: {
+            /** Format: uuid */
+            invitationId: string;
+            projectDisplayName: string;
+            /** Format: uuid */
+            projectVersionId: string;
+            versionNumber: number;
+            result: components["schemas"]["LightResultDto"];
+            /** Format: date-time */
+            expiresAt: string;
+            canRespond: boolean;
+            /** @enum {string|null} */
+            submittedDecision: "AGREE" | "CONCERN" | "QUESTION" | null;
+        };
+        SubmitReviewResponseRequestDto: {
+            /** @enum {string} */
+            decision: "AGREE" | "CONCERN" | "QUESTION";
+            note?: string;
+        };
+        EntitlementDto: {
+            /** Format: uuid */
+            accountId: string;
+            /** @enum {string} */
+            plan: "FREE_EXPLORER" | "CLARITY" | "VISION" | "STORY";
+            /** Format: date-time */
+            startsAt: string | null;
+            /** Format: date-time */
+            expiresAt: string | null;
+            successfulChangesRemaining: number | null;
+            storedProjectsUsed: number;
+            storedProjectsLimit: number;
+            canGenerate: boolean;
+        };
+        CreateCheckoutRequestDto: {
+            /** @enum {string} */
+            plan: "CLARITY";
+            /** Format: uuid */
+            projectId: string;
+        };
+        CheckoutSessionDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "PENDING" | "PAID" | "EXPIRED" | "CANCELLED";
+            /** @enum {string} */
+            plan: "FREE_EXPLORER" | "CLARITY" | "VISION" | "STORY";
+            /** @example 299000 */
+            amountVnd: number;
+            /** Format: uri */
+            checkoutUrl: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        PayosWebhookDataDto: {
+            /** @example 123456789 */
+            orderCode: number;
+            /** @example 299000 */
+            amount: number;
+            description: string;
+            accountNumber: string;
+            reference: string;
+            /** @example 2023-02-04 18:25:00 */
+            transactionDateTime: string;
+            currency: string;
+            paymentLinkId: string;
+            code: string;
+            desc: string;
+            counterAccountBankId: string;
+            counterAccountBankName: string;
+            counterAccountName: string;
+            counterAccountNumber: string;
+            virtualAccountName: string;
+            virtualAccountNumber: string;
+        };
+        PayosWebhookRequestDto: {
+            code: string;
+            desc: string;
+            success: boolean;
+            /** @description Preserved as a whole object so future signed provider fields are not stripped before signature verification. */
+            data: components["schemas"]["PayosWebhookDataDto"];
+            /** @description Provider signature verified by future webhook logic. */
+            signature: string;
+        };
+        WebhookAcknowledgementDto: {
+            /** @example true */
+            accepted: boolean;
+        };
+        CreateRefundRequestDto: {
+            /** Format: uuid */
+            paymentId: string;
+            /** @enum {string} */
+            reason: "BEFORE_FIRST_GENERATION" | "MATERIAL_DEFECT" | "DELIVERY_FAILURE" | "DUPLICATE_PAYMENT" | "OTHER";
+            note?: string;
+        };
+        RefundRequestDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            paymentId: string;
+            /** @enum {string} */
+            reason: "BEFORE_FIRST_GENERATION" | "MATERIAL_DEFECT" | "DELIVERY_FAILURE" | "DUPLICATE_PAYMENT" | "OTHER";
+            note: string | null;
+            /** @enum {string} */
+            status: "PENDING_REVIEW" | "APPROVED" | "REJECTED" | "REFUNDED";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -50,7 +1083,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    HealthController_getStatus_v1: {
+    getHealthV1: {
         parameters: {
             query?: never;
             header?: never;
@@ -65,6 +1098,2048 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthStatusDto"];
+                };
+            };
+        };
+    };
+    listProjectsV1: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor returned by the previous page. */
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectPageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            /** @description Interface exists but application logic is not implemented. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    createProjectV1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateProjectRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectFlowReadModelDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            /** @description Interface exists but application logic is not implemented. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    getProjectV1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectFlowReadModelDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            /** @description Interface exists but application logic is not implemented. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    deleteProjectV1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteProjectRequestDto"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            /** @description Interface exists but application logic is not implemented. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    saveProjectHomeDnaDraftV1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveHomeDnaDraftRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeDnaDraftStateDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            /** @description Interface exists but application logic is not implemented. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    confirmProjectUnderstandingV1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmUnderstandingRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfirmedUnderstandingDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            /** @description Interface exists but application logic is not implemented. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    startProjectAnalysisV1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartAnalysisRequestDto"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            /** @description Interface exists but application logic is not implemented. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    submitProjectResultFeedbackV1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitResultFeedbackRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultFeedbackDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            /** @description Interface exists but application logic is not implemented. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    confirmProjectOverallV1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmOverallRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectStateMutationDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            /** @description Interface exists but application logic is not implemented. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    createProjectChangeProposalV1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateChangeProposalRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeProposalDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            /** @description Interface exists but application logic is not implemented. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    confirmProjectChangeV1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                projectId: string;
+                changeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmChangeRequestDto"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            /** @description Interface exists but application logic is not implemented. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    undoProjectLastChangeV1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UndoLastChangeRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectVersionDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            /** @description Interface exists but application logic is not implemented. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    listProjectVersionsV1: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor returned by the previous page. */
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectVersionPageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            /** @description Interface exists but application logic is not implemented. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    restoreProjectVersionV1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                projectVersionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RestoreProjectVersionRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectVersionDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            /** @description Interface exists but application logic is not implemented. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    createProjectExportV1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateExportRequestDto"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            /** @description Interface exists but application logic is not implemented. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    getProjectReviewStateV1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectReviewStateDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            /** @description Interface exists but application logic is not implemented. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    createProjectReviewInvitationV1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateReviewInvitationRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewInvitationDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            /** @description Interface exists but application logic is not implemented. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    revokeProjectReviewInvitationV1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                invitationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevokeReviewInvitationRequestDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            /** @description Interface exists but application logic is not implemented. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    getJobV1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            /** @description Interface exists but application logic is not implemented. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    getPrivateReviewV1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Opaque, non-enumerable review token. */
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewArtifactDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            /** @description Interface exists but application logic is not implemented. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    submitPrivateReviewResponseV1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description Opaque, non-enumerable review token. */
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitReviewResponseRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            /** @description Interface exists but application logic is not implemented. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    getEntitlementV1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntitlementDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            /** @description Interface exists but application logic is not implemented. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    createCheckoutV1: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCheckoutRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutSessionDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            /** @description Interface exists but application logic is not implemented. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    acceptPayosWebhookV1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayosWebhookRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookAcknowledgementDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            /** @description Interface exists but application logic is not implemented. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    createRefundRequestV1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRefundRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundRequestDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            /** @description Interface exists but application logic is not implemented. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
                 };
             };
         };

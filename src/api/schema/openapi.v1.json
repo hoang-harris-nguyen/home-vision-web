@@ -3,7 +3,7 @@
   "paths": {
     "/api/v1/health": {
       "get": {
-        "operationId": "HealthController_getStatus_v1",
+        "operationId": "getHealthV1",
         "parameters": [],
         "responses": {
           "200": {
@@ -17,8 +17,2959 @@
             }
           }
         },
+        "summary": "",
         "tags": [
           "Health"
+        ]
+      }
+    },
+    "/api/v1/projects": {
+      "post": {
+        "operationId": "createProjectV1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProjectRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectFlowReadModelDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Interface exists but application logic is not implemented.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Projects"
+        ]
+      },
+      "get": {
+        "operationId": "listProjectsV1",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor returned by the previous page.",
+            "schema": {
+              "maxLength": 512,
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Interface exists but application logic is not implemented.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{projectId}": {
+      "get": {
+        "operationId": "getProjectV1",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectFlowReadModelDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Interface exists but application logic is not implemented.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Projects"
+        ]
+      },
+      "delete": {
+        "operationId": "deleteProjectV1",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteProjectRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Interface exists but application logic is not implemented.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{projectId}/intake": {
+      "patch": {
+        "operationId": "saveProjectHomeDnaDraftV1",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveHomeDnaDraftRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeDnaDraftStateDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Interface exists but application logic is not implemented.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{projectId}/confirm-understanding": {
+      "post": {
+        "operationId": "confirmProjectUnderstandingV1",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmUnderstandingRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmedUnderstandingDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Interface exists but application logic is not implemented.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{projectId}/analysis-jobs": {
+      "post": {
+        "operationId": "startProjectAnalysisV1",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartAnalysisRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Interface exists but application logic is not implemented.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{projectId}/result-feedback": {
+      "post": {
+        "operationId": "submitProjectResultFeedbackV1",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitResultFeedbackRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultFeedbackDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Interface exists but application logic is not implemented.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{projectId}/confirm-overall": {
+      "post": {
+        "operationId": "confirmProjectOverallV1",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmOverallRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectStateMutationDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Interface exists but application logic is not implemented.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{projectId}/change-proposals": {
+      "post": {
+        "operationId": "createProjectChangeProposalV1",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateChangeProposalRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeProposalDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Interface exists but application logic is not implemented.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{projectId}/changes/{changeId}/confirm": {
+      "post": {
+        "operationId": "confirmProjectChangeV1",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "changeId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmChangeRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Interface exists but application logic is not implemented.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{projectId}/undo-last-change": {
+      "post": {
+        "operationId": "undoProjectLastChangeV1",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UndoLastChangeRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectVersionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Interface exists but application logic is not implemented.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{projectId}/versions": {
+      "get": {
+        "operationId": "listProjectVersionsV1",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor returned by the previous page.",
+            "schema": {
+              "maxLength": 512,
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectVersionPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Interface exists but application logic is not implemented.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{projectId}/versions/{projectVersionId}/restore": {
+      "post": {
+        "operationId": "restoreProjectVersionV1",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "projectVersionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestoreProjectVersionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectVersionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Interface exists but application logic is not implemented.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{projectId}/exports": {
+      "post": {
+        "operationId": "createProjectExportV1",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateExportRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Interface exists but application logic is not implemented.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{projectId}/invitations": {
+      "post": {
+        "operationId": "createProjectReviewInvitationV1",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReviewInvitationRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewInvitationDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Interface exists but application logic is not implemented.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Projects"
+        ]
+      },
+      "get": {
+        "operationId": "getProjectReviewStateV1",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectReviewStateDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Interface exists but application logic is not implemented.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{projectId}/invitations/{invitationId}": {
+      "delete": {
+        "operationId": "revokeProjectReviewInvitationV1",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "invitationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevokeReviewInvitationRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Interface exists but application logic is not implemented.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/jobs/{jobId}": {
+      "get": {
+        "operationId": "getJobV1",
+        "parameters": [
+          {
+            "name": "jobId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Interface exists but application logic is not implemented.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Jobs"
+        ]
+      }
+    },
+    "/api/v1/reviews/{token}": {
+      "get": {
+        "operationId": "getPrivateReviewV1",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "description": "Opaque, non-enumerable review token.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewArtifactDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Interface exists but application logic is not implemented.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "",
+        "tags": [
+          "Private reviews"
+        ]
+      }
+    },
+    "/api/v1/reviews/{token}/responses": {
+      "post": {
+        "operationId": "submitPrivateReviewResponseV1",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "description": "Opaque, non-enumerable review token.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitReviewResponseRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Interface exists but application logic is not implemented.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "",
+        "tags": [
+          "Private reviews"
+        ]
+      }
+    },
+    "/api/v1/entitlements": {
+      "get": {
+        "operationId": "getEntitlementV1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntitlementDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Interface exists but application logic is not implemented.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Entitlements"
+        ]
+      }
+    },
+    "/api/v1/billing/checkout": {
+      "post": {
+        "operationId": "createCheckoutV1",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCheckoutRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutSessionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Interface exists but application logic is not implemented.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Billing"
+        ]
+      }
+    },
+    "/api/v1/billing/webhooks/payos": {
+      "post": {
+        "operationId": "acceptPayosWebhookV1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayosWebhookRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookAcknowledgementDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Interface exists but application logic is not implemented.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "",
+        "tags": [
+          "Billing"
+        ]
+      }
+    },
+    "/api/v1/refund-requests": {
+      "post": {
+        "operationId": "createRefundRequestV1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRefundRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundRequestDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Interface exists but application logic is not implemented.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Refund requests"
         ]
       }
     }
@@ -69,6 +3020,2784 @@
           "status",
           "service",
           "version"
+        ]
+      },
+      "ValidationFieldErrorDto": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "example": "draft.householdSize"
+          },
+          "reasonCode": {
+            "type": "string",
+            "example": "IS_REQUIRED"
+          }
+        },
+        "required": [
+          "field",
+          "reasonCode"
+        ]
+      },
+      "ApiErrorDetailsDto": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "number",
+            "minimum": 0
+          },
+          "currentVersion": {
+            "type": "number",
+            "minimum": 0
+          },
+          "retryAfterSeconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "resourceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidationFieldErrorDto"
+            }
+          },
+          "reasonCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ApiErrorDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "VALIDATION_ERROR",
+              "UNAUTHORIZED",
+              "FORBIDDEN",
+              "RESOURCE_NOT_FOUND",
+              "IDEMPOTENCY_KEY_REQUIRED",
+              "IDEMPOTENCY_CONFLICT",
+              "PROJECT_VERSION_CONFLICT",
+              "INTAKE_VALIDATION_FAILED",
+              "UNDERSTANDING_NOT_CONFIRMED",
+              "ANALYSIS_ALREADY_RUNNING",
+              "ANALYSIS_INPUT_UNSUPPORTED",
+              "ANALYSIS_FAILED_RETRYABLE",
+              "CHANGE_FOUNDATIONAL_REBRIEF_REQUIRED",
+              "CHANGE_PREVIEW_STALE",
+              "CONSTRAINT_RETENTION_FAILED",
+              "QUOTA_EXHAUSTED",
+              "REVIEW_LINK_UNAVAILABLE",
+              "REVIEW_RESPONSE_ALREADY_SUBMITTED",
+              "NOT_IMPLEMENTED"
+            ],
+            "example": "VALIDATION_ERROR"
+          },
+          "message": {
+            "type": "string",
+            "example": "Dữ liệu gửi lên chưa hợp lệ.",
+            "description": "Safe default message. Presentation copy is owned by the web app."
+          },
+          "requestId": {
+            "type": "string",
+            "example": "req_01JZ8F4AJQK0P7GJABCD123456"
+          },
+          "details": {
+            "description": "Safe machine-readable context; never contains secrets.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ApiErrorDetailsDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "requestId"
+        ]
+      },
+      "ApiErrorResponseDto": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ApiErrorDto"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "PriorityStatusMapDto": {
+        "type": "object",
+        "properties": {
+          "shared_space": {
+            "type": "string",
+            "enum": [
+              "MUST_KEEP",
+              "FLEXIBLE",
+              "UNKNOWN"
+            ]
+          },
+          "storage": {
+            "type": "string",
+            "enum": [
+              "MUST_KEEP",
+              "FLEXIBLE",
+              "UNKNOWN"
+            ]
+          },
+          "privacy": {
+            "type": "string",
+            "enum": [
+              "MUST_KEEP",
+              "FLEXIBLE",
+              "UNKNOWN"
+            ]
+          },
+          "flexibility": {
+            "type": "string",
+            "enum": [
+              "MUST_KEEP",
+              "FLEXIBLE",
+              "UNKNOWN"
+            ]
+          },
+          "daylight": {
+            "type": "string",
+            "enum": [
+              "MUST_KEEP",
+              "FLEXIBLE",
+              "UNKNOWN"
+            ]
+          },
+          "easy_movement": {
+            "type": "string",
+            "enum": [
+              "MUST_KEEP",
+              "FLEXIBLE",
+              "UNKNOWN"
+            ]
+          }
+        }
+      },
+      "ConfirmedKnownSiteHomeDnaDto": {
+        "type": "object",
+        "properties": {
+          "householdSize": {
+            "type": "string",
+            "enum": [
+              "one_to_two",
+              "three_to_four",
+              "five_plus"
+            ]
+          },
+          "spaceNeeds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "young_children",
+                "older_adult",
+                "mobility",
+                "none"
+              ]
+            }
+          },
+          "decisionMakers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "partner",
+                "parents",
+                "sponsor",
+                "self"
+              ]
+            }
+          },
+          "routines": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "enum": [
+                "cook",
+                "work_study",
+                "host",
+                "care",
+                "quiet_time"
+              ]
+            }
+          },
+          "priorities": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "enum": [
+                "shared_space",
+                "storage",
+                "privacy",
+                "flexibility",
+                "daylight",
+                "easy_movement"
+              ]
+            }
+          },
+          "topPriorities": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "string",
+              "enum": [
+                "shared_space",
+                "storage",
+                "privacy",
+                "flexibility",
+                "daylight",
+                "easy_movement"
+              ]
+            }
+          },
+          "priorityStatus": {
+            "$ref": "#/components/schemas/PriorityStatusMapDto"
+          },
+          "floors": {
+            "type": "string",
+            "enum": [
+              "two",
+              "three",
+              "four_plus",
+              "unknown"
+            ]
+          },
+          "budgetBand": {
+            "type": "string",
+            "enum": [
+              "under_two",
+              "two_to_three",
+              "over_three",
+              "unknown"
+            ]
+          },
+          "siteMode": {
+            "type": "string",
+            "enum": [
+              "known"
+            ]
+          },
+          "siteDimensions": {
+            "type": "string",
+            "enum": [
+              "known",
+              "unknown"
+            ]
+          },
+          "siteWidthM": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 100
+          },
+          "siteDepthM": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 200
+          }
+        },
+        "required": [
+          "householdSize",
+          "spaceNeeds",
+          "decisionMakers",
+          "routines",
+          "priorities",
+          "topPriorities",
+          "priorityStatus",
+          "floors",
+          "budgetBand",
+          "siteMode",
+          "siteDimensions",
+          "siteWidthM",
+          "siteDepthM"
+        ]
+      },
+      "ConfirmedUnknownSiteHomeDnaDto": {
+        "type": "object",
+        "properties": {
+          "householdSize": {
+            "type": "string",
+            "enum": [
+              "one_to_two",
+              "three_to_four",
+              "five_plus"
+            ]
+          },
+          "spaceNeeds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "young_children",
+                "older_adult",
+                "mobility",
+                "none"
+              ]
+            }
+          },
+          "decisionMakers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "partner",
+                "parents",
+                "sponsor",
+                "self"
+              ]
+            }
+          },
+          "routines": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "enum": [
+                "cook",
+                "work_study",
+                "host",
+                "care",
+                "quiet_time"
+              ]
+            }
+          },
+          "priorities": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "enum": [
+                "shared_space",
+                "storage",
+                "privacy",
+                "flexibility",
+                "daylight",
+                "easy_movement"
+              ]
+            }
+          },
+          "topPriorities": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "string",
+              "enum": [
+                "shared_space",
+                "storage",
+                "privacy",
+                "flexibility",
+                "daylight",
+                "easy_movement"
+              ]
+            }
+          },
+          "priorityStatus": {
+            "$ref": "#/components/schemas/PriorityStatusMapDto"
+          },
+          "floors": {
+            "type": "string",
+            "enum": [
+              "two",
+              "three",
+              "four_plus",
+              "unknown"
+            ]
+          },
+          "budgetBand": {
+            "type": "string",
+            "enum": [
+              "under_two",
+              "two_to_three",
+              "over_three",
+              "unknown"
+            ]
+          },
+          "siteMode": {
+            "type": "string",
+            "enum": [
+              "unknown"
+            ]
+          },
+          "broadArea": {
+            "type": "string",
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "householdSize",
+          "spaceNeeds",
+          "decisionMakers",
+          "routines",
+          "priorities",
+          "topPriorities",
+          "priorityStatus",
+          "floors",
+          "budgetBand",
+          "siteMode",
+          "broadArea"
+        ]
+      },
+      "ReadinessAnswersDto": {
+        "type": "object",
+        "properties": {
+          "homeType": {
+            "type": "string",
+            "enum": [
+              "townhouse",
+              "villa",
+              "apartment",
+              "renovation",
+              "other"
+            ]
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "exploring",
+              "land_ready",
+              "designed_or_building"
+            ]
+          },
+          "goal": {
+            "type": "string",
+            "enum": [
+              "align_needs",
+              "understand_priorities",
+              "concept_for_architect",
+              "technical_drawings"
+            ]
+          }
+        },
+        "required": [
+          "homeType",
+          "stage",
+          "goal"
+        ]
+      },
+      "ProjectConsentDto": {
+        "type": "object",
+        "properties": {
+          "privacyAccepted": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "example": true
+          },
+          "conceptBoundaryAccepted": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "example": true
+          },
+          "policyVersion": {
+            "type": "string",
+            "example": "privacy-v1.0"
+          }
+        },
+        "required": [
+          "privacyAccepted",
+          "conceptBoundaryAccepted",
+          "policyVersion"
+        ]
+      },
+      "CreateProjectRequestDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "example": "Nhà phố của gia đình"
+          },
+          "readiness": {
+            "$ref": "#/components/schemas/ReadinessAnswersDto"
+          },
+          "consent": {
+            "$ref": "#/components/schemas/ProjectConsentDto"
+          },
+          "sourceCode": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "name",
+          "readiness",
+          "consent"
+        ]
+      },
+      "ProjectIdentityDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "homeType": {
+            "type": "string",
+            "enum": [
+              "townhouse",
+              "villa",
+              "apartment",
+              "renovation",
+              "other"
+            ]
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "READINESS",
+              "HOME_DNA_DRAFT",
+              "UNDERSTANDING_REVIEW",
+              "ANALYSIS_PENDING",
+              "ANALYSIS_RUNNING",
+              "LIGHT_RESULT_READY",
+              "OVERALL_CONFIRMED",
+              "CHANGE_DRAFT",
+              "CHANGE_PREVIEW",
+              "VERSION_GENERATING",
+              "VERSION_READY",
+              "PRIVATE_REVIEW",
+              "COMPLETED",
+              "PAUSED"
+            ]
+          },
+          "optimisticVersion": {
+            "type": "number",
+            "minimum": 0
+          },
+          "currentProjectVersionId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "homeType",
+          "stage",
+          "optimisticVersion",
+          "currentProjectVersionId",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "ProjectPermissionsDto": {
+        "type": "object",
+        "properties": {
+          "canEdit": {
+            "type": "boolean"
+          },
+          "canGenerate": {
+            "type": "boolean"
+          },
+          "canInvite": {
+            "type": "boolean"
+          },
+          "canDelete": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "canEdit",
+          "canGenerate",
+          "canInvite",
+          "canDelete"
+        ]
+      },
+      "HomeDnaDraftDto": {
+        "type": "object",
+        "properties": {
+          "householdSize": {
+            "type": "string",
+            "enum": [
+              "one_to_two",
+              "three_to_four",
+              "five_plus"
+            ]
+          },
+          "spaceNeeds": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "enum": [
+                "young_children",
+                "older_adult",
+                "mobility",
+                "none"
+              ]
+            }
+          },
+          "decisionMakers": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "enum": [
+                "partner",
+                "parents",
+                "sponsor",
+                "self"
+              ]
+            }
+          },
+          "routines": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "enum": [
+                "cook",
+                "work_study",
+                "host",
+                "care",
+                "quiet_time"
+              ]
+            }
+          },
+          "priorities": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "enum": [
+                "shared_space",
+                "storage",
+                "privacy",
+                "flexibility",
+                "daylight",
+                "easy_movement"
+              ]
+            }
+          },
+          "topPriorities": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "Explicitly ordered top three priorities.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "shared_space",
+                "storage",
+                "privacy",
+                "flexibility",
+                "daylight",
+                "easy_movement"
+              ]
+            }
+          },
+          "priorityStatus": {
+            "$ref": "#/components/schemas/PriorityStatusMapDto"
+          },
+          "siteMode": {
+            "type": "string",
+            "enum": [
+              "known",
+              "unknown"
+            ]
+          },
+          "siteDimensions": {
+            "type": "string",
+            "enum": [
+              "known",
+              "unknown"
+            ]
+          },
+          "siteWidthM": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100,
+            "example": 5
+          },
+          "siteDepthM": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 200,
+            "example": 20
+          },
+          "broadArea": {
+            "type": "string",
+            "maxLength": 120,
+            "example": "Thành phố Thủ Đức"
+          },
+          "floors": {
+            "type": "string",
+            "enum": [
+              "two",
+              "three",
+              "four_plus",
+              "unknown"
+            ]
+          },
+          "budgetBand": {
+            "type": "string",
+            "enum": [
+              "under_two",
+              "two_to_three",
+              "over_three",
+              "unknown"
+            ]
+          }
+        }
+      },
+      "HomeDnaCompletionDto": {
+        "type": "object",
+        "properties": {
+          "family": {
+            "type": "string",
+            "enum": [
+              "NOT_STARTED",
+              "IN_PROGRESS",
+              "COMPLETE"
+            ]
+          },
+          "lifestyle": {
+            "type": "string",
+            "enum": [
+              "NOT_STARTED",
+              "IN_PROGRESS",
+              "COMPLETE"
+            ]
+          },
+          "priorities": {
+            "type": "string",
+            "enum": [
+              "NOT_STARTED",
+              "IN_PROGRESS",
+              "COMPLETE"
+            ]
+          },
+          "site": {
+            "type": "string",
+            "enum": [
+              "NOT_STARTED",
+              "IN_PROGRESS",
+              "COMPLETE"
+            ]
+          },
+          "review": {
+            "type": "string",
+            "enum": [
+              "NOT_STARTED",
+              "IN_PROGRESS",
+              "COMPLETE"
+            ]
+          }
+        },
+        "required": [
+          "family",
+          "lifestyle",
+          "priorities",
+          "site",
+          "review"
+        ]
+      },
+      "HomeDnaResumePositionDto": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string",
+            "enum": [
+              "family",
+              "lifestyle",
+              "priorities",
+              "site",
+              "review"
+            ]
+          },
+          "prioritySubstep": {
+            "type": "string",
+            "enum": [
+              "SELECT",
+              "CLASSIFY"
+            ]
+          },
+          "siteSubstep": {
+            "type": "string",
+            "enum": [
+              "MODE",
+              "DETAILS"
+            ]
+          },
+          "view": {
+            "type": "string",
+            "enum": [
+              "STAGE",
+              "FOLLOWUP",
+              "CONFIRMED",
+              "HANDOFF"
+            ]
+          },
+          "followupIndex": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          }
+        },
+        "required": [
+          "stage",
+          "prioritySubstep",
+          "siteSubstep",
+          "view",
+          "followupIndex"
+        ]
+      },
+      "HomeDnaFollowupDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "SITE_DIMENSIONS",
+              "FLOORS",
+              "BUDGET"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "reason"
+        ]
+      },
+      "HomeDnaDraftStateDto": {
+        "type": "object",
+        "properties": {
+          "draft": {
+            "$ref": "#/components/schemas/HomeDnaDraftDto"
+          },
+          "completion": {
+            "$ref": "#/components/schemas/HomeDnaCompletionDto"
+          },
+          "resumePosition": {
+            "$ref": "#/components/schemas/HomeDnaResumePositionDto"
+          },
+          "followups": {
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HomeDnaFollowupDto"
+            }
+          },
+          "confirmedSnapshotId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "optimisticVersion": {
+            "type": "number",
+            "minimum": 0
+          },
+          "savedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "draft",
+          "completion",
+          "resumePosition",
+          "followups",
+          "confirmedSnapshotId",
+          "optimisticVersion",
+          "savedAt"
+        ]
+      },
+      "JobFailureDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "ANALYSIS_INPUT_UNSUPPORTED",
+              "ANALYSIS_FAILED_RETRYABLE",
+              "CONSTRAINT_RETENTION_FAILED",
+              "EXPORT_FAILED_RETRYABLE",
+              "PROJECT_DELETION_FAILED_RETRYABLE",
+              "JOB_CANCELLED"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "isRetryable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "isRetryable"
+        ]
+      },
+      "JobDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "ANALYSIS",
+              "CHANGE_GENERATION",
+              "EXPORT",
+              "PROJECT_DELETION"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "LEASED",
+              "RUNNING",
+              "RETRY_SCHEDULED",
+              "SUCCEEDED",
+              "FAILED",
+              "CANCELLED"
+            ]
+          },
+          "step": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "SYNTHESIZING_HOME_DNA",
+              "CHECKING_CONFLICTS",
+              "CHECKING_BOUNDARIES",
+              "GENERATING_VERSION",
+              "RENDERING_EXPORT",
+              "DELETING_PROJECT",
+              "COMPLETED"
+            ]
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "projectVersionId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "resultResourceId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "failure": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JobFailureDto"
+              }
+            ]
+          },
+          "attempt": {
+            "type": "number",
+            "minimum": 0
+          },
+          "maxAttempts": {
+            "type": "number",
+            "minimum": 1
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "status",
+          "step",
+          "projectId",
+          "projectVersionId",
+          "resultResourceId",
+          "failure",
+          "attempt",
+          "maxAttempts",
+          "createdAt",
+          "updatedAt",
+          "completedAt"
+        ]
+      },
+      "InputReferenceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "FACT",
+              "CONSTRAINT",
+              "PRIORITY",
+              "UNKNOWN"
+            ]
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "label"
+        ]
+      },
+      "ConflictPathDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "benefit": {
+            "type": "string"
+          },
+          "costOrTradeOff": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "benefit",
+          "costOrTradeOff"
+        ]
+      },
+      "ConflictDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "explanation": {
+            "type": "string"
+          },
+          "inputRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InputReferenceDto"
+            }
+          },
+          "paths": {
+            "minItems": 2,
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConflictPathDto"
+            }
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ]
+          },
+          "missingInformation": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "explanation",
+          "inputRefs",
+          "paths",
+          "confidence",
+          "missingInformation"
+        ]
+      },
+      "ConflictInsightDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "CONFLICT"
+            ]
+          },
+          "conflict": {
+            "$ref": "#/components/schemas/ConflictDto"
+          }
+        },
+        "required": [
+          "kind",
+          "conflict"
+        ]
+      },
+      "HighestImpactUnknownInsightDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "HIGHEST_IMPACT_UNKNOWN"
+            ]
+          },
+          "unknown": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "unknown"
+        ]
+      },
+      "RecommendationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rank": {
+            "type": "number",
+            "minimum": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "rationale": {
+            "type": "string"
+          },
+          "inputRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InputReferenceDto"
+            }
+          },
+          "expectedBenefit": {
+            "type": "string"
+          },
+          "tradeOffs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ]
+          },
+          "confidenceReason": {
+            "type": "string"
+          },
+          "professionalChecks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "nextQuestion": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "rank",
+          "title",
+          "rationale",
+          "inputRefs",
+          "expectedBenefit",
+          "tradeOffs",
+          "confidence",
+          "confidenceReason",
+          "professionalChecks",
+          "nextQuestion"
+        ]
+      },
+      "DiagramZoneDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "COMMON",
+              "SERVICE",
+              "PRIVATE",
+              "BUFFER"
+            ]
+          },
+          "requirementRefs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "role",
+          "requirementRefs"
+        ]
+      },
+      "DiagramRelationshipDto": {
+        "type": "object",
+        "properties": {
+          "fromZoneId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "toZoneId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ADJACENT",
+              "BUFFERED",
+              "SEPARATED",
+              "CONNECTED"
+            ]
+          }
+        },
+        "required": [
+          "fromZoneId",
+          "toZoneId",
+          "kind"
+        ]
+      },
+      "DiagramStateDto": {
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "type": "number",
+            "minimum": 1
+          },
+          "zones": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiagramZoneDto"
+            }
+          },
+          "relationships": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiagramRelationshipDto"
+            }
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "zones",
+          "relationships",
+          "assumptions"
+        ]
+      },
+      "LightResultDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "projectVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "conceptSummary": {
+            "type": "string"
+          },
+          "recommendations": {
+            "minItems": 3,
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecommendationDto"
+            }
+          },
+          "insight": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ConflictInsightDto"
+              },
+              {
+                "$ref": "#/components/schemas/HighestImpactUnknownInsightDto"
+              }
+            ],
+            "discriminator": {
+              "propertyName": "kind",
+              "mapping": {
+                "CONFLICT": "#/components/schemas/ConflictInsightDto",
+                "HIGHEST_IMPACT_UNKNOWN": "#/components/schemas/HighestImpactUnknownInsightDto"
+              }
+            }
+          },
+          "diagram": {
+            "$ref": "#/components/schemas/DiagramStateDto"
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "professionalChecks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ahaDecision": {
+            "type": "string",
+            "enum": [
+              "YES_NEW_DECISION",
+              "NO_NEW_VALUE"
+            ],
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "projectVersionId",
+          "conceptSummary",
+          "recommendations",
+          "insight",
+          "diagram",
+          "assumptions",
+          "professionalChecks",
+          "ahaDecision",
+          "createdAt"
+        ]
+      },
+      "ChangeProposalDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "baseProjectVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "SMALL",
+              "MEDIUM",
+              "FOUNDATIONAL"
+            ]
+          },
+          "reasonCode": {
+            "type": "string",
+            "enum": [
+              "BOUNDED_PREFERENCE_ADJUSTMENT",
+              "LAYOUT_RELATIONSHIP_ADJUSTMENT",
+              "SPATIAL_PROGRAM_CHANGE",
+              "LOCKED_CONSTRAINT_CONFLICT",
+              "INSUFFICIENT_INFORMATION",
+              "OTHER_REVIEW_REQUIRED"
+            ]
+          },
+          "changed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "retained": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "impacts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "uncertainties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "quotaEffect": {
+            "type": "string",
+            "enum": [
+              "CONSUME_ON_SUCCESS",
+              "NO_QUOTA_FOR_REBRIEF"
+            ]
+          },
+          "canConfirm": {
+            "type": "boolean"
+          },
+          "rebriefGroups": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "family",
+                "lifestyle",
+                "priorities",
+                "site",
+                "review"
+              ]
+            }
+          },
+          "previewVersion": {
+            "type": "string",
+            "description": "Opaque version used to reject confirmation of a stale preview."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "projectId",
+          "baseProjectVersionId",
+          "scope",
+          "reasonCode",
+          "changed",
+          "retained",
+          "impacts",
+          "uncertainties",
+          "quotaEffect",
+          "canConfirm",
+          "rebriefGroups",
+          "previewVersion",
+          "createdAt"
+        ]
+      },
+      "PausedProjectResumeTarget": {
+        "type": "string",
+        "enum": [
+          "LIGHT_RESULT_READY"
+        ],
+        "description": "Canonical server-owned resume target. Must be LIGHT_RESULT_READY while project.stage is PAUSED and null otherwise."
+      },
+      "ProjectVersionSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "versionNumber": {
+            "type": "number",
+            "minimum": 1
+          },
+          "label": {
+            "type": "string"
+          },
+          "isCurrent": {
+            "type": "boolean"
+          },
+          "changed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "retained": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "versionNumber",
+          "label",
+          "isCurrent",
+          "changed",
+          "retained",
+          "createdAt"
+        ]
+      },
+      "ProjectEntitlementSummaryDto": {
+        "type": "object",
+        "properties": {
+          "successfulChangesRemaining": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0
+          }
+        },
+        "required": [
+          "successfulChangesRemaining"
+        ]
+      },
+      "ReviewInvitationSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "projectVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "RESPONDED",
+              "REVOKED",
+              "EXPIRED"
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "projectId",
+          "projectVersionId",
+          "status",
+          "expiresAt",
+          "createdAt"
+        ]
+      },
+      "ReviewResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "invitationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "projectVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "AGREE",
+              "CONCERN",
+              "QUESTION"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "invitationId",
+          "projectVersionId",
+          "decision",
+          "note",
+          "submittedAt"
+        ]
+      },
+      "ProjectReviewStateDto": {
+        "type": "object",
+        "properties": {
+          "invitation": {
+            "$ref": "#/components/schemas/ReviewInvitationSummaryDto"
+          },
+          "response": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReviewResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "invitation",
+          "response"
+        ]
+      },
+      "ProjectFlowReadModelDto": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "$ref": "#/components/schemas/ProjectIdentityDto"
+          },
+          "permissions": {
+            "$ref": "#/components/schemas/ProjectPermissionsDto"
+          },
+          "intake": {
+            "$ref": "#/components/schemas/HomeDnaDraftStateDto"
+          },
+          "activeJob": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JobDto"
+              }
+            ]
+          },
+          "result": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LightResultDto"
+              }
+            ]
+          },
+          "activeChangeProposal": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChangeProposalDto"
+              }
+            ]
+          },
+          "pausedResumeTarget": {
+            "nullable": true,
+            "description": "Canonical server-owned resume target. Must be LIGHT_RESULT_READY while project.stage is PAUSED and null otherwise.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PausedProjectResumeTarget"
+              }
+            ]
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectVersionSummaryDto"
+            }
+          },
+          "entitlement": {
+            "$ref": "#/components/schemas/ProjectEntitlementSummaryDto"
+          },
+          "privateReview": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProjectReviewStateDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "project",
+          "permissions",
+          "intake",
+          "activeJob",
+          "result",
+          "activeChangeProposal",
+          "pausedResumeTarget",
+          "versions",
+          "entitlement",
+          "privateReview"
+        ]
+      },
+      "ProjectSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "homeType": {
+            "type": "string",
+            "enum": [
+              "townhouse",
+              "villa",
+              "apartment",
+              "renovation",
+              "other"
+            ]
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "READINESS",
+              "HOME_DNA_DRAFT",
+              "UNDERSTANDING_REVIEW",
+              "ANALYSIS_PENDING",
+              "ANALYSIS_RUNNING",
+              "LIGHT_RESULT_READY",
+              "OVERALL_CONFIRMED",
+              "CHANGE_DRAFT",
+              "CHANGE_PREVIEW",
+              "VERSION_GENERATING",
+              "VERSION_READY",
+              "PRIVATE_REVIEW",
+              "COMPLETED",
+              "PAUSED"
+            ]
+          },
+          "optimisticVersion": {
+            "type": "number",
+            "minimum": 0
+          },
+          "currentProjectVersionId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "homeType",
+          "stage",
+          "optimisticVersion",
+          "currentProjectVersionId",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CursorPageInfoDto": {
+        "type": "object",
+        "properties": {
+          "itemCount": {
+            "type": "number",
+            "minimum": 0,
+            "example": 20
+          },
+          "hasNextPage": {
+            "type": "boolean",
+            "example": true
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": "eyJpZCI6IjEyMyJ9"
+          }
+        },
+        "required": [
+          "itemCount",
+          "hasNextPage",
+          "nextCursor"
+        ]
+      },
+      "ProjectPageDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectSummaryDto"
+            }
+          },
+          "pageInfo": {
+            "$ref": "#/components/schemas/CursorPageInfoDto"
+          }
+        },
+        "required": [
+          "data",
+          "pageInfo"
+        ]
+      },
+      "SaveHomeDnaDraftRequestDto": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "number",
+            "minimum": 0
+          },
+          "draft": {
+            "$ref": "#/components/schemas/HomeDnaDraftDto"
+          },
+          "resumePosition": {
+            "$ref": "#/components/schemas/HomeDnaResumePositionDto"
+          }
+        },
+        "required": [
+          "expectedVersion",
+          "draft",
+          "resumePosition"
+        ]
+      },
+      "ConfirmUnderstandingRequestDto": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "expectedVersion"
+        ]
+      },
+      "ConfirmedUnderstandingDto": {
+        "type": "object",
+        "properties": {
+          "snapshotId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "schemaVersion": {
+            "type": "number",
+            "minimum": 1
+          },
+          "answers": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ConfirmedKnownSiteHomeDnaDto"
+              },
+              {
+                "$ref": "#/components/schemas/ConfirmedUnknownSiteHomeDnaDto"
+              }
+            ],
+            "discriminator": {
+              "propertyName": "siteMode",
+              "mapping": {
+                "known": "#/components/schemas/ConfirmedKnownSiteHomeDnaDto",
+                "unknown": "#/components/schemas/ConfirmedUnknownSiteHomeDnaDto"
+              }
+            }
+          },
+          "projectStage": {
+            "type": "string",
+            "enum": [
+              "READINESS",
+              "HOME_DNA_DRAFT",
+              "UNDERSTANDING_REVIEW",
+              "ANALYSIS_PENDING",
+              "ANALYSIS_RUNNING",
+              "LIGHT_RESULT_READY",
+              "OVERALL_CONFIRMED",
+              "CHANGE_DRAFT",
+              "CHANGE_PREVIEW",
+              "VERSION_GENERATING",
+              "VERSION_READY",
+              "PRIVATE_REVIEW",
+              "COMPLETED",
+              "PAUSED"
+            ]
+          },
+          "optimisticVersion": {
+            "type": "number",
+            "minimum": 0
+          },
+          "confirmedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "snapshotId",
+          "schemaVersion",
+          "answers",
+          "projectStage",
+          "optimisticVersion",
+          "confirmedAt"
+        ]
+      },
+      "StartAnalysisRequestDto": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "number",
+            "minimum": 0
+          },
+          "confirmedSnapshotId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "expectedVersion",
+          "confirmedSnapshotId"
+        ]
+      },
+      "SubmitResultFeedbackRequestDto": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "number",
+            "minimum": 0
+          },
+          "projectVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ahaDecision": {
+            "type": "string",
+            "enum": [
+              "YES_NEW_DECISION",
+              "NO_NEW_VALUE"
+            ]
+          }
+        },
+        "required": [
+          "expectedVersion",
+          "projectVersionId",
+          "ahaDecision"
+        ]
+      },
+      "ResultFeedbackDto": {
+        "type": "object",
+        "properties": {
+          "projectVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ahaDecision": {
+            "type": "string",
+            "enum": [
+              "YES_NEW_DECISION",
+              "NO_NEW_VALUE"
+            ]
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "projectVersionId",
+          "ahaDecision",
+          "recordedAt"
+        ]
+      },
+      "ConfirmOverallRequestDto": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "number",
+            "minimum": 0
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "CONFIRMED",
+              "PAUSED"
+            ]
+          }
+        },
+        "required": [
+          "expectedVersion",
+          "decision"
+        ]
+      },
+      "ProjectStateMutationDto": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "READINESS",
+              "HOME_DNA_DRAFT",
+              "UNDERSTANDING_REVIEW",
+              "ANALYSIS_PENDING",
+              "ANALYSIS_RUNNING",
+              "LIGHT_RESULT_READY",
+              "OVERALL_CONFIRMED",
+              "CHANGE_DRAFT",
+              "CHANGE_PREVIEW",
+              "VERSION_GENERATING",
+              "VERSION_READY",
+              "PRIVATE_REVIEW",
+              "COMPLETED",
+              "PAUSED"
+            ]
+          },
+          "optimisticVersion": {
+            "type": "number",
+            "minimum": 0
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "projectId",
+          "stage",
+          "optimisticVersion",
+          "updatedAt"
+        ]
+      },
+      "CreateChangeProposalRequestDto": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "number",
+            "minimum": 0
+          },
+          "request": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "expectedVersion",
+          "request"
+        ]
+      },
+      "ConfirmChangeRequestDto": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "number",
+            "minimum": 0
+          },
+          "previewVersion": {
+            "type": "string",
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "expectedVersion",
+          "previewVersion"
+        ]
+      },
+      "UndoLastChangeRequestDto": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "expectedVersion"
+        ]
+      },
+      "ProjectVersionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "versionNumber": {
+            "type": "number",
+            "minimum": 1
+          },
+          "label": {
+            "type": "string"
+          },
+          "isCurrent": {
+            "type": "boolean"
+          },
+          "changed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "retained": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "result": {
+            "$ref": "#/components/schemas/LightResultDto"
+          },
+          "schemaVersion": {
+            "type": "number",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "versionNumber",
+          "label",
+          "isCurrent",
+          "changed",
+          "retained",
+          "createdAt",
+          "projectId",
+          "result",
+          "schemaVersion"
+        ]
+      },
+      "ProjectVersionPageDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectVersionDto"
+            }
+          },
+          "pageInfo": {
+            "$ref": "#/components/schemas/CursorPageInfoDto"
+          }
+        },
+        "required": [
+          "data",
+          "pageInfo"
+        ]
+      },
+      "RestoreProjectVersionRequestDto": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "expectedVersion"
+        ]
+      },
+      "CreateExportRequestDto": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "number",
+            "minimum": 0
+          },
+          "projectVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "HTML",
+              "PDF"
+            ]
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "FAMILY",
+              "ARCHITECT"
+            ]
+          }
+        },
+        "required": [
+          "expectedVersion",
+          "projectVersionId",
+          "format",
+          "audience"
+        ]
+      },
+      "CreateReviewInvitationRequestDto": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "number",
+            "minimum": 0
+          },
+          "projectVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expiresInHours": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 168,
+            "description": "When omitted, the future invitation service will use 72 hours."
+          }
+        },
+        "required": [
+          "expectedVersion",
+          "projectVersionId"
+        ]
+      },
+      "ReviewInvitationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "projectVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "RESPONDED",
+              "REVOKED",
+              "EXPIRED"
+            ]
+          },
+          "reviewUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Returned only when an invitation is created."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "projectId",
+          "projectVersionId",
+          "status",
+          "reviewUrl",
+          "expiresAt",
+          "createdAt"
+        ]
+      },
+      "RevokeReviewInvitationRequestDto": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "expectedVersion"
+        ]
+      },
+      "DeleteProjectRequestDto": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "expectedVersion"
+        ]
+      },
+      "ReviewArtifactDto": {
+        "type": "object",
+        "properties": {
+          "invitationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "projectDisplayName": {
+            "type": "string"
+          },
+          "projectVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "versionNumber": {
+            "type": "number",
+            "minimum": 1
+          },
+          "result": {
+            "$ref": "#/components/schemas/LightResultDto"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "canRespond": {
+            "type": "boolean"
+          },
+          "submittedDecision": {
+            "type": "string",
+            "enum": [
+              "AGREE",
+              "CONCERN",
+              "QUESTION"
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "invitationId",
+          "projectDisplayName",
+          "projectVersionId",
+          "versionNumber",
+          "result",
+          "expiresAt",
+          "canRespond",
+          "submittedDecision"
+        ]
+      },
+      "SubmitReviewResponseRequestDto": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "AGREE",
+              "CONCERN",
+              "QUESTION"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "EntitlementDto": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "plan": {
+            "type": "string",
+            "enum": [
+              "FREE_EXPLORER",
+              "CLARITY",
+              "VISION",
+              "STORY"
+            ]
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "successfulChangesRemaining": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0
+          },
+          "storedProjectsUsed": {
+            "type": "number",
+            "minimum": 0
+          },
+          "storedProjectsLimit": {
+            "type": "number",
+            "minimum": 1
+          },
+          "canGenerate": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "accountId",
+          "plan",
+          "startsAt",
+          "expiresAt",
+          "successfulChangesRemaining",
+          "storedProjectsUsed",
+          "storedProjectsLimit",
+          "canGenerate"
+        ]
+      },
+      "CreateCheckoutRequestDto": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "type": "string",
+            "enum": [
+              "CLARITY"
+            ]
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "plan",
+          "projectId"
+        ]
+      },
+      "CheckoutSessionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "PAID",
+              "EXPIRED",
+              "CANCELLED"
+            ]
+          },
+          "plan": {
+            "type": "string",
+            "enum": [
+              "FREE_EXPLORER",
+              "CLARITY",
+              "VISION",
+              "STORY"
+            ]
+          },
+          "amountVnd": {
+            "type": "number",
+            "minimum": 0,
+            "example": 299000
+          },
+          "checkoutUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "plan",
+          "amountVnd",
+          "checkoutUrl",
+          "expiresAt"
+        ]
+      },
+      "PayosWebhookDataDto": {
+        "type": "object",
+        "properties": {
+          "orderCode": {
+            "type": "number",
+            "example": 123456789
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0,
+            "example": 299000
+          },
+          "description": {
+            "type": "string"
+          },
+          "accountNumber": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "transactionDateTime": {
+            "type": "string",
+            "example": "2023-02-04 18:25:00",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "paymentLinkId": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "desc": {
+            "type": "string"
+          },
+          "counterAccountBankId": {
+            "type": "string"
+          },
+          "counterAccountBankName": {
+            "type": "string"
+          },
+          "counterAccountName": {
+            "type": "string"
+          },
+          "counterAccountNumber": {
+            "type": "string"
+          },
+          "virtualAccountName": {
+            "type": "string"
+          },
+          "virtualAccountNumber": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderCode",
+          "amount",
+          "description",
+          "accountNumber",
+          "reference",
+          "transactionDateTime",
+          "currency",
+          "paymentLinkId",
+          "code",
+          "desc",
+          "counterAccountBankId",
+          "counterAccountBankName",
+          "counterAccountName",
+          "counterAccountNumber",
+          "virtualAccountName",
+          "virtualAccountNumber"
+        ]
+      },
+      "PayosWebhookRequestDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "desc": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "description": "Preserved as a whole object so future signed provider fields are not stripped before signature verification.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PayosWebhookDataDto"
+              }
+            ]
+          },
+          "signature": {
+            "type": "string",
+            "description": "Provider signature verified by future webhook logic."
+          }
+        },
+        "required": [
+          "code",
+          "desc",
+          "success",
+          "data",
+          "signature"
+        ]
+      },
+      "WebhookAcknowledgementDto": {
+        "type": "object",
+        "properties": {
+          "accepted": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "accepted"
+        ]
+      },
+      "CreateRefundRequestDto": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "BEFORE_FIRST_GENERATION",
+              "MATERIAL_DEFECT",
+              "DELIVERY_FAILURE",
+              "DUPLICATE_PAYMENT",
+              "OTHER"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "paymentId",
+          "reason"
+        ]
+      },
+      "RefundRequestDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "paymentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "BEFORE_FIRST_GENERATION",
+              "MATERIAL_DEFECT",
+              "DELIVERY_FAILURE",
+              "DUPLICATE_PAYMENT",
+              "OTHER"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_REVIEW",
+              "APPROVED",
+              "REJECTED",
+              "REFUNDED"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "paymentId",
+          "reason",
+          "note",
+          "status",
+          "createdAt",
+          "updatedAt"
         ]
       }
     }
