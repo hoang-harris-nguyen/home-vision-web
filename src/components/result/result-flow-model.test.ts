@@ -4,8 +4,19 @@ import {
   classifyChange,
   createInitialFlow3State,
   flow3Reducer,
+  getCanonicalFlow3Route,
+  isFlow3RouteAllowed,
   previewChange,
 } from "./result-flow-model";
+
+function createOverallConfirmed(projectId = "demo-townhouse") {
+  let state = createInitialFlow3State(projectId);
+  state = flow3Reducer(state, { type: "START_ANALYSIS" });
+  state = flow3Reducer(state, { type: "ADVANCE_ANALYSIS" });
+  state = flow3Reducer(state, { type: "ADVANCE_ANALYSIS" });
+  state = flow3Reducer(state, { type: "ADVANCE_ANALYSIS" });
+  return flow3Reducer(state, { type: "SET_OVERALL", value: "CONFIRMED" });
+}
 
 describe("Flow 3 deterministic model", () => {
   it("starts one stable analysis job and advances through named states", () => {
@@ -26,7 +37,7 @@ describe("Flow 3 deterministic model", () => {
   });
 
   it("does not create a version while previewing a small change", () => {
-    const initial = createInitialFlow3State("demo-townhouse");
+    const initial = createOverallConfirmed();
     const proposal = classifyChange("storage");
     const preview = previewChange(proposal);
     const next = flow3Reducer(initial, { type: "PREVIEW_CHANGE", preview });
@@ -38,7 +49,7 @@ describe("Flow 3 deterministic model", () => {
   });
 
   it("keeps V1 immutable while creating and restoring V2", () => {
-    const initial = createInitialFlow3State("demo-townhouse");
+    const initial = createOverallConfirmed();
     const v1Before = JSON.stringify(initial.versions[0]);
     const preview = previewChange(classifyChange("storage"));
     const withPreview = flow3Reducer(initial, { type: "PREVIEW_CHANGE", preview });
@@ -57,7 +68,7 @@ describe("Flow 3 deterministic model", () => {
   });
 
   it("routes foundational changes to re-brief without version mutation", () => {
-    const initial = createInitialFlow3State("demo-townhouse");
+    const initial = createOverallConfirmed();
     const preview = previewChange(classifyChange("bedroom"));
     const withPreview = flow3Reducer(initial, { type: "PREVIEW_CHANGE", preview });
     const unchanged = flow3Reducer(withPreview, { type: "CREATE_VERSION" });
@@ -69,8 +80,12 @@ describe("Flow 3 deterministic model", () => {
   });
 
   it("records one bounded private response against the reviewed version", () => {
-    const initial = createInitialFlow3State("demo-townhouse");
-    const first = flow3Reducer(initial, {
+    const initial = createOverallConfirmed();
+    const preview = previewChange(classifyChange("storage"));
+    const withPreview = flow3Reducer(initial, { type: "PREVIEW_CHANGE", preview });
+    const withV2 = flow3Reducer(withPreview, { type: "CREATE_VERSION" });
+    const reviewReady = flow3Reducer(withV2, { type: "OPEN_REVIEW" });
+    const first = flow3Reducer(reviewReady, {
       type: "SUBMIT_REVIEW",
       response: "QUESTION",
       note: "Cần kiểm tra lại phần mặt bàn.",
@@ -83,7 +98,7 @@ describe("Flow 3 deterministic model", () => {
 
     expect(first.reviewResponse).toMatchObject({
       response: "QUESTION",
-      projectVersionId: "version-demo-townhouse-v1",
+      projectVersionId: "version-demo-townhouse-v2",
     });
     expect(second).toBe(first);
   });
@@ -105,5 +120,35 @@ describe("Flow 3 deterministic model", () => {
     expect(JSON.stringify(createSyntheticResultFixture("demo-townhouse").diagram)).toBe(
       JSON.stringify(result.diagram),
     );
+  });
+
+  it("rejects lifecycle actions that do not belong to the current stage", () => {
+    const pending = createInitialFlow3State("demo-townhouse");
+    const preview = previewChange(classifyChange("storage"));
+
+    expect(flow3Reducer(pending, { type: "ADVANCE_ANALYSIS" })).toBe(pending);
+    expect(flow3Reducer(pending, { type: "RECORD_AHA", value: "YES_NEW_DECISION" })).toBe(pending);
+    expect(flow3Reducer(pending, { type: "SET_OVERALL", value: "CONFIRMED" })).toBe(pending);
+    expect(flow3Reducer(pending, { type: "PREVIEW_CHANGE", preview })).toBe(pending);
+    expect(flow3Reducer(pending, { type: "OPEN_REVIEW" })).toBe(pending);
+  });
+
+  it("resolves direct Flow 3 URLs from canonical lifecycle state", () => {
+    const pending = createInitialFlow3State("demo-townhouse");
+    const resultReady = flow3Reducer(
+      flow3Reducer(
+        flow3Reducer(
+          flow3Reducer(pending, { type: "START_ANALYSIS" }),
+          { type: "ADVANCE_ANALYSIS" },
+        ),
+        { type: "ADVANCE_ANALYSIS" },
+      ),
+      { type: "ADVANCE_ANALYSIS" },
+    );
+
+    expect(getCanonicalFlow3Route(pending)).toBe("/du-an/demo-townhouse/phan-tich");
+    expect(getCanonicalFlow3Route(resultReady)).toBe("/du-an/demo-townhouse/ket-qua");
+    expect(isFlow3RouteAllowed(resultReady, "/du-an/demo-townhouse/phien-ban")).toBe(false);
+    expect(isFlow3RouteAllowed(resultReady, "/du-an/demo-townhouse/ket-qua")).toBe(true);
   });
 });

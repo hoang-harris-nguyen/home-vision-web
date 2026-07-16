@@ -273,19 +273,27 @@ export function flow3Reducer(state: Flow3State, action: Flow3Action): Flow3State
         analysis: { ...state.analysis, status: "SUCCEEDED" },
       };
     case "RECORD_AHA":
+      if (state.stage !== "LIGHT_RESULT_READY") return state;
       return { ...state, aha: action.value };
     case "SET_OVERALL":
+      if (state.stage !== "LIGHT_RESULT_READY") return state;
       return {
         ...state,
         overall: action.value,
         stage: action.value === "CONFIRMED" ? "OVERALL_CONFIRMED" : state.stage,
       };
     case "PREVIEW_CHANGE":
+      if (state.stage !== "OVERALL_CONFIRMED") return state;
       return { ...state, stage: "CHANGE_PREVIEW", changePreview: action.preview };
     case "CLEAR_CHANGE":
+      if (state.stage !== "CHANGE_PREVIEW") return state;
       return { ...state, changePreview: null };
     case "CREATE_VERSION": {
-      if (!state.changePreview || state.changePreview.scope === "FOUNDATIONAL") {
+      if (
+        state.stage !== "CHANGE_PREVIEW" ||
+        !state.changePreview ||
+        state.changePreview.scope === "FOUNDATIONAL"
+      ) {
         return state;
       }
       const versionId = `version-${state.projectId}-v2`;
@@ -298,13 +306,15 @@ export function flow3Reducer(state: Flow3State, action: Flow3Action): Flow3State
       };
     }
     case "SELECT_VERSION":
-      return state.versions.some((version) => version.id === action.versionId)
+      return ["VERSION_READY", "PRIVATE_REVIEW", "COMPLETED"].includes(state.stage) &&
+        state.versions.some((version) => version.id === action.versionId)
         ? { ...state, currentProjectVersionId: action.versionId }
         : state;
     case "OPEN_REVIEW":
+      if (state.stage !== "VERSION_READY") return state;
       return { ...state, stage: "PRIVATE_REVIEW" };
     case "SUBMIT_REVIEW":
-      if (state.reviewResponse) return state;
+      if (state.stage !== "PRIVATE_REVIEW" || state.reviewResponse) return state;
       return {
         ...state,
         stage: "COMPLETED",
@@ -315,4 +325,27 @@ export function flow3Reducer(state: Flow3State, action: Flow3Action): Flow3State
         },
       };
   }
+}
+
+export function getCanonicalFlow3Route(state: Flow3State): string {
+  const base = `/du-an/${state.projectId}`;
+  switch (state.stage) {
+    case "ANALYSIS_PENDING":
+    case "ANALYSIS_RUNNING":
+      return `${base}/phan-tich`;
+    case "LIGHT_RESULT_READY":
+    case "OVERALL_CONFIRMED":
+      return `${base}/ket-qua`;
+    case "CHANGE_PREVIEW":
+      return `${base}/thay-doi`;
+    case "VERSION_READY":
+      return `${base}/phien-ban`;
+    case "PRIVATE_REVIEW":
+    case "COMPLETED":
+      return `${base}/review`;
+  }
+}
+
+export function isFlow3RouteAllowed(state: Flow3State, pathname: string): boolean {
+  return pathname === getCanonicalFlow3Route(state);
 }
