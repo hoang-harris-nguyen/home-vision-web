@@ -6,6 +6,7 @@ import { useFlow3 } from "./flow3-provider";
 import { Flow3Shell } from "./flow3-shell";
 import type { RecommendationView } from "./result-flow-model";
 import styles from "./flow3.module.css";
+import { useSurfaceFocus } from "./use-surface-focus";
 
 const analysisSteps = [
   ["Tổng hợp Home DNA", "Kết nối facts, constraints, priorities và unknowns."],
@@ -37,6 +38,7 @@ function RecommendationCard({ item }: { item: RecommendationView }) {
 export function AnalysisScreen({ projectId }: { projectId: string }) {
   const { state, dispatch } = useFlow3();
   const { analysis } = state;
+  const headingRef = useSurfaceFocus("analysis");
   const activeLabels = [
     "tổng hợp Home DNA",
     "kiểm tra xung đột",
@@ -46,7 +48,7 @@ export function AnalysisScreen({ projectId }: { projectId: string }) {
     <Flow3Shell projectId={projectId} currentStage={0}>
       <header className={styles.intro}>
         <p className={styles.eyebrow}>Flow 3 · Phân tích có thể kiểm tra</p>
-        <h1 tabIndex={-1}>Biến Home DNA thành quyết định có căn cứ.</h1>
+        <h1 ref={headingRef} tabIndex={-1}>Biến Home DNA thành quyết định có căn cứ.</h1>
         <p>Ba bước có tên rõ ràng; không phần trăm giả và không tự điền dữ liệu chưa biết.</p>
       </header>
       <ol className={styles.analysisList} aria-live="polite">
@@ -81,12 +83,13 @@ export function AnalysisScreen({ projectId }: { projectId: string }) {
 export function ResultScreen({ projectId }: { projectId: string }) {
   const { state, dispatch } = useFlow3();
   const { result } = state;
+  const headingRef = useSurfaceFocus("result");
   return (
     <Flow3Shell projectId={projectId} currentStage={1}>
       <header className={styles.intro}>
         <span className={styles.boundaryTag}>Concept-only</span>
         <p className={styles.eyebrow}>Light Result · V1</p>
-        <h1 tabIndex={-1}>Gia đình có một nền tảng rõ hơn để thảo luận.</h1>
+        <h1 ref={headingRef} tabIndex={-1}>Gia đình có một nền tảng rõ hơn để thảo luận.</h1>
         <p>Insight xuất hiện trước sơ đồ để tránh tạo cảm giác chính xác giả.</p>
       </header>
       {result.conflict ? (

@@ -6,6 +6,7 @@ import { Flow3Shell } from "./flow3-shell";
 import { useFlow3 } from "./flow3-provider";
 import { classifyChange, previewChange } from "./result-flow-model";
 import styles from "./flow3.module.css";
+import { useSurfaceFocus } from "./use-surface-focus";
 
 const presets = [
   ["storage", "Nhỏ", "Tăng lưu trữ ở bếp", "Thêm vùng tủ mà không đổi vị trí bếp."],
@@ -18,6 +19,7 @@ export function ChangeScreen({ projectId }: { projectId: string }) {
   const [selection, setSelection] = useState<"storage" | "living" | "bedroom" | "custom" | "">("");
   const [custom, setCustom] = useState("");
   const preview = state.changePreview;
+  const headingRef = useSurfaceFocus(preview?.proposal.id ?? "change-request");
 
   function submitPreview() {
     if (!selection || (selection === "custom" && !custom.trim())) return;
@@ -31,7 +33,7 @@ export function ChangeScreen({ projectId }: { projectId: string }) {
       <Flow3Shell projectId={projectId} currentStage={3}>
         <header className={styles.intro}>
           <p className={styles.eyebrow}>Impact preview · Chưa tạo phiên bản</p>
-          <h1>{preview.proposal.title}</h1>
+          <h1 ref={headingRef} tabIndex={-1}>{preview.proposal.title}</h1>
           <p>Phân loại: <strong>{preview.scope}</strong> · Lý do: {preview.proposal.reasonCode}</p>
         </header>
         <div className={styles.impactGrid}>
@@ -65,7 +67,7 @@ export function ChangeScreen({ projectId }: { projectId: string }) {
     <Flow3Shell projectId={projectId} currentStage={3}>
       <header className={styles.intro}>
         <p className={styles.eyebrow}>Controlled change · Một vòng thử</p>
-        <h1>Bạn muốn kiểm tra điều gì mà không làm mất quyết định trước?</h1>
+        <h1 ref={headingRef} tabIndex={-1}>Bạn muốn kiểm tra điều gì mà không làm mất quyết định trước?</h1>
         <p>Home Vision phân loại phạm vi trước; chưa tạo phiên bản khi bạn mới mô tả.</p>
       </header>
       <fieldset className={styles.changeChoices}>

@@ -1,14 +1,23 @@
+import { useId } from "react";
 import type { DiagramState } from "./result-flow-model";
 import styles from "./flow3.module.css";
 
-const positions: Record<string, { x: number; y: number; width: number; height: number }> = {
-  "zone-shared": { x: 36, y: 36, width: 238, height: 94 },
-  "zone-kitchen": { x: 306, y: 36, width: 238, height: 94 },
-  "zone-buffer": { x: 36, y: 164, width: 238, height: 74 },
-  "zone-private": { x: 306, y: 164, width: 238, height: 74 },
-};
-
 export function ConceptDiagram({ diagram }: { diagram: DiagramState }) {
+  const id = useId().replaceAll(":", "");
+  const titleId = `${id}-diagram-title`;
+  const descriptionId = `${id}-diagram-description`;
+  const positions = Object.fromEntries(
+    diagram.zones.map((zone, index) => [
+      zone.id,
+      {
+        x: index % 2 === 0 ? 36 : 306,
+        y: 36 + Math.floor(index / 2) * 110,
+        width: 238,
+        height: 74,
+      },
+    ]),
+  );
+  const viewBoxHeight = 74 + 72 + Math.floor((diagram.zones.length - 1) / 2) * 110;
   return (
     <figure className={styles.diagramFigure}>
       <div className={styles.diagramLabels}>
@@ -17,13 +26,13 @@ export function ConceptDiagram({ diagram }: { diagram: DiagramState }) {
       </div>
       <svg
         className={styles.diagram}
-        viewBox="0 0 580 274"
+        viewBox={`0 0 580 ${viewBoxHeight}`}
         role="img"
-        aria-label="Sơ đồ zoning concept của gia đình"
-        aria-describedby="diagram-description"
+        aria-labelledby={titleId}
+        aria-describedby={descriptionId}
       >
-        <title id="diagram-title">Sơ đồ zoning concept của gia đình</title>
-        <desc id="diagram-description">
+        <title id={titleId}>Sơ đồ zoning concept của gia đình</title>
+        <desc id={descriptionId}>
           Quan hệ giữa vùng sinh hoạt chung, bếp ăn, khoảng đệm lưu trữ và vùng yên tĩnh.
         </desc>
         {diagram.relationships.map((relationship) => {
