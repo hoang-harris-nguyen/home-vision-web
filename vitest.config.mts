@@ -8,5 +8,10 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    exclude: [
+      '**/*.integration.test.ts',
+      'scripts/generate-api.test.mjs',
+      '**/node_modules/**',
+    ],
   },
 });

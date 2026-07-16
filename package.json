@@ -11,7 +11,9 @@
     "test:watch": "vitest",
     "api:fetch": "node scripts/fetch-openapi.mjs",
     "api:types": "openapi-typescript src/api/schema/openapi.v1.json -o src/api/generated/schema.ts",
-    "api:generate": "node scripts/generate-api.mjs"
+    "api:generate": "node scripts/generate-api.mjs",
+    "api:generate:test": "node --test scripts/generate-api.test.mjs",
+    "api:test-foundation": "node scripts/test-api-foundation.mjs"
   },
   "dependencies": {
     "next": "16.2.10",

@@ -14,13 +14,73 @@
                   "$ref": "#/components/schemas/HealthStatusDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected internal error occurred and uses INTERNAL_ERROR.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "required": [
+                            "code"
+                          ],
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "INTERNAL_ERROR"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Đã xảy ra lỗi hệ thống.",
+                    "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                  }
+                }
+              }
             }
           }
         },
         "summary": "",
         "tags": [
           "Health"
-        ]
+        ],
+        "security": []
       }
     },
     "/api/v1/projects": {
@@ -46,14 +106,30 @@
                   "$ref": "#/components/schemas/ProjectFlowReadModelDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "400": {
-            "description": "",
+            "description": "Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -66,6 +142,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "403": {
@@ -74,6 +158,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -86,6 +178,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "409": {
@@ -94,6 +194,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -106,6 +214,65 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected internal error occurred and uses INTERNAL_ERROR.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "required": [
+                            "code"
+                          ],
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "INTERNAL_ERROR"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Đã xảy ra lỗi hệ thống.",
+                    "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                  }
+                }
+              }
             }
           },
           "501": {
@@ -114,6 +281,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -163,14 +338,30 @@
                   "$ref": "#/components/schemas/ProjectPageDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "400": {
-            "description": "",
+            "description": "Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -183,6 +374,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "403": {
@@ -191,6 +390,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -203,6 +410,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "409": {
@@ -211,6 +426,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -223,6 +446,65 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected internal error occurred and uses INTERNAL_ERROR.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "required": [
+                            "code"
+                          ],
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "INTERNAL_ERROR"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Đã xảy ra lỗi hệ thống.",
+                    "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                  }
+                }
+              }
             }
           },
           "501": {
@@ -231,6 +513,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -270,14 +560,30 @@
                   "$ref": "#/components/schemas/ProjectFlowReadModelDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "400": {
-            "description": "",
+            "description": "Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -290,6 +596,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "403": {
@@ -298,6 +612,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -310,6 +632,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "409": {
@@ -318,6 +648,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -330,6 +668,65 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected internal error occurred and uses INTERNAL_ERROR.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "required": [
+                            "code"
+                          ],
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "INTERNAL_ERROR"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Đã xảy ra lỗi hệ thống.",
+                    "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                  }
+                }
+              }
             }
           },
           "501": {
@@ -338,6 +735,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -401,14 +806,30 @@
                   "$ref": "#/components/schemas/JobDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "400": {
-            "description": "",
+            "description": "Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -421,6 +842,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "403": {
@@ -429,6 +858,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -441,6 +878,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "409": {
@@ -449,6 +894,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -461,6 +914,65 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected internal error occurred and uses INTERNAL_ERROR.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "required": [
+                            "code"
+                          ],
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "INTERNAL_ERROR"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Đã xảy ra lỗi hệ thống.",
+                    "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                  }
+                }
+              }
             }
           },
           "501": {
@@ -469,6 +981,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -518,14 +1038,30 @@
                   "$ref": "#/components/schemas/HomeDnaDraftStateDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "400": {
-            "description": "",
+            "description": "Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -538,6 +1074,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "403": {
@@ -546,6 +1090,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -558,6 +1110,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "409": {
@@ -566,6 +1126,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -578,6 +1146,65 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected internal error occurred and uses INTERNAL_ERROR.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "required": [
+                            "code"
+                          ],
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "INTERNAL_ERROR"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Đã xảy ra lỗi hệ thống.",
+                    "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                  }
+                }
+              }
             }
           },
           "501": {
@@ -586,6 +1213,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -635,14 +1270,30 @@
                   "$ref": "#/components/schemas/ConfirmedUnderstandingDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "400": {
-            "description": "",
+            "description": "Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -655,6 +1306,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "403": {
@@ -663,6 +1322,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -675,6 +1342,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "409": {
@@ -683,6 +1358,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -695,6 +1378,65 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected internal error occurred and uses INTERNAL_ERROR.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "required": [
+                            "code"
+                          ],
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "INTERNAL_ERROR"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Đã xảy ra lỗi hệ thống.",
+                    "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                  }
+                }
+              }
             }
           },
           "501": {
@@ -703,6 +1445,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -768,14 +1518,30 @@
                   "$ref": "#/components/schemas/JobDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "400": {
-            "description": "",
+            "description": "Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -788,6 +1554,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "403": {
@@ -796,6 +1570,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -808,6 +1590,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "409": {
@@ -816,6 +1606,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -828,6 +1626,65 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected internal error occurred and uses INTERNAL_ERROR.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "required": [
+                            "code"
+                          ],
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "INTERNAL_ERROR"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Đã xảy ra lỗi hệ thống.",
+                    "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                  }
+                }
+              }
             }
           },
           "501": {
@@ -836,6 +1693,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -885,14 +1750,30 @@
                   "$ref": "#/components/schemas/ResultFeedbackDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "400": {
-            "description": "",
+            "description": "Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -905,6 +1786,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "403": {
@@ -913,6 +1802,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -925,6 +1822,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "409": {
@@ -933,6 +1838,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -945,6 +1858,65 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected internal error occurred and uses INTERNAL_ERROR.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "required": [
+                            "code"
+                          ],
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "INTERNAL_ERROR"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Đã xảy ra lỗi hệ thống.",
+                    "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                  }
+                }
+              }
             }
           },
           "501": {
@@ -953,6 +1925,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1002,14 +1982,30 @@
                   "$ref": "#/components/schemas/ProjectStateMutationDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "400": {
-            "description": "",
+            "description": "Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1022,6 +2018,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "403": {
@@ -1030,6 +2034,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1042,6 +2054,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "409": {
@@ -1050,6 +2070,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1062,6 +2090,65 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected internal error occurred and uses INTERNAL_ERROR.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "required": [
+                            "code"
+                          ],
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "INTERNAL_ERROR"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Đã xảy ra lỗi hệ thống.",
+                    "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                  }
+                }
+              }
             }
           },
           "501": {
@@ -1070,6 +2157,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1119,14 +2214,30 @@
                   "$ref": "#/components/schemas/ChangeProposalDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "400": {
-            "description": "",
+            "description": "Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1139,6 +2250,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "403": {
@@ -1147,6 +2266,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1159,6 +2286,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "409": {
@@ -1167,6 +2302,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1179,6 +2322,65 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected internal error occurred and uses INTERNAL_ERROR.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "required": [
+                            "code"
+                          ],
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "INTERNAL_ERROR"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Đã xảy ra lỗi hệ thống.",
+                    "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                  }
+                }
+              }
             }
           },
           "501": {
@@ -1187,6 +2389,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1261,14 +2471,30 @@
                   "$ref": "#/components/schemas/JobDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "400": {
-            "description": "",
+            "description": "Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1281,6 +2507,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "403": {
@@ -1289,6 +2523,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1301,6 +2543,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "409": {
@@ -1309,6 +2559,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1321,6 +2579,65 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected internal error occurred and uses INTERNAL_ERROR.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "required": [
+                            "code"
+                          ],
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "INTERNAL_ERROR"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Đã xảy ra lỗi hệ thống.",
+                    "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                  }
+                }
+              }
             }
           },
           "501": {
@@ -1329,6 +2646,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1378,14 +2703,30 @@
                   "$ref": "#/components/schemas/ProjectVersionDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "400": {
-            "description": "",
+            "description": "Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1398,6 +2739,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "403": {
@@ -1406,6 +2755,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1418,6 +2775,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "409": {
@@ -1426,6 +2791,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1438,6 +2811,65 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected internal error occurred and uses INTERNAL_ERROR.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "required": [
+                            "code"
+                          ],
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "INTERNAL_ERROR"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Đã xảy ra lỗi hệ thống.",
+                    "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                  }
+                }
+              }
             }
           },
           "501": {
@@ -1446,6 +2878,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1506,14 +2946,30 @@
                   "$ref": "#/components/schemas/ProjectVersionPageDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "400": {
-            "description": "",
+            "description": "Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1526,6 +2982,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "403": {
@@ -1534,6 +2998,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1546,6 +3018,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "409": {
@@ -1554,6 +3034,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1566,6 +3054,65 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected internal error occurred and uses INTERNAL_ERROR.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "required": [
+                            "code"
+                          ],
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "INTERNAL_ERROR"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Đã xảy ra lỗi hệ thống.",
+                    "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                  }
+                }
+              }
             }
           },
           "501": {
@@ -1574,6 +3121,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1632,14 +3187,30 @@
                   "$ref": "#/components/schemas/ProjectVersionDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "400": {
-            "description": "",
+            "description": "Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1652,6 +3223,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "403": {
@@ -1660,6 +3239,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1672,6 +3259,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "409": {
@@ -1680,6 +3275,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1692,6 +3295,65 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected internal error occurred and uses INTERNAL_ERROR.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "required": [
+                            "code"
+                          ],
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "INTERNAL_ERROR"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Đã xảy ra lỗi hệ thống.",
+                    "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                  }
+                }
+              }
             }
           },
           "501": {
@@ -1700,6 +3362,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1765,14 +3435,30 @@
                   "$ref": "#/components/schemas/JobDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "400": {
-            "description": "",
+            "description": "Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1785,6 +3471,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "403": {
@@ -1793,6 +3487,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1805,6 +3507,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "409": {
@@ -1813,6 +3523,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1825,6 +3543,65 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected internal error occurred and uses INTERNAL_ERROR.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "required": [
+                            "code"
+                          ],
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "INTERNAL_ERROR"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Đã xảy ra lỗi hệ thống.",
+                    "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                  }
+                }
+              }
             }
           },
           "501": {
@@ -1833,6 +3610,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1898,14 +3683,30 @@
                   "$ref": "#/components/schemas/ReviewInvitationDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "400": {
-            "description": "",
+            "description": "Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1918,6 +3719,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "403": {
@@ -1926,6 +3735,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1938,6 +3755,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "409": {
@@ -1946,6 +3771,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1958,6 +3791,65 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected internal error occurred and uses INTERNAL_ERROR.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "required": [
+                            "code"
+                          ],
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "INTERNAL_ERROR"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Đã xảy ra lỗi hệ thống.",
+                    "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                  }
+                }
+              }
             }
           },
           "501": {
@@ -1966,6 +3858,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2003,14 +3903,30 @@
                   "$ref": "#/components/schemas/ProjectReviewStateDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "400": {
-            "description": "",
+            "description": "Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2023,6 +3939,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "403": {
@@ -2031,6 +3955,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2043,6 +3975,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "409": {
@@ -2051,6 +3991,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2063,6 +4011,65 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected internal error occurred and uses INTERNAL_ERROR.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "required": [
+                            "code"
+                          ],
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "INTERNAL_ERROR"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Đã xảy ra lỗi hệ thống.",
+                    "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                  }
+                }
+              }
             }
           },
           "501": {
@@ -2071,6 +4078,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2122,14 +4137,30 @@
         },
         "responses": {
           "204": {
-            "description": ""
+            "description": "",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "400": {
-            "description": "",
+            "description": "Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2142,6 +4173,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "403": {
@@ -2150,6 +4189,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2162,6 +4209,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "409": {
@@ -2170,6 +4225,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2182,6 +4245,65 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected internal error occurred and uses INTERNAL_ERROR.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "required": [
+                            "code"
+                          ],
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "INTERNAL_ERROR"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Đã xảy ra lỗi hệ thống.",
+                    "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                  }
+                }
+              }
             }
           },
           "501": {
@@ -2190,6 +4312,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2229,14 +4359,30 @@
                   "$ref": "#/components/schemas/JobDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "400": {
-            "description": "",
+            "description": "Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2249,6 +4395,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "403": {
@@ -2257,6 +4411,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2269,6 +4431,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "409": {
@@ -2277,6 +4447,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2289,6 +4467,65 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected internal error occurred and uses INTERNAL_ERROR.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "required": [
+                            "code"
+                          ],
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "INTERNAL_ERROR"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Đã xảy ra lỗi hệ thống.",
+                    "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                  }
+                }
+              }
             }
           },
           "501": {
@@ -2297,6 +4534,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2336,14 +4581,30 @@
                   "$ref": "#/components/schemas/ReviewArtifactDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "400": {
-            "description": "",
+            "description": "Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2356,6 +4617,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "403": {
@@ -2364,6 +4633,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2376,6 +4653,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "409": {
@@ -2384,6 +4669,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2396,6 +4689,65 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected internal error occurred and uses INTERNAL_ERROR.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "required": [
+                            "code"
+                          ],
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "INTERNAL_ERROR"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Đã xảy ra lỗi hệ thống.",
+                    "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                  }
+                }
+              }
             }
           },
           "501": {
@@ -2406,13 +4758,22 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           }
         },
         "summary": "",
         "tags": [
           "Private reviews"
-        ]
+        ],
+        "security": []
       }
     },
     "/api/v1/reviews/{token}/responses": {
@@ -2464,14 +4825,30 @@
                   "$ref": "#/components/schemas/ReviewResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "400": {
-            "description": "",
+            "description": "Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2484,6 +4861,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "403": {
@@ -2492,6 +4877,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2504,6 +4897,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "409": {
@@ -2512,6 +4913,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2524,6 +4933,65 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected internal error occurred and uses INTERNAL_ERROR.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "required": [
+                            "code"
+                          ],
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "INTERNAL_ERROR"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Đã xảy ra lỗi hệ thống.",
+                    "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                  }
+                }
+              }
             }
           },
           "501": {
@@ -2534,13 +5002,22 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           }
         },
         "summary": "",
         "tags": [
           "Private reviews"
-        ]
+        ],
+        "security": []
       }
     },
     "/api/v1/entitlements": {
@@ -2556,14 +5033,30 @@
                   "$ref": "#/components/schemas/EntitlementDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "400": {
-            "description": "",
+            "description": "Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2576,6 +5069,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "403": {
@@ -2584,6 +5085,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2596,6 +5105,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "409": {
@@ -2604,6 +5121,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2616,6 +5141,65 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected internal error occurred and uses INTERNAL_ERROR.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "required": [
+                            "code"
+                          ],
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "INTERNAL_ERROR"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Đã xảy ra lỗi hệ thống.",
+                    "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                  }
+                }
+              }
             }
           },
           "501": {
@@ -2624,6 +5208,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2680,14 +5272,30 @@
                   "$ref": "#/components/schemas/CheckoutSessionDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "400": {
-            "description": "",
+            "description": "Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2700,6 +5308,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "403": {
@@ -2708,6 +5324,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2720,6 +5344,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "409": {
@@ -2728,6 +5360,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2740,6 +5380,65 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected internal error occurred and uses INTERNAL_ERROR.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "required": [
+                            "code"
+                          ],
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "INTERNAL_ERROR"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Đã xảy ra lỗi hệ thống.",
+                    "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                  }
+                }
+              }
             }
           },
           "501": {
@@ -2748,6 +5447,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2787,14 +5494,30 @@
                   "$ref": "#/components/schemas/WebhookAcknowledgementDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "400": {
-            "description": "",
+            "description": "Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2807,6 +5530,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "403": {
@@ -2815,6 +5546,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2827,6 +5566,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "409": {
@@ -2835,6 +5582,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2847,6 +5602,65 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected internal error occurred and uses INTERNAL_ERROR.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "required": [
+                            "code"
+                          ],
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "INTERNAL_ERROR"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Đã xảy ra lỗi hệ thống.",
+                    "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                  }
+                }
+              }
             }
           },
           "501": {
@@ -2857,13 +5671,22 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           }
         },
         "summary": "",
         "tags": [
           "Billing"
-        ]
+        ],
+        "security": []
       }
     },
     "/api/v1/refund-requests": {
@@ -2889,14 +5712,30 @@
                   "$ref": "#/components/schemas/RefundRequestDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "400": {
-            "description": "",
+            "description": "Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2909,6 +5748,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "403": {
@@ -2917,6 +5764,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2929,6 +5784,14 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
           "409": {
@@ -2937,6 +5800,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2949,6 +5820,65 @@
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected internal error occurred and uses INTERNAL_ERROR.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "required": [
+                            "code"
+                          ],
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "INTERNAL_ERROR"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Đã xảy ra lỗi hệ thống.",
+                    "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                  }
+                }
+              }
             }
           },
           "501": {
@@ -2957,6 +5887,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -3078,6 +6016,7 @@
           "code": {
             "type": "string",
             "enum": [
+              "BAD_REQUEST",
               "VALIDATION_ERROR",
               "UNAUTHORIZED",
               "FORBIDDEN",
@@ -3085,6 +6024,7 @@
               "IDEMPOTENCY_KEY_REQUIRED",
               "IDEMPOTENCY_CONFLICT",
               "PROJECT_VERSION_CONFLICT",
+              "PROJECT_LIFECYCLE_CONFLICT",
               "INTAKE_VALIDATION_FAILED",
               "UNDERSTANDING_NOT_CONFIRMED",
               "ANALYSIS_ALREADY_RUNNING",
@@ -3096,6 +6036,7 @@
               "QUOTA_EXHAUSTED",
               "REVIEW_LINK_UNAVAILABLE",
               "REVIEW_RESPONSE_ALREADY_SUBMITTED",
+              "INTERNAL_ERROR",
               "NOT_IMPLEMENTED"
             ],
             "example": "VALIDATION_ERROR"
