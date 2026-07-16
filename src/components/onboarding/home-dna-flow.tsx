@@ -152,6 +152,10 @@ function HomeDnaFlowSession({ projectId }: { projectId: string }) {
     );
   }, [answers, followupIndex, hydratedProjectId, prioritySubstep, projectId, siteSubstep, step, view]);
 
+  useEffect(() => {
+    if (view !== "STAGE") headingRef.current?.focus();
+  }, [followupIndex, view]);
+
   function setAnswer<K extends keyof HomeDnaAnswers>(
     key: K,
     value: HomeDnaAnswers[K],
@@ -201,7 +205,6 @@ function HomeDnaFlowSession({ projectId }: { projectId: string }) {
       setConfirmedSnapshot(createConfirmedHomeDnaSnapshot(answers));
       setFollowupIndex(0);
       setView(followups.length ? "FOLLOWUP" : "CONFIRMED");
-      window.setTimeout(() => headingRef.current?.focus(), 0);
       return;
     }
     moveTo(Math.min(step + 1, stages.length - 1));
@@ -266,7 +269,6 @@ function HomeDnaFlowSession({ projectId }: { projectId: string }) {
     } else {
       setView("CONFIRMED");
     }
-    window.setTimeout(() => headingRef.current?.focus(), 0);
   }
 
   return (
@@ -300,7 +302,6 @@ function HomeDnaFlowSession({ projectId }: { projectId: string }) {
           headingRef={headingRef}
           onContinue={() => {
             setView("HANDOFF");
-            window.setTimeout(() => headingRef.current?.focus(), 0);
           }}
         />
       ) : view === "HANDOFF" ? (
