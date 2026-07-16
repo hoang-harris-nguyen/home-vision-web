@@ -107,6 +107,10 @@ export function HomeDnaFlow({ projectId = "demo-townhouse" }: HomeDnaFlowProps) 
       if (stored) {
         setStep(stored.step);
         setAnswers(stored.answers);
+        setPrioritySubstep(stored.prioritySubstep);
+        setSiteSubstep(stored.siteSubstep);
+        setView(stored.view);
+        setFollowupIndex(stored.followupIndex);
       }
       setHydrated(true);
     }, 0);
@@ -117,9 +121,17 @@ export function HomeDnaFlow({ projectId = "demo-townhouse" }: HomeDnaFlowProps) 
     if (!hydrated) return;
     sessionStorage.setItem(
       sessionKey,
-      JSON.stringify({ step, answers, showResult: false }),
+      JSON.stringify({
+        schemaVersion: 2,
+        step,
+        prioritySubstep,
+        siteSubstep,
+        view,
+        followupIndex,
+        answers,
+      }),
     );
-  }, [answers, hydrated, step]);
+  }, [answers, followupIndex, hydrated, prioritySubstep, siteSubstep, step, view]);
 
   function setAnswer<K extends keyof HomeDnaAnswers>(
     key: K,
