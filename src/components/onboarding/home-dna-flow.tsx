@@ -5,7 +5,11 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { ConceptBoundary } from "@/components/project-flow/concept-boundary";
 import { ProjectFlowShell } from "@/components/project-flow/project-flow-shell";
 import { stageNames } from "./home-dna-content";
-import { HomeDnaFollowupView, HomeDnaHandoff } from "./home-dna-completion";
+import {
+  HomeDnaConfirmedView,
+  HomeDnaFollowupView,
+  HomeDnaHandoff,
+} from "./home-dna-completion";
 import { HomeDnaStageFields } from "./home-dna-stage-fields";
 import { HomeDnaPriorityStage } from "./home-dna-priority-stage";
 import {
@@ -15,8 +19,11 @@ import {
 import {
   buildHomeDnaSummary,
   buildConditionalFollowups,
+  createConfirmedHomeDnaSnapshot,
   validateHomeDnaStage,
   type HomeDnaAnswers,
+  type ConfirmedHomeDnaSnapshot,
+  type HomeDnaEditSection,
   type HomeDnaStage,
   type HomeDnaValidation,
   type PrioritySubstep,
@@ -32,7 +39,8 @@ const stages: HomeDnaStage[] = [
   "site",
   "review",
 ];
-const sessionKey = "home-vision:home-dna:v2";
+const sessionKey = (projectId: string) =>
+  `home-vision:home-dna:v2:${encodeURIComponent(projectId)}`;
 
 const stageCopy: Record<
   HomeDnaStage,
@@ -67,20 +75,26 @@ const stageCopy: Record<
 };
 
 type HomeDnaFlowProps = { projectId?: string };
-type FlowView = "STAGE" | "FOLLOWUP" | "HANDOFF";
+type FlowView = "STAGE" | "FOLLOWUP" | "CONFIRMED" | "HANDOFF";
 
 export function HomeDnaFlow({ projectId = "demo-townhouse" }: HomeDnaFlowProps) {
+  return <HomeDnaFlowSession key={projectId} projectId={projectId} />;
+}
+
+function HomeDnaFlowSession({ projectId }: { projectId: string }) {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<HomeDnaAnswers>({});
   const [error, setError] = useState<Extract<HomeDnaValidation, { valid: false }> | null>(
     null,
   );
-  const [hydrated, setHydrated] = useState(false);
+  const [hydratedProjectId, setHydratedProjectId] = useState<string | null>(null);
   const [prioritySubstep, setPrioritySubstep] =
     useState<PrioritySubstep>("SELECT");
   const [siteSubstep, setSiteSubstep] = useState<SiteSubstep>("MODE");
   const [view, setView] = useState<FlowView>("STAGE");
   const [followupIndex, setFollowupIndex] = useState(0);
+  const [confirmedSnapshot, setConfirmedSnapshot] =
+    useState<ConfirmedHomeDnaSnapshot | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const currentStage = stages[step];
   const copy =
@@ -103,7 +117,9 @@ export function HomeDnaFlow({ projectId = "demo-townhouse" }: HomeDnaFlowProps) 
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      const stored = parseStoredHomeDna(sessionStorage.getItem(sessionKey));
+      const stored = parseStoredHomeDna(
+        sessionStorage.getItem(sessionKey(projectId)),
+      );
       if (stored) {
         setStep(stored.step);
         setAnswers(stored.answers);
@@ -111,16 +127,19 @@ export function HomeDnaFlow({ projectId = "demo-townhouse" }: HomeDnaFlowProps) 
         setSiteSubstep(stored.siteSubstep);
         setView(stored.view);
         setFollowupIndex(stored.followupIndex);
+        if (stored.view !== "STAGE") {
+          setConfirmedSnapshot(createConfirmedHomeDnaSnapshot(stored.answers));
+        }
       }
-      setHydrated(true);
+      setHydratedProjectId(projectId);
     }, 0);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [projectId]);
 
   useEffect(() => {
-    if (!hydrated) return;
+    if (hydratedProjectId !== projectId) return;
     sessionStorage.setItem(
-      sessionKey,
+      sessionKey(projectId),
       JSON.stringify({
         schemaVersion: 2,
         step,
@@ -131,7 +150,7 @@ export function HomeDnaFlow({ projectId = "demo-townhouse" }: HomeDnaFlowProps) 
         answers,
       }),
     );
-  }, [answers, followupIndex, hydrated, prioritySubstep, siteSubstep, step, view]);
+  }, [answers, followupIndex, hydratedProjectId, prioritySubstep, projectId, siteSubstep, step, view]);
 
   function setAnswer<K extends keyof HomeDnaAnswers>(
     key: K,
@@ -179,8 +198,9 @@ export function HomeDnaFlow({ projectId = "demo-townhouse" }: HomeDnaFlowProps) 
       return;
     }
     if (currentStage === "review") {
+      setConfirmedSnapshot(createConfirmedHomeDnaSnapshot(answers));
       setFollowupIndex(0);
-      setView(followups.length ? "FOLLOWUP" : "HANDOFF");
+      setView(followups.length ? "FOLLOWUP" : "CONFIRMED");
       window.setTimeout(() => headingRef.current?.focus(), 0);
       return;
     }
@@ -232,7 +252,7 @@ export function HomeDnaFlow({ projectId = "demo-townhouse" }: HomeDnaFlowProps) 
     </div>
   );
 
-  function editSummary(section: "family" | "priorities" | "site") {
+  function editSummary(section: HomeDnaEditSection) {
     const target = stages.indexOf(section);
     if (section === "priorities") setPrioritySubstep("CLASSIFY");
     if (section === "site") setSiteSubstep("DETAILS");
@@ -244,7 +264,7 @@ export function HomeDnaFlow({ projectId = "demo-townhouse" }: HomeDnaFlowProps) 
     if (followupIndex < followups.length - 1) {
       setFollowupIndex((current) => current + 1);
     } else {
-      setView("HANDOFF");
+      setView("CONFIRMED");
     }
     window.setTimeout(() => headingRef.current?.focus(), 0);
   }
@@ -272,9 +292,19 @@ export function HomeDnaFlow({ projectId = "demo-townhouse" }: HomeDnaFlowProps) 
             setView("STAGE");
             moveTo(stages.indexOf("review"));
           }}
+          headingRef={headingRef}
+        />
+      ) : view === "CONFIRMED" && confirmedSnapshot ? (
+        <HomeDnaConfirmedView
+          snapshot={confirmedSnapshot}
+          headingRef={headingRef}
+          onContinue={() => {
+            setView("HANDOFF");
+            window.setTimeout(() => headingRef.current?.focus(), 0);
+          }}
         />
       ) : view === "HANDOFF" ? (
-        <HomeDnaHandoff projectId={projectId} />
+        <HomeDnaHandoff projectId={projectId} headingRef={headingRef} />
       ) : (
       <section className={styles.flow} aria-labelledby="home-dna-stage-title">
         <header className={styles.stageHeader}>

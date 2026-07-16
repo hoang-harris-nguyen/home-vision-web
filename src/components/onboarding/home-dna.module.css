@@ -508,6 +508,32 @@
   line-height: 1.55;
 }
 
+.summaryGroup li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.summaryGroup li button {
+  flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 0;
+  font: inherit;
+  font-size: 11px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.snapshotMeta {
+  color: var(--muted);
+  font-size: 11px !important;
+  letter-spacing: 0.04em;
+}
+
 .result {
   display: grid;
   gap: 26px;

@@ -88,6 +88,38 @@ describe("HomeDnaFlow family and lifestyle stages", () => {
       screen.getByText(/Home Vision sẽ dùng 1 tình huống sống này/),
     ).toBeTruthy();
   });
+
+  it("isolates session state by project and resets hydration when project changes", async () => {
+    sessionStorage.setItem(
+      "home-vision:home-dna:v2:project-a",
+      JSON.stringify({
+        schemaVersion: 2,
+        step: 1,
+        prioritySubstep: "SELECT",
+        siteSubstep: "MODE",
+        view: "STAGE",
+        followupIndex: 0,
+        answers: { householdSize: "three_to_four" },
+      }),
+    );
+    const { rerender } = render(<HomeDnaFlow projectId="project-a" />);
+    expect(await screen.findByRole("heading", { name: "Cách sống" })).toBeTruthy();
+
+    rerender(<HomeDnaFlow projectId="project-b" />);
+    expect(await screen.findByRole("heading", { name: "Gia đình" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("radio", { name: "1–2 người" }));
+    await waitFor(() =>
+      expect(sessionStorage.getItem("home-vision:home-dna:v2:project-b")).toContain(
+        '"householdSize":"one_to_two"',
+      ),
+    );
+
+    rerender(<HomeDnaFlow projectId="project-a" />);
+    expect(await screen.findByRole("heading", { name: "Cách sống" })).toBeTruthy();
+    expect(sessionStorage.getItem("home-vision:home-dna:v2:project-a")).toContain(
+      '"householdSize":"three_to_four"',
+    );
+  });
 });
 
 describe("HomeDnaFlow priority stage", () => {
@@ -359,9 +391,7 @@ describe("HomeDnaFlow review and conditional handoff", () => {
     }
     expect(screen.getByText("Kích thước khu đất chưa được cung cấp")).toBeTruthy();
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Sửa Điều đang ưu tiên" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Sửa Ánh sáng tự nhiên" }));
     expect(
       screen.getByRole("heading", { name: "Chọn top 3 và mức linh hoạt" }),
     ).toBeTruthy();
@@ -380,6 +410,13 @@ describe("HomeDnaFlow review and conditional handoff", () => {
 
     expect(screen.getByText("Câu hỏi bổ sung · 1/3")).toBeTruthy();
     expect(screen.getByText(/^Vì sao hỏi:/)).toBeTruthy();
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        screen.getByRole("heading", {
+          name: "Bạn muốn tiếp tục khi chưa có kích thước khu đất?",
+        }),
+      ),
+    );
     fireEvent.click(screen.getByRole("button", { name: "Câu tiếp theo" }));
     expect(screen.getByText("Câu hỏi bổ sung · 2/3")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Câu tiếp theo" }));
@@ -388,9 +425,20 @@ describe("HomeDnaFlow review and conditional handoff", () => {
       screen.getByRole("button", { name: "Sẵn sàng phân tích" }),
     );
 
-    expect(
-      screen.getByRole("heading", { name: "Sẵn sàng chuyển sang phân tích" }),
-    ).toBeTruthy();
+    const confirmedHeading = screen.getByRole("heading", {
+      name: "Bản xác nhận demo trong phiên đã sẵn sàng",
+    });
+    await waitFor(() => expect(document.activeElement).toBe(confirmedHeading));
+    expect(screen.getByText(/cục bộ và xác định/)).toBeTruthy();
+    expect(screen.getByText(/không phải xác nhận từ máy chủ/)).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Chuyển sang bước bàn giao" }),
+    );
+
+    const handoffHeading = screen.getByRole("heading", {
+      name: "Sẵn sàng chuyển sang phân tích",
+    });
+    await waitFor(() => expect(document.activeElement).toBe(handoffHeading));
     expect(
       screen.getByRole("link", { name: "Tiếp tục Flow 3" }).getAttribute("href"),
     ).toBe("/du-an/demo-townhouse/phan-tich");
