@@ -49,13 +49,25 @@ export type HomeDnaAnswers = {
   budgetBand?: BudgetBand;
 };
 
+export type HomeDnaEditSection = "family" | "lifestyle" | "priorities" | "site";
+export type HomeDnaSummaryItem = {
+  text: string;
+  editSection: HomeDnaEditSection;
+};
+
 export type HomeDnaSummary = {
-  facts: string[];
-  hardConstraints: string[];
-  flexiblePriorities: string[];
-  unknowns: string[];
+  facts: HomeDnaSummaryItem[];
+  hardConstraints: HomeDnaSummaryItem[];
+  flexiblePriorities: HomeDnaSummaryItem[];
+  unknowns: HomeDnaSummaryItem[];
   insight: { title: string; body: string };
 };
+
+export type ConfirmedHomeDnaSnapshot = Readonly<{
+  source: "LOCAL_DETERMINISTIC_DEMO";
+  schemaVersion: 1;
+  answers: Readonly<HomeDnaAnswers>;
+}>;
 
 export type HomeDnaFollowup = {
   id: "SITE_DIMENSIONS" | "FLOORS" | "BUDGET";
@@ -196,58 +208,62 @@ export function validateHomeDnaStage(
 }
 
 export function buildHomeDnaSummary(answers: HomeDnaAnswers): HomeDnaSummary {
-  const facts: string[] = [];
-  const hardConstraints: string[] = [];
-  const flexiblePriorities: string[] = [];
-  const unknowns: string[] = [];
+  const facts: HomeDnaSummaryItem[] = [];
+  const hardConstraints: HomeDnaSummaryItem[] = [];
+  const flexiblePriorities: HomeDnaSummaryItem[] = [];
+  const unknowns: HomeDnaSummaryItem[] = [];
+  const item = (text: string, editSection: HomeDnaEditSection) => ({ text, editSection });
 
-  if (answers.householdSize) facts.push(householdLabels[answers.householdSize]);
+  if (answers.householdSize) facts.push(item(householdLabels[answers.householdSize], "family"));
   if (answers.routines?.length) {
     facts.push(
-      `Sinh hoạt nổi bật: ${answers.routines
-        .map((routine) => routineLabels[routine])
-        .join(", ")}`,
+      item(
+        `Sinh hoạt nổi bật: ${answers.routines
+          .map((routine) => routineLabels[routine])
+          .join(", ")}`,
+        "lifestyle",
+      ),
     );
   }
   if (answers.decisionMakers?.some((person) => person !== "self")) {
-    facts.push("Có người đồng hành cùng quyết định");
+    facts.push(item("Có người đồng hành cùng quyết định", "family"));
   }
 
   (answers.spaceNeeds ?? [])
     .filter((need): need is Exclude<SpaceNeed, "none"> => need !== "none")
-    .forEach((need) => hardConstraints.push(spaceNeedLabels[need]));
+    .forEach((need) => hardConstraints.push(item(spaceNeedLabels[need], "family")));
 
-  (answers.topPriorities ?? []).forEach((priority) => {
+  (answers.priorities ?? []).forEach((priority) => {
     const status = answers.priorityStatus?.[priority];
-    if (status === "MUST_KEEP") hardConstraints.push(priorityLabels[priority]);
-    if (status === "FLEXIBLE") flexiblePriorities.push(priorityLabels[priority]);
+    if (status === "MUST_KEEP") hardConstraints.push(item(priorityLabels[priority], "priorities"));
+    if (status === "FLEXIBLE") flexiblePriorities.push(item(priorityLabels[priority], "priorities"));
     if (status === "UNKNOWN") {
-      unknowns.push(`${priorityLabels[priority]} chưa được chốt`);
+      unknowns.push(item(`${priorityLabels[priority]} chưa được chốt`, "priorities"));
     }
   });
 
   if (answers.siteMode === "known") {
-    hardConstraints.push("Concept có điều kiện theo khu đất đã có");
+    hardConstraints.push(item("Concept có điều kiện theo khu đất đã có", "site"));
     if (answers.siteDimensions === "known") {
-      facts.push(`Khu đất khoảng ${answers.siteWidthM} × ${answers.siteDepthM} m`);
+      facts.push(item(`Khu đất khoảng ${answers.siteWidthM} × ${answers.siteDepthM} m`, "site"));
     } else if (answers.siteDimensions === "unknown") {
-      unknowns.push("Kích thước khu đất chưa được cung cấp");
+      unknowns.push(item("Kích thước khu đất chưa được cung cấp", "site"));
     }
   } else if (answers.siteMode === "unknown") {
-    hardConstraints.push("Concept không phụ thuộc một lô đất cụ thể");
-    if (answers.broadArea) facts.push(`Khu vực đang cân nhắc: ${answers.broadArea}`);
+    hardConstraints.push(item("Concept không phụ thuộc một lô đất cụ thể", "site"));
+    if (answers.broadArea) facts.push(item(`Khu vực đang cân nhắc: ${answers.broadArea}`, "site"));
   }
 
   if (answers.floors === "unknown") {
-    unknowns.push("Số tầng chưa được quyết định");
+    unknowns.push(item("Số tầng chưa được quyết định", "site"));
   } else if (answers.floors) {
-    hardConstraints.push(floorLabels[answers.floors]);
+    hardConstraints.push(item(floorLabels[answers.floors], "site"));
   }
   if (answers.budgetBand === "unknown") {
-    unknowns.push("Khoảng ngân sách chưa xác định");
+    unknowns.push(item("Khoảng ngân sách chưa xác định", "site"));
   } else if (answers.budgetBand) {
     hardConstraints.push(
-      `Ngân sách đang cân nhắc: ${budgetLabels[answers.budgetBand]}`,
+      item(`Ngân sách đang cân nhắc: ${budgetLabels[answers.budgetBand]}`, "site"),
     );
   }
 
@@ -263,11 +279,30 @@ export function buildHomeDnaSummary(answers: HomeDnaAnswers): HomeDnaSummary {
       : {
           title: "Một điều nên làm rõ trước khi tạo concept",
           body: unknowns.length
-            ? `Hiện còn ${unknowns[0].toLocaleLowerCase("vi")}. Home Vision vẫn có thể tiếp tục, nhưng sẽ ghi rõ đây là giả định cần xác minh.`
+            ? `Hiện còn ${unknowns[0].text.toLocaleLowerCase("vi")}. Home Vision vẫn có thể tiếp tục, nhưng sẽ ghi rõ đây là giả định cần xác minh.`
             : "Ba ưu tiên chính đã rõ. Bước tiếp theo là kiểm tra chúng có cạnh tranh cùng diện tích hoặc ngân sách hay không.",
         };
 
   return { facts, hardConstraints, flexiblePriorities, unknowns, insight };
+}
+
+function deepFreeze<T>(value: T): T {
+  if (value && typeof value === "object" && !Object.isFrozen(value)) {
+    Object.values(value).forEach((nested) => deepFreeze(nested));
+    Object.freeze(value);
+  }
+  return value;
+}
+
+export function createConfirmedHomeDnaSnapshot(
+  answers: HomeDnaAnswers,
+): ConfirmedHomeDnaSnapshot {
+  const cloned = structuredClone(answers);
+  return deepFreeze({
+    source: "LOCAL_DETERMINISTIC_DEMO" as const,
+    schemaVersion: 1 as const,
+    answers: cloned,
+  });
 }
 
 export function buildConditionalFollowups(

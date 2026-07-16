@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildConditionalFollowups,
   buildHomeDnaSummary,
+  createConfirmedHomeDnaSnapshot,
   validateHomeDnaStage,
   type HomeDnaAnswers,
 } from "./home-dna-model";
@@ -135,13 +136,57 @@ describe("buildHomeDnaSummary", () => {
   it("separates facts, hard constraints, flexible priorities and unknowns", () => {
     const summary = buildHomeDnaSummary(completeAnswers);
 
-    expect(summary.facts).toContain("Gia đình 3–4 người");
-    expect(summary.facts).toContain("Có người đồng hành cùng quyết định");
-    expect(summary.hardConstraints).toContain("Không gian sinh hoạt chung");
-    expect(summary.hardConstraints).toContain("Cần lưu ý khả năng tiếp cận cho người lớn tuổi");
-    expect(summary.flexiblePriorities).toEqual(["Riêng tư khi cần"]);
-    expect(summary.unknowns).toContain("Ánh sáng tự nhiên chưa được chốt");
-    expect(summary.unknowns).toContain("Khoảng ngân sách chưa xác định");
+    expect(summary.facts.map((item) => item.text)).toContain("Gia đình 3–4 người");
+    expect(summary.facts.map((item) => item.text)).toContain("Có người đồng hành cùng quyết định");
+    expect(summary.hardConstraints.map((item) => item.text)).toContain("Không gian sinh hoạt chung");
+    expect(summary.hardConstraints.map((item) => item.text)).toContain("Cần lưu ý khả năng tiếp cận cho người lớn tuổi");
+    expect(summary.flexiblePriorities.map((item) => item.text)).toEqual([
+      "Lưu trữ gọn gàng",
+      "Riêng tư khi cần",
+    ]);
+    expect(summary.unknowns.map((item) => item.text)).toContain("Ánh sáng tự nhiên chưa được chốt");
+    expect(summary.unknowns.map((item) => item.text)).toContain("Khoảng ngân sách chưa xác định");
+  });
+
+  it("keeps MUST_KEEP candidates hard even when they are outside Top 3", () => {
+    const summary = buildHomeDnaSummary({
+      ...completeAnswers,
+      topPriorities: ["shared_space", "privacy", "daylight"],
+      priorityStatus: {
+        ...completeAnswers.priorityStatus,
+        storage: "MUST_KEEP",
+      },
+    });
+
+    expect(summary.hardConstraints).toContainEqual({
+      text: "Lưu trữ gọn gàng",
+      editSection: "priorities",
+    });
+  });
+
+  it("records item-level edit provenance for mixed summary groups", () => {
+    const summary = buildHomeDnaSummary(completeAnswers);
+
+    expect(summary.facts).toContainEqual({
+      text: "Gia đình 3–4 người",
+      editSection: "family",
+    });
+    expect(summary.facts).toContainEqual({
+      text: expect.stringContaining("Sinh hoạt nổi bật"),
+      editSection: "lifestyle",
+    });
+    expect(summary.facts).toContainEqual({
+      text: "Khu đất khoảng 5 × 20 m",
+      editSection: "site",
+    });
+    expect(summary.unknowns).toContainEqual({
+      text: "Ánh sáng tự nhiên chưa được chốt",
+      editSection: "priorities",
+    });
+    expect(summary.unknowns).toContainEqual({
+      text: "Khoảng ngân sách chưa xác định",
+      editSection: "site",
+    });
   });
 
   it("surfaces a neutral hypothesis when shared space and privacy compete", () => {
@@ -149,6 +194,20 @@ describe("buildHomeDnaSummary", () => {
 
     expect(summary.insight.title).toBe("Có một điểm cần gia đình cân nhắc");
     expect(summary.insight.body).toContain("có thể cạnh tranh");
+  });
+});
+
+describe("createConfirmedHomeDnaSnapshot", () => {
+  it("creates an immutable deterministic local-demo snapshot", () => {
+    const source = structuredClone(completeAnswers);
+    const snapshot = createConfirmedHomeDnaSnapshot(source);
+    source.routines?.push("quiet_time");
+
+    expect(snapshot.source).toBe("LOCAL_DETERMINISTIC_DEMO");
+    expect(snapshot.answers.routines).toEqual(["cook", "work_study", "host"]);
+    expect(Object.isFrozen(snapshot)).toBe(true);
+    expect(Object.isFrozen(snapshot.answers)).toBe(true);
+    expect(Object.isFrozen(snapshot.answers.routines)).toBe(true);
   });
 });
 

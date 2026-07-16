@@ -1,11 +1,15 @@
-import type { HomeDnaAnswers } from "./home-dna-model";
+import {
+  buildConditionalFollowups,
+  validateHomeDnaStage,
+  type HomeDnaAnswers,
+} from "./home-dna-model";
 
 export type StoredHomeDna = {
   schemaVersion: 2;
   step: number;
   prioritySubstep: "SELECT" | "CLASSIFY";
   siteSubstep: "MODE" | "DETAILS";
-  view: "STAGE" | "FOLLOWUP" | "HANDOFF";
+  view: "STAGE" | "FOLLOWUP" | "CONFIRMED" | "HANDOFF";
   followupIndex: number;
   answers: HomeDnaAnswers;
 };
@@ -47,6 +51,10 @@ function hasAllowedValues<T extends readonly string[]>(
   );
 }
 
+function isUnique(values: readonly string[] | undefined) {
+  return !values || new Set(values).size === values.length;
+}
+
 export function parseStoredHomeDna(raw: string | null): StoredHomeDna | null {
   if (!raw) return null;
   try {
@@ -60,7 +68,7 @@ export function parseStoredHomeDna(raw: string | null): StoredHomeDna | null {
       (candidate.step as number) > 4 ||
       !hasAllowedValue(candidate.prioritySubstep, ["SELECT", "CLASSIFY"] as const) ||
       !hasAllowedValue(candidate.siteSubstep, ["MODE", "DETAILS"] as const) ||
-      !hasAllowedValue(candidate.view, ["STAGE", "FOLLOWUP", "HANDOFF"] as const) ||
+      !hasAllowedValue(candidate.view, ["STAGE", "FOLLOWUP", "CONFIRMED", "HANDOFF"] as const) ||
       !Number.isInteger(candidate.followupIndex) ||
       (candidate.followupIndex as number) < 0 ||
       (candidate.followupIndex as number) > 2 ||
@@ -136,9 +144,55 @@ export function parseStoredHomeDna(raw: string | null): StoredHomeDna | null {
       answers.broadArea = source.broadArea;
     }
 
+    const arrays = [
+      answers.spaceNeeds,
+      answers.decisionMakers,
+      answers.routines,
+      answers.priorities,
+      answers.topPriorities,
+    ];
+    if (arrays.some((values) => !isUnique(values))) return null;
+    if (
+      answers.spaceNeeds?.includes("none") &&
+      answers.spaceNeeds.length > 1
+    ) return null;
+
+    const candidates = answers.priorities ?? [];
+    const topPriorities = answers.topPriorities ?? [];
+    if (topPriorities.some((priority) => !candidates.includes(priority))) return null;
+    if (
+      answers.priorityStatus &&
+      Object.keys(answers.priorityStatus).some(
+        (priority) => !candidates.includes(priority as typeof candidates[number]),
+      )
+    ) return null;
+
+    const step = candidate.step as number;
+    if (step >= 1 && !validateHomeDnaStage("family", answers).valid) return null;
+    if (step >= 2 && !validateHomeDnaStage("lifestyle", answers).valid) return null;
+    if (
+      step >= 3 &&
+      !validateHomeDnaStage("priorities", answers, "CLASSIFY").valid
+    ) return null;
+    if (step >= 4 && !validateHomeDnaStage("site", answers).valid) return null;
+
+    if (candidate.view !== "STAGE") {
+      if (
+        step !== 4 ||
+        !validateHomeDnaStage("family", answers).valid ||
+        !validateHomeDnaStage("lifestyle", answers).valid ||
+        !validateHomeDnaStage("priorities", answers, "CLASSIFY").valid ||
+        !validateHomeDnaStage("site", answers).valid
+      ) return null;
+    }
+    if (candidate.view === "FOLLOWUP") {
+      const followups = buildConditionalFollowups(answers);
+      if ((candidate.followupIndex as number) >= followups.length) return null;
+    }
+
     return {
       schemaVersion: 2,
-      step: candidate.step as number,
+      step,
       prioritySubstep: candidate.prioritySubstep,
       siteSubstep: candidate.siteSubstep,
       view: candidate.view,

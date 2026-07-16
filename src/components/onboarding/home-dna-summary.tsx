@@ -1,37 +1,37 @@
 import styles from "./home-dna.module.css";
-import type { HomeDnaSummary } from "./home-dna-model";
-
-type SummarySection = "family" | "priorities" | "site";
+import type {
+  HomeDnaEditSection,
+  HomeDnaSummary,
+  HomeDnaSummaryItem,
+} from "./home-dna-model";
 
 function SummaryGroup({
   title,
   items,
-  editSection,
   onEdit,
 }: {
   title: string;
-  items: string[];
-  editSection: SummarySection;
-  onEdit?: (section: SummarySection) => void;
+  items: HomeDnaSummaryItem[];
+  onEdit?: (section: HomeDnaEditSection) => void;
 }) {
   return (
     <section className={styles.summaryGroup}>
-      <header>
-        <h3>{title}</h3>
-        {onEdit ? (
-          <button
-            type="button"
-            aria-label={`Sửa ${title}`}
-            onClick={() => onEdit(editSection)}
-          >
-            Sửa
-          </button>
-        ) : null}
-      </header>
+      <header><h3>{title}</h3></header>
       {items.length ? (
         <ul>
           {items.map((item) => (
-            <li key={item}>{item}</li>
+            <li key={`${item.editSection}:${item.text}`}>
+              <span>{item.text}</span>
+              {onEdit ? (
+                <button
+                  type="button"
+                  aria-label={`Sửa ${item.text.replace(/ chưa được chốt$/, "")}`}
+                  onClick={() => onEdit(item.editSection)}
+                >
+                  Sửa
+                </button>
+              ) : null}
+            </li>
           ))}
         </ul>
       ) : (
@@ -46,32 +46,28 @@ export function HomeDnaSummaryView({
   onEdit,
 }: {
   summary: HomeDnaSummary;
-  onEdit?: (section: SummarySection) => void;
+  onEdit?: (section: HomeDnaEditSection) => void;
 }) {
   return (
     <div className={styles.summaryGrid}>
       <SummaryGroup
         title="Điều đã biết"
         items={summary.facts}
-        editSection="family"
         onEdit={onEdit}
       />
       <SummaryGroup
         title="Điều phải giữ"
         items={summary.hardConstraints}
-        editSection="site"
         onEdit={onEdit}
       />
       <SummaryGroup
         title="Điều đang ưu tiên"
         items={summary.flexiblePriorities}
-        editSection="priorities"
         onEdit={onEdit}
       />
       <SummaryGroup
         title="Điều chưa rõ"
         items={summary.unknowns}
-        editSection="site"
         onEdit={onEdit}
       />
     </div>
