@@ -1,5 +1,25 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## API contract
+
+The frontend treats the runtime Swagger document exposed by the API service as the source of truth for API request/response types. Swagger JSON is generated automatically as part of normal API application bootstrap; no backend export or OpenAPI generation command is required.
+
+From the frontend repository, run only:
+
+```bash
+pnpm api:generate
+```
+
+The command fetches `http://localhost:4000/openapi.json`, generates both the cached contract and TypeScript into temporary files, then publishes `src/api/schema/openapi.v1.json` and `src/api/generated/schema.ts` only after codegen succeeds. For another environment, override the Swagger endpoint:
+
+```bash
+OPENAPI_URL=https://api.example.com/openapi.json pnpm api:generate
+```
+
+Use `pnpm api:fetch` to refresh only the cached contract and `pnpm api:types` to regenerate types from the current cache. Import DTOs and enum unions from `@/api/generated/schema`; do not redefine API domain types in frontend code.
+
+Mock data must also satisfy the generated contract. Local types are reserved for component props, reducer actions, validation state, and browser-only persistence metadata that are not API payloads.
+
 ## Getting Started
 
 First, run the development server:
