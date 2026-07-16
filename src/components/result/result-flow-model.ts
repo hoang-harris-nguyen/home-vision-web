@@ -108,6 +108,10 @@ export interface Flow3State {
   changePreview: ChangePreview | null;
   versions: ProjectVersion[];
   currentProjectVersionId: string;
+  reviewInvitation: {
+    token: string;
+    projectVersionId: string;
+  } | null;
   reviewResponse: {
     response: ReviewResponse;
     note: string;
@@ -124,7 +128,7 @@ export type Flow3Action =
   | { type: "CLEAR_CHANGE" }
   | { type: "CREATE_VERSION" }
   | { type: "SELECT_VERSION"; versionId: string }
-  | { type: "OPEN_REVIEW" }
+  | { type: "CREATE_REVIEW_INVITATION"; token: string }
   | { type: "SUBMIT_REVIEW"; response: ReviewResponse; note: string };
 
 export function createInitialFlow3State(projectId: string): Flow3State {
@@ -152,6 +156,7 @@ export function createInitialFlow3State(projectId: string): Flow3State {
       },
     ],
     currentProjectVersionId: `version-${projectId}-v1`,
+    reviewInvitation: null,
     reviewResponse: null,
   };
 }
@@ -310,18 +315,25 @@ export function flow3Reducer(state: Flow3State, action: Flow3Action): Flow3State
         state.versions.some((version) => version.id === action.versionId)
         ? { ...state, currentProjectVersionId: action.versionId }
         : state;
-    case "OPEN_REVIEW":
-      if (state.stage !== "VERSION_READY") return state;
-      return { ...state, stage: "PRIVATE_REVIEW" };
+    case "CREATE_REVIEW_INVITATION":
+      if (state.stage !== "VERSION_READY" || !/^rv_[A-Za-z0-9_-]{20,}$/.test(action.token)) return state;
+      return {
+        ...state,
+        stage: "PRIVATE_REVIEW",
+        reviewInvitation: {
+          token: action.token,
+          projectVersionId: state.currentProjectVersionId,
+        },
+      };
     case "SUBMIT_REVIEW":
-      if (state.stage !== "PRIVATE_REVIEW" || state.reviewResponse) return state;
+      if (state.stage !== "PRIVATE_REVIEW" || !state.reviewInvitation || state.reviewResponse) return state;
       return {
         ...state,
         stage: "COMPLETED",
         reviewResponse: {
           response: action.response,
           note: action.note.trim().slice(0, 500),
-          projectVersionId: state.currentProjectVersionId,
+          projectVersionId: state.reviewInvitation.projectVersionId,
         },
       };
   }

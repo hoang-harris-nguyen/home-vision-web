@@ -7,12 +7,26 @@ import { ConceptDiagram } from "./concept-diagram";
 import { Flow3Shell } from "./flow3-shell";
 import { useFlow3 } from "./flow3-provider";
 import type { ReviewResponse } from "./result-flow-model";
+import {
+  createOpaqueReviewToken,
+  saveReviewSessionArtifact,
+} from "./review-session-artifact";
 import styles from "./flow3.module.css";
 import { useSurfaceFocus } from "./use-surface-focus";
 
 export function VersionScreen({ projectId }: { projectId: string }) {
   const { state, dispatch } = useFlow3();
   const headingRef = useSurfaceFocus("versions");
+  function createReviewInvitation() {
+    const token = createOpaqueReviewToken();
+    saveReviewSessionArtifact({
+      schemaVersion: 1,
+      token,
+      projectId,
+      projectVersionId: state.currentProjectVersionId,
+    });
+    dispatch({ type: "CREATE_REVIEW_INVITATION", token });
+  }
   if (state.versions.length < 2) {
     return <Flow3Shell projectId={projectId} currentStage={4}><header className={styles.intro}><p className={styles.eyebrow}>Phiên bản</p><h1 ref={headingRef} tabIndex={-1}>Chưa có phiên bản thay đổi để so sánh.</h1></header><Link className={styles.primary} href={`/du-an/${projectId}/thay-doi`}>Tạo impact preview</Link></Flow3Shell>;
   }
@@ -32,7 +46,7 @@ export function VersionScreen({ projectId }: { projectId: string }) {
         })}
       </div>
       <p className={styles.notice}><strong>Constraint retention:</strong> vị trí tương đối bếp–ăn, lối đi và khoảng đệm riêng tư vẫn được giữ.</p>
-      <div className={styles.actions}><Link className={styles.primary} href={`/du-an/${projectId}/review`} onClick={() => dispatch({ type: "OPEN_REVIEW" })}>Giữ phiên bản hiện hành và mời review</Link></div>
+      <div className={styles.actions}><button className={styles.primary} type="button" onClick={createReviewInvitation}>Tạo bản review trong phiên này</button></div>
     </Flow3Shell>
   );
 }
@@ -40,22 +54,28 @@ export function VersionScreen({ projectId }: { projectId: string }) {
 export function OwnerReviewScreen({ projectId }: { projectId: string }) {
   const { state } = useFlow3();
   const headingRef = useSurfaceFocus("owner-review");
-  const current = state.versions.find((version) => version.id === state.currentProjectVersionId)!;
+  const invitation = state.reviewInvitation;
+  const invited = state.versions.find((version) => version.id === invitation?.projectVersionId);
+  if (!invitation || !invited) return null;
   return (
     <Flow3Shell projectId={projectId} currentStage={5}>
-      <header className={styles.intro}><p className={styles.eyebrow}>Private review · Một người cùng quyết định</p><h1 ref={headingRef} tabIndex={-1}>Chia sẻ để nhận một quyết định, không mở chuỗi chat mới.</h1><p>Link mẫu chỉ đọc, gắn với {current.label} và mô phỏng hạn dùng 7 ngày.</p></header>
-      <div className={styles.shareCard}><div><strong>Review {current.label}</strong><small>Chỉ đọc · Hết hạn sau 7 ngày</small><code>/review/review-{projectId}</code></div><Link className={styles.primary} href={`/review/review-${projectId}`}>Mở link review</Link></div>
+      <header className={styles.intro}><p className={styles.eyebrow}>Mô phỏng review · Một người cùng quyết định</p><h1 ref={headingRef} tabIndex={-1}>Nhận một quyết định, không mở chuỗi chat mới.</h1><p>Bản chỉ đọc được gắn cố định với {invited.label}.</p></header>
+      <div className={styles.shareCard}><div><strong>Review {invited.label}</strong><small>Chỉ hoạt động trong tab và phiên trình duyệt này</small><code>/review/{invitation.token}</code></div><Link className={styles.primary} href={`/review/${invitation.token}`} prefetch={false}>Mở bản review mô phỏng</Link></div>
       {state.reviewResponse ? <article className={styles.reviewSummary}><p className={styles.eyebrow}>Phản hồi đã nhận</p><h2>{state.reviewResponse.response}</h2><p>{state.reviewResponse.note || "Không có ghi chú."}</p><small>Gắn với {state.reviewResponse.projectVersionId}</small></article> : <p className={styles.notice}>Chưa có phản hồi. Production sẽ enforce expiry và revoke ở server.</p>}
     </Flow3Shell>
   );
 }
 
-export function ReviewerScreen({ token }: { token: string }) {
-  const { state, dispatch } = useFlow3();
+export function ReviewerScreen({ token, invitedVersionId }: { token: string; invitedVersionId: string }) {
+  const { state, dispatch, hydrated } = useFlow3();
   const [response, setResponse] = useState<ReviewResponse | "">("");
   const [note, setNote] = useState("");
-  const current = state.versions.find((version) => version.id === state.currentProjectVersionId)!;
+  const current = state.versions.find((version) => version.id === invitedVersionId);
   const headingRef = useSurfaceFocus(state.reviewResponse ? "review-complete" : "review-form");
+  if (!hydrated) return <main className={styles.reviewPage} aria-busy="true"><p>Đang mở bản review…</p></main>;
+  if (!current || state.reviewInvitation?.token !== token || state.reviewInvitation.projectVersionId !== invitedVersionId) {
+    return <main className={styles.reviewPage}><h1 ref={headingRef} tabIndex={-1}>Bản review không còn khả dụng.</h1><p>Dữ liệu lời mời không khớp với phiên hiện tại.</p></main>;
+  }
   if (state.reviewResponse) {
     return <main className={styles.reviewPage}><p className={styles.eyebrow}>Private review · {token}</p><h1 ref={headingRef} tabIndex={-1}>Cảm ơn bạn đã phản hồi.</h1><p>Phản hồi {state.reviewResponse.response} đã được ghi nhận cho {current.id.endsWith("v2") ? "V2" : "V1"}.</p><ConceptBoundary /></main>;
   }

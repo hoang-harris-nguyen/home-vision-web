@@ -19,6 +19,7 @@ function createOverallConfirmed(projectId = "demo-townhouse") {
 }
 
 describe("Flow 3 deterministic model", () => {
+  const reviewToken = "rv_0123456789abcdefghijklmn";
   it("starts one stable analysis job and advances through named states", () => {
     const initial = createInitialFlow3State("demo-townhouse");
     const running = flow3Reducer(initial, { type: "START_ANALYSIS" });
@@ -84,8 +85,12 @@ describe("Flow 3 deterministic model", () => {
     const preview = previewChange(classifyChange("storage"));
     const withPreview = flow3Reducer(initial, { type: "PREVIEW_CHANGE", preview });
     const withV2 = flow3Reducer(withPreview, { type: "CREATE_VERSION" });
-    const reviewReady = flow3Reducer(withV2, { type: "OPEN_REVIEW" });
-    const first = flow3Reducer(reviewReady, {
+    const reviewReady = flow3Reducer(withV2, { type: "CREATE_REVIEW_INVITATION", token: reviewToken });
+    const restoredAfterInvite = flow3Reducer(reviewReady, {
+      type: "SELECT_VERSION",
+      versionId: "version-demo-townhouse-v1",
+    });
+    const first = flow3Reducer(restoredAfterInvite, {
       type: "SUBMIT_REVIEW",
       response: "QUESTION",
       note: "Cần kiểm tra lại phần mặt bàn.",
@@ -130,7 +135,7 @@ describe("Flow 3 deterministic model", () => {
     expect(flow3Reducer(pending, { type: "RECORD_AHA", value: "YES_NEW_DECISION" })).toBe(pending);
     expect(flow3Reducer(pending, { type: "SET_OVERALL", value: "CONFIRMED" })).toBe(pending);
     expect(flow3Reducer(pending, { type: "PREVIEW_CHANGE", preview })).toBe(pending);
-    expect(flow3Reducer(pending, { type: "OPEN_REVIEW" })).toBe(pending);
+    expect(flow3Reducer(pending, { type: "CREATE_REVIEW_INVITATION", token: reviewToken })).toBe(pending);
   });
 
   it("resolves direct Flow 3 URLs from canonical lifecycle state", () => {

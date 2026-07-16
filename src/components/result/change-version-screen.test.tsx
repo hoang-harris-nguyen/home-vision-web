@@ -4,7 +4,7 @@ import { ChangeScreen } from "./change-screen";
 import { Flow3Provider } from "./flow3-provider";
 import { createInitialFlow3State, flow3Reducer, classifyChange, previewChange } from "./result-flow-model";
 import { flow3StorageKey, serializeFlow3State } from "./synthetic-flow-storage";
-import { ReviewerScreen, VersionScreen } from "./version-review-screen";
+import { OwnerReviewScreen, ReviewerScreen, VersionScreen } from "./version-review-screen";
 
 function overallConfirmed() {
   let state = createInitialFlow3State("demo-townhouse");
@@ -26,6 +26,7 @@ async function finishHydration() {
 }
 
 describe("Flow 3 controlled change and decision history", () => {
+  const reviewToken = "rv_0123456789abcdefghijklmn";
   afterEach(cleanup);
   beforeEach(() => sessionStorage.clear());
 
@@ -78,9 +79,10 @@ describe("Flow 3 controlled change and decision history", () => {
     let state = overallConfirmed();
     state = flow3Reducer(state, { type: "PREVIEW_CHANGE", preview: previewChange(classifyChange("storage")) });
     state = flow3Reducer(state, { type: "CREATE_VERSION" });
-    state = flow3Reducer(state, { type: "OPEN_REVIEW" });
+    state = flow3Reducer(state, { type: "CREATE_REVIEW_INVITATION", token: reviewToken });
+    state = flow3Reducer(state, { type: "SELECT_VERSION", versionId: "version-demo-townhouse-v1" });
     seed(state);
-    render(<Flow3Provider projectId="demo-townhouse"><ReviewerScreen token="review-demo-townhouse" /></Flow3Provider>);
+    render(<Flow3Provider projectId="demo-townhouse"><ReviewerScreen token={reviewToken} invitedVersionId="version-demo-townhouse-v2" /></Flow3Provider>);
     await finishHydration();
 
     fireEvent.click(screen.getByRole("radio", { name: "Cần hỏi lại" }));
@@ -89,5 +91,21 @@ describe("Flow 3 controlled change and decision history", () => {
 
     expect(screen.getByText("Phản hồi QUESTION đã được ghi nhận cho V2.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Gửi phản hồi" })).toBeNull();
+  });
+
+  it("shows the submitted response to the owner in the same session", async () => {
+    let state = overallConfirmed();
+    state = flow3Reducer(state, { type: "PREVIEW_CHANGE", preview: previewChange(classifyChange("storage")) });
+    state = flow3Reducer(state, { type: "CREATE_VERSION" });
+    state = flow3Reducer(state, { type: "CREATE_REVIEW_INVITATION", token: reviewToken });
+    state = flow3Reducer(state, { type: "SUBMIT_REVIEW", response: "CONCERN", note: "Cần kiểm tra lối đi." });
+    seed(state);
+
+    render(<Flow3Provider projectId="demo-townhouse"><OwnerReviewScreen projectId="demo-townhouse" /></Flow3Provider>);
+    await finishHydration();
+
+    expect(screen.getByRole("heading", { name: "CONCERN" })).toBeTruthy();
+    expect(screen.getByText("Cần kiểm tra lối đi.")).toBeTruthy();
+    expect(screen.getByText("Gắn với version-demo-townhouse-v2")).toBeTruthy();
   });
 });

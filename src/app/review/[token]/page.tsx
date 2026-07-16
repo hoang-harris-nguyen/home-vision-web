@@ -1,6 +1,10 @@
-import { notFound } from "next/navigation";
-import { Flow3Provider } from "@/components/result/flow3-provider";
-import { ReviewerScreen } from "@/components/result/version-review-screen";
+import type { Metadata } from "next";
+import { PublicReviewRoute } from "@/components/result/public-review-route";
+
+export const metadata: Metadata = {
+  title: "Review concept | Home Vision",
+  robots: { index: false, follow: false },
+};
 
 export default async function PublicReviewPage({
   params,
@@ -8,11 +12,5 @@ export default async function PublicReviewPage({
   params: Promise<{ token: string }>;
 }) {
   const { token } = await params;
-  if (!token.startsWith("review-") || token.length <= "review-".length) notFound();
-  const projectId = token.slice("review-".length);
-  return (
-    <Flow3Provider projectId={projectId}>
-      <ReviewerScreen token={token} />
-    </Flow3Provider>
-  );
+  return <PublicReviewRoute token={token} />;
 }

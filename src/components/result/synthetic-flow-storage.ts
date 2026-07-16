@@ -60,8 +60,8 @@ function lifecycleConsistent(state: Record<string, unknown>): boolean {
     case "OVERALL_CONFIRMED": return analysis.status === "SUCCEEDED" && state.overall === "CONFIRMED";
     case "CHANGE_PREVIEW": return analysis.status === "SUCCEEDED" && state.overall === "CONFIRMED" && object(state.changePreview) !== null;
     case "VERSION_READY": return analysis.status === "SUCCEEDED" && state.overall === "CONFIRMED" && (state.versions as unknown[]).length >= 2;
-    case "PRIVATE_REVIEW": return (state.versions as unknown[]).length >= 1;
-    case "COMPLETED": return object(state.reviewResponse) !== null;
+    case "PRIVATE_REVIEW": return (state.versions as unknown[]).length >= 1 && object(state.reviewInvitation) !== null;
+    case "COMPLETED": return object(state.reviewInvitation) !== null && object(state.reviewResponse) !== null;
     default: return false;
   }
 }
@@ -107,8 +107,12 @@ function isFlow3State(value: unknown, projectId: string): value is Flow3State {
       validDiagram(version.diagram),
   );
   if (!versionsValid) return false;
+  if (state.reviewInvitation !== null) {
+    if (!state.reviewInvitation || !/^rv_[A-Za-z0-9_-]{20,}$/.test(state.reviewInvitation.token) || !state.versions.some((version) => version.id === state.reviewInvitation!.projectVersionId)) return false;
+  }
   if (state.reviewResponse) {
     if (!["AGREE", "CONCERN", "QUESTION"].includes(state.reviewResponse.response) || typeof state.reviewResponse.note !== "string" || !state.versions.some((version) => version.id === state.reviewResponse!.projectVersionId)) return false;
+    if (!state.reviewInvitation || state.reviewResponse.projectVersionId !== state.reviewInvitation.projectVersionId) return false;
   }
   return lifecycleConsistent(raw);
 }
