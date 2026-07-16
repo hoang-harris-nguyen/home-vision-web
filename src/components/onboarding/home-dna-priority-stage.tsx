@@ -2,7 +2,6 @@ import { priorityChoices, priorityStatusChoices } from "./home-dna-content";
 import {
   priorityLabels,
   type HomeDnaAnswers,
-  type Priority,
   type PriorityStatus,
   type PrioritySubstep,
 } from "./home-dna-model";

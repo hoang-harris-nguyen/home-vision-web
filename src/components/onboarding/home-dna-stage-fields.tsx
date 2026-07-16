@@ -1,10 +1,7 @@
 import styles from "./home-dna.module.css";
 import {
-  budgetChoices,
   decisionMakerChoices,
-  floorChoices,
   householdChoices,
-  priorityChoices,
   routineChoices,
   spaceNeedChoices,
   type Choice,
@@ -12,7 +9,6 @@ import {
 import type {
   HomeDnaAnswers,
   HomeDnaStage,
-  Priority,
   Routine,
   SpaceNeed,
 } from "./home-dna-model";
@@ -202,103 +198,5 @@ export function HomeDnaStageFields({
     );
   }
 
-  if (stage === "priorities") {
-    return (
-      <fieldset>
-        <legend>Chọn đúng 3 điều quan trọng nhất với gia đình.</legend>
-        <p className={styles.help}>
-          Khi đã chọn 3, bỏ chọn một mục để thay bằng ưu tiên khác.
-        </p>
-        <CheckboxChoices
-          values={answers.priorities ?? []}
-          choices={priorityChoices}
-          limit={3}
-          onToggle={(value: Priority) =>
-            setAnswer(
-              "priorities",
-              toggleValue(answers.priorities ?? [], value),
-            )
-          }
-        />
-        <p className={styles.selectionCount} aria-live="polite">
-          Đã chọn {answers.priorities?.length ?? 0}/3 ưu tiên
-        </p>
-        {answers.priorities?.length === 3 ? (
-          <p className={styles.reflection} role="status">
-            Đây là Home DNA snapshot đầu tiên. Ở bước kiểm tra lại, bạn có thể
-            sửa nếu Home Vision diễn đạt chưa đúng.
-          </p>
-        ) : null}
-      </fieldset>
-    );
-  }
-
-  return (
-    <>
-      <fieldset>
-        <legend>Hiện tại gia đình đã có khu đất chưa?</legend>
-        <p className={styles.help}>
-          Cả hai trạng thái đều có thể tiếp tục; kết quả sẽ khác nhau.
-        </p>
-        <RadioChoices
-          name="site-mode"
-          value={answers.siteMode}
-          choices={[
-            {
-              value: "known",
-              label: "Đã có đất",
-              description: "Dùng thông tin bạn biết và ghi rõ phần chưa xác minh.",
-            },
-            {
-              value: "unknown",
-              label: "Chưa có đất",
-              description: "Tạo định hướng không phụ thuộc một lô đất cụ thể.",
-            },
-          ]}
-          onChange={(value) => setAnswer("siteMode", value)}
-        />
-      </fieldset>
-
-      {answers.siteMode === "known" ? (
-        <fieldset className={styles.secondaryQuestion}>
-          <legend>Bạn đã biết kích thước cơ bản của khu đất chưa?</legend>
-          <RadioChoices
-            name="site-dimensions"
-            value={answers.siteDimensions}
-            choices={[
-              { value: "known", label: "Tôi đã có kích thước cơ bản" },
-              { value: "unknown", label: "Tôi chưa biết kích thước" },
-            ]}
-            onChange={(value) => setAnswer("siteDimensions", value)}
-          />
-        </fieldset>
-      ) : null}
-
-      {answers.siteMode ? (
-        <>
-          <fieldset className={styles.secondaryQuestion}>
-            <legend>Gia đình đang cân nhắc bao nhiêu tầng?</legend>
-            <RadioChoices
-              name="floors"
-              value={answers.floors}
-              choices={floorChoices}
-              onChange={(value) => setAnswer("floors", value)}
-            />
-          </fieldset>
-          <fieldset className={styles.secondaryQuestion}>
-            <legend>Khoảng ngân sách xây dựng đang cân nhắc?</legend>
-            <p className={styles.help}>
-              Chỉ dùng khoảng để tránh khuyến nghị lệch phạm vi; không hỏi thu nhập.
-            </p>
-            <RadioChoices
-              name="budget"
-              value={answers.budgetBand}
-              choices={budgetChoices}
-              onChange={(value) => setAnswer("budgetBand", value)}
-            />
-          </fieldset>
-        </>
-      ) : null}
-    </>
-  );
+  return null;
 }
