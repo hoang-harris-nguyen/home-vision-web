@@ -1,26 +1,12 @@
-export type HomeType =
-  | "townhouse"
-  | "villa"
-  | "apartment"
-  | "renovation"
-  | "other";
+import type { components } from "@/api/generated/schema";
 
-export type ProjectStage =
-  | "exploring"
-  | "land_ready"
-  | "designed_or_building";
+type ReadinessContract = components["schemas"]["ReadinessAnswersDto"];
 
-export type ReadinessGoal =
-  | "align_needs"
-  | "understand_priorities"
-  | "concept_for_architect"
-  | "technical_drawings";
+export type HomeType = ReadinessContract["homeType"];
+export type ProjectStage = ReadinessContract["stage"];
+export type ReadinessGoal = ReadinessContract["goal"];
 
-export type ReadinessAnswers = {
-  homeType?: HomeType;
-  stage?: ProjectStage;
-  goal?: ReadinessGoal;
-};
+export type ReadinessAnswers = Partial<ReadinessContract>;
 
 export type ReadinessResult =
   | { status: "incomplete" }

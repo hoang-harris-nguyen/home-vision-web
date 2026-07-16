@@ -1,11 +1,13 @@
 import type { Flow3State } from "./result-flow-model";
+import { mockUuid } from "@/api/mock-contract";
+import type { components } from "@/api/generated/schema";
 
 const schemaVersion = 1;
-const stages = ["ANALYSIS_PENDING", "ANALYSIS_RUNNING", "LIGHT_RESULT_READY", "OVERALL_CONFIRMED", "CHANGE_PREVIEW", "VERSION_READY", "PRIVATE_REVIEW", "COMPLETED"];
-const confidences = ["LOW", "MEDIUM", "HIGH"];
-const refKinds = ["FACT", "PRIORITY", "CONSTRAINT", "UNKNOWN"];
-const zoneRoles = ["COMMON", "SERVICE", "PRIVATE", "BUFFER"];
-const relationshipKinds = ["ADJACENT", "BUFFERED", "SEPARATED", "CONNECTED"];
+const stages: readonly string[] = ["ANALYSIS_PENDING", "ANALYSIS_RUNNING", "LIGHT_RESULT_READY", "OVERALL_CONFIRMED", "CHANGE_PREVIEW", "VERSION_READY", "PRIVATE_REVIEW", "COMPLETED"] satisfies Flow3State["stage"][];
+const confidences: readonly string[] = ["LOW", "MEDIUM", "HIGH"] satisfies components["schemas"]["RecommendationDto"]["confidence"][];
+const refKinds: readonly string[] = ["FACT", "PRIORITY", "CONSTRAINT", "UNKNOWN"] satisfies components["schemas"]["InputReferenceDto"]["kind"][];
+const zoneRoles: readonly string[] = ["COMMON", "SERVICE", "PRIVATE", "BUFFER"] satisfies components["schemas"]["DiagramZoneDto"]["role"][];
+const relationshipKinds: readonly string[] = ["ADJACENT", "BUFFERED", "SEPARATED", "CONNECTED"] satisfies components["schemas"]["DiagramRelationshipDto"]["kind"][];
 
 function object(value: unknown): Record<string, unknown> | null {
   return value && typeof value === "object" && !Array.isArray(value)
@@ -40,15 +42,20 @@ function validDiagram(value: unknown): boolean {
 
 function validRecommendation(value: unknown): boolean {
   const item = object(value);
-  return Boolean(item && typeof item.id === "string" && typeof item.rank === "number" && typeof item.title === "string" && typeof item.rationale === "string" && Array.isArray(item.inputRefs) && item.inputRefs.length > 0 && item.inputRefs.every(validReference) && typeof item.expectedBenefit === "string" && strings(item.tradeOffs) && item.tradeOffs.length > 0 && confidences.includes(String(item.confidence)) && typeof item.confidenceReason === "string" && strings(item.professionalChecks) && item.professionalChecks.length > 0 && (item.nextQuestion === undefined || typeof item.nextQuestion === "string"));
+  return Boolean(item && typeof item.id === "string" && typeof item.rank === "number" && typeof item.title === "string" && typeof item.rationale === "string" && Array.isArray(item.inputRefs) && item.inputRefs.length > 0 && item.inputRefs.every(validReference) && typeof item.expectedBenefit === "string" && strings(item.tradeOffs) && item.tradeOffs.length > 0 && confidences.includes(String(item.confidence)) && typeof item.confidenceReason === "string" && strings(item.professionalChecks) && item.professionalChecks.length > 0 && (item.nextQuestion === null || typeof item.nextQuestion === "string"));
 }
 
 function validResult(value: unknown): boolean {
   const result = object(value);
-  if (!result || typeof result.id !== "string" || !Array.isArray(result.recommendations) || result.recommendations.length === 0 || !result.recommendations.every(validRecommendation) || !validDiagram(result.diagram) || !strings(result.unknowns)) return false;
-  if (result.conflict === null) return result.unknowns.length > 0;
-  const conflict = object(result.conflict);
-  return Boolean(conflict && typeof conflict.id === "string" && typeof conflict.title === "string" && typeof conflict.explanation === "string" && Array.isArray(conflict.inputRefs) && conflict.inputRefs.every(validReference) && Array.isArray(conflict.paths) && conflict.paths.every((value) => { const path = object(value); return Boolean(path && typeof path.title === "string" && typeof path.benefit === "string" && typeof path.costOrTradeOff === "string"); }) && confidences.includes(String(conflict.confidence)) && strings(conflict.missingInformation));
+  if (!result || typeof result.id !== "string" || typeof result.projectVersionId !== "string" || typeof result.conceptSummary !== "string" || !Array.isArray(result.recommendations) || result.recommendations.length < 3 || !result.recommendations.every(validRecommendation) || !validDiagram(result.diagram) || !strings(result.assumptions) || !strings(result.professionalChecks) || ![null, "YES_NEW_DECISION", "NO_NEW_VALUE"].includes(result.ahaDecision as null | string) || typeof result.createdAt !== "string") return false;
+  const insight = object(result.insight);
+  if (!insight) return false;
+  if (insight.kind === "HIGHEST_IMPACT_UNKNOWN") {
+    return typeof insight.unknown === "string" && insight.unknown.length > 0;
+  }
+  if (insight.kind !== "CONFLICT") return false;
+  const conflict = object(insight.conflict);
+  return Boolean(conflict && typeof conflict.id === "string" && typeof conflict.title === "string" && typeof conflict.explanation === "string" && Array.isArray(conflict.inputRefs) && conflict.inputRefs.every(validReference) && Array.isArray(conflict.paths) && conflict.paths.length === 2 && conflict.paths.every((value) => { const path = object(value); return Boolean(path && typeof path.title === "string" && typeof path.benefit === "string" && typeof path.costOrTradeOff === "string"); }) && confidences.includes(String(conflict.confidence)) && strings(conflict.missingInformation));
 }
 
 function lifecycleConsistent(state: Record<string, unknown>): boolean {
@@ -89,7 +96,7 @@ function isFlow3State(value: unknown, projectId: string): value is Flow3State {
   ) {
     return false;
   }
-  const statuses = ["PENDING", "RUNNING", "SUCCEEDED", "FAILED_RETRYABLE"];
+  const statuses = ["PENDING", "RUNNING", "SUCCEEDED", "FAILED"] satisfies Flow3State["analysis"]["status"][];
   if (!statuses.includes(state.analysis.status)) return false;
   if (![0, 1, 2].includes(state.analysis.currentStep)) return false;
   if (state.analysis.jobId !== null && typeof state.analysis.jobId !== "string") return false;
@@ -101,17 +108,22 @@ function isFlow3State(value: unknown, projectId: string): value is Flow3State {
   const versionsValid = state.versions.every(
     (version) =>
       typeof version.id === "string" &&
+      typeof version.versionNumber === "number" &&
       typeof version.label === "string" &&
+      typeof version.isCurrent === "boolean" &&
       Array.isArray(version.changed) &&
       Array.isArray(version.retained) &&
-      validDiagram(version.diagram),
+      typeof version.createdAt === "string" &&
+      version.projectId === mockUuid(projectId) &&
+      typeof version.schemaVersion === "number" &&
+      validResult(version.result),
   );
   if (!versionsValid) return false;
   if (state.reviewInvitation !== null) {
-    if (!state.reviewInvitation || !/^rv_[A-Za-z0-9_-]{20,}$/.test(state.reviewInvitation.token) || !state.versions.some((version) => version.id === state.reviewInvitation!.projectVersionId)) return false;
+    if (!state.reviewInvitation || typeof state.reviewInvitation.id !== "string" || state.reviewInvitation.projectId !== mockUuid(projectId) || !["ACTIVE", "RESPONDED"].includes(state.reviewInvitation.status) || typeof state.reviewInvitation.reviewUrl !== "string" || !/^https:\/\/[^/]+\/review\/rv_[A-Za-z0-9_-]{20,}$/.test(state.reviewInvitation.reviewUrl) || typeof state.reviewInvitation.expiresAt !== "string" || typeof state.reviewInvitation.createdAt !== "string" || !state.versions.some((version) => version.id === state.reviewInvitation!.projectVersionId)) return false;
   }
   if (state.reviewResponse) {
-    if (!["AGREE", "CONCERN", "QUESTION"].includes(state.reviewResponse.response) || typeof state.reviewResponse.note !== "string" || !state.versions.some((version) => version.id === state.reviewResponse!.projectVersionId)) return false;
+    if (typeof state.reviewResponse.id !== "string" || typeof state.reviewResponse.invitationId !== "string" || !["AGREE", "CONCERN", "QUESTION"].includes(state.reviewResponse.decision) || (state.reviewResponse.note !== null && typeof state.reviewResponse.note !== "string") || typeof state.reviewResponse.submittedAt !== "string" || !state.versions.some((version) => version.id === state.reviewResponse!.projectVersionId)) return false;
     if (!state.reviewInvitation || state.reviewResponse.projectVersionId !== state.reviewInvitation.projectVersionId) return false;
   }
   return lifecycleConsistent(raw);

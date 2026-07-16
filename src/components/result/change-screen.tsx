@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Flow3Shell } from "./flow3-shell";
 import { useFlow3 } from "./flow3-provider";
-import { classifyChange, previewChange } from "./result-flow-model";
+import { classifyChange } from "./result-flow-model";
 import styles from "./flow3.module.css";
 import { useSurfaceFocus } from "./use-surface-focus";
 
@@ -19,11 +19,14 @@ export function ChangeScreen({ projectId }: { projectId: string }) {
   const [selection, setSelection] = useState<"storage" | "living" | "bedroom" | "custom" | "">("");
   const [custom, setCustom] = useState("");
   const preview = state.changePreview;
-  const headingRef = useSurfaceFocus(preview?.proposal.id ?? "change-request");
+  const headingRef = useSurfaceFocus(preview?.id ?? "change-request");
 
   function submitPreview() {
     if (!selection || (selection === "custom" && !custom.trim())) return;
-    dispatch({ type: "PREVIEW_CHANGE", preview: previewChange(classifyChange(selection, custom)) });
+    dispatch({
+      type: "PREVIEW_CHANGE",
+      preview: classifyChange(selection, custom, projectId, state.currentProjectVersionId),
+    });
   }
 
   if (preview) {
@@ -33,8 +36,8 @@ export function ChangeScreen({ projectId }: { projectId: string }) {
       <Flow3Shell projectId={projectId} currentStage={3}>
         <header className={styles.intro}>
           <p className={styles.eyebrow}>Impact preview · Chưa tạo phiên bản</p>
-          <h1 ref={headingRef} tabIndex={-1}>{preview.proposal.title}</h1>
-          <p>Phân loại: <strong>{preview.scope}</strong> · Lý do: {preview.proposal.reasonCode}</p>
+          <h1 ref={headingRef} tabIndex={-1}>{preview.changed[0]}</h1>
+          <p>Phân loại: <strong>{preview.scope}</strong> · Lý do: {preview.reasonCode}</p>
         </header>
         <div className={styles.impactGrid}>
           <section><h2>Sẽ thay đổi</h2><ul>{preview.changed.map((item) => <li key={item}>{item}</li>)}</ul></section>
@@ -44,7 +47,7 @@ export function ChangeScreen({ projectId }: { projectId: string }) {
         {foundational ? (
           <div className={styles.foundational}>
             <strong>Không tạo phiên bản và không dùng quota.</strong>
-            <p>Cần mở lại: Gia đình, ưu tiên và khu đất. V1 cùng lịch sử quyết định được giữ nguyên.</p>
+            <p>Cần mở lại: {preview.rebriefGroups.join(", ")}. V1 cùng lịch sử quyết định được giữ nguyên.</p>
           </div>
         ) : (
           <p className={styles.notice}>Chỉ ghi nhận một lượt thay đổi thành công sau khi V2 được tạo. Preview này chưa dùng quota.</p>

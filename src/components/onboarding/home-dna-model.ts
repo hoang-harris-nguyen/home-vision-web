@@ -1,53 +1,26 @@
-export type HomeDnaStage =
-  | "family"
-  | "lifestyle"
-  | "priorities"
-  | "site"
-  | "review";
+import type { components } from "@/api/generated/schema";
 
-export type PrioritySubstep = "SELECT" | "CLASSIFY";
-export type HouseholdSize = "one_to_two" | "three_to_four" | "five_plus";
-export type SpaceNeed =
-  | "young_children"
-  | "older_adult"
-  | "mobility"
-  | "none";
-export type DecisionMaker = "partner" | "parents" | "sponsor" | "self";
-export type Routine =
-  | "cook"
-  | "work_study"
-  | "host"
-  | "care"
-  | "quiet_time";
-export type Priority =
-  | "shared_space"
-  | "storage"
-  | "privacy"
-  | "flexibility"
-  | "daylight"
-  | "easy_movement";
-export type PriorityStatus = "MUST_KEEP" | "FLEXIBLE" | "UNKNOWN";
-export type SiteMode = "known" | "unknown";
-export type SiteKnowledge = "known" | "unknown";
-export type Floors = "two" | "three" | "four_plus" | "unknown";
-export type BudgetBand = "under_two" | "two_to_three" | "over_three" | "unknown";
+type HomeDnaContract = components["schemas"]["HomeDnaDraftDto"];
+type ResumeContract = components["schemas"]["HomeDnaResumePositionDto"];
+type PriorityStatusContract = components["schemas"]["PriorityStatusMapDto"];
 
-export type HomeDnaAnswers = {
-  householdSize?: HouseholdSize;
-  spaceNeeds?: SpaceNeed[];
-  decisionMakers?: DecisionMaker[];
-  routines?: Routine[];
-  priorities?: Priority[];
-  topPriorities?: Priority[];
-  priorityStatus?: Partial<Record<Priority, PriorityStatus>>;
-  siteMode?: SiteMode;
-  siteDimensions?: SiteKnowledge;
-  siteWidthM?: number;
-  siteDepthM?: number;
-  broadArea?: string;
-  floors?: Floors;
-  budgetBand?: BudgetBand;
-};
+export type HomeDnaStage = ResumeContract["stage"];
+export type PrioritySubstep = ResumeContract["prioritySubstep"];
+export type HouseholdSize = NonNullable<HomeDnaContract["householdSize"]>;
+export type SpaceNeed = NonNullable<HomeDnaContract["spaceNeeds"]>[number];
+export type DecisionMaker = NonNullable<
+  HomeDnaContract["decisionMakers"]
+>[number];
+export type Routine = NonNullable<HomeDnaContract["routines"]>[number];
+export type Priority = NonNullable<HomeDnaContract["priorities"]>[number];
+export type PriorityStatus = NonNullable<
+  PriorityStatusContract[keyof PriorityStatusContract]
+>;
+export type SiteMode = NonNullable<HomeDnaContract["siteMode"]>;
+export type SiteKnowledge = NonNullable<HomeDnaContract["siteDimensions"]>;
+export type Floors = NonNullable<HomeDnaContract["floors"]>;
+export type BudgetBand = NonNullable<HomeDnaContract["budgetBand"]>;
+export type HomeDnaAnswers = HomeDnaContract;
 
 export type HomeDnaEditSection = "family" | "lifestyle" | "priorities" | "site";
 export type HomeDnaSummaryItem = {
@@ -63,17 +36,11 @@ export type HomeDnaSummary = {
   insight: { title: string; body: string };
 };
 
-export type ConfirmedHomeDnaSnapshot = Readonly<{
-  source: "LOCAL_DETERMINISTIC_DEMO";
-  schemaVersion: 1;
-  answers: Readonly<HomeDnaAnswers>;
-}>;
+export type ConfirmedHomeDnaSnapshot = Readonly<
+  components["schemas"]["ConfirmedUnderstandingDto"]
+>;
 
-export type HomeDnaFollowup = {
-  id: "SITE_DIMENSIONS" | "FLOORS" | "BUDGET";
-  title: string;
-  reason: string;
-};
+export type HomeDnaFollowup = components["schemas"]["HomeDnaFollowupDto"];
 
 export type HomeDnaValidation =
   | { valid: true }
@@ -297,11 +264,46 @@ function deepFreeze<T>(value: T): T {
 export function createConfirmedHomeDnaSnapshot(
   answers: HomeDnaAnswers,
 ): ConfirmedHomeDnaSnapshot {
-  const cloned = structuredClone(answers);
+  if (
+    !answers.householdSize ||
+    !answers.floors ||
+    !answers.budgetBand ||
+    !answers.siteMode
+  ) {
+    throw new Error("Home DNA must be complete before confirmation.");
+  }
+  const common = {
+    householdSize: answers.householdSize,
+    spaceNeeds: answers.spaceNeeds ?? [],
+    decisionMakers: answers.decisionMakers ?? [],
+    routines: answers.routines ?? [],
+    priorities: answers.priorities ?? [],
+    topPriorities: answers.topPriorities ?? [],
+    priorityStatus: answers.priorityStatus ?? {},
+    floors: answers.floors,
+    budgetBand: answers.budgetBand,
+  };
+  const confirmedAnswers: ConfirmedHomeDnaSnapshot["answers"] =
+    answers.siteMode === "known"
+      ? {
+          ...common,
+          siteMode: "known",
+          siteDimensions: answers.siteDimensions ?? "unknown",
+          siteWidthM: answers.siteWidthM ?? null,
+          siteDepthM: answers.siteDepthM ?? null,
+        }
+      : {
+          ...common,
+          siteMode: "unknown",
+          broadArea: answers.broadArea?.trim() ?? "",
+        };
   return deepFreeze({
-    source: "LOCAL_DETERMINISTIC_DEMO" as const,
-    schemaVersion: 1 as const,
-    answers: cloned,
+    snapshotId: "00000000-0000-4000-8000-000000000001",
+    schemaVersion: 1,
+    answers: structuredClone(confirmedAnswers),
+    projectStage: "UNDERSTANDING_REVIEW",
+    optimisticVersion: 0,
+    confirmedAt: "2026-01-01T00:00:00.000Z",
   });
 }
 

@@ -3,22 +3,21 @@ import {
   validateHomeDnaStage,
   type HomeDnaAnswers,
 } from "./home-dna-model";
+import type { components } from "@/api/generated/schema";
 
-export type StoredHomeDna = {
+type ResumeContract = components["schemas"]["HomeDnaResumePositionDto"];
+
+export type StoredHomeDna = Omit<ResumeContract, "stage"> & {
   schemaVersion: 2;
   step: number;
-  prioritySubstep: "SELECT" | "CLASSIFY";
-  siteSubstep: "MODE" | "DETAILS";
-  view: "STAGE" | "FOLLOWUP" | "CONFIRMED" | "HANDOFF";
-  followupIndex: number;
   answers: HomeDnaAnswers;
 };
 
 const allowedValues = {
-  householdSize: ["one_to_two", "three_to_four", "five_plus"],
-  spaceNeeds: ["young_children", "older_adult", "mobility", "none"],
-  decisionMakers: ["partner", "parents", "sponsor", "self"],
-  routines: ["cook", "work_study", "host", "care", "quiet_time"],
+  householdSize: ["one_to_two", "three_to_four", "five_plus"] satisfies NonNullable<HomeDnaAnswers["householdSize"]>[],
+  spaceNeeds: ["young_children", "older_adult", "mobility", "none"] satisfies NonNullable<HomeDnaAnswers["spaceNeeds"]>,
+  decisionMakers: ["partner", "parents", "sponsor", "self"] satisfies NonNullable<HomeDnaAnswers["decisionMakers"]>,
+  routines: ["cook", "work_study", "host", "care", "quiet_time"] satisfies NonNullable<HomeDnaAnswers["routines"]>,
   priorities: [
     "shared_space",
     "storage",
@@ -26,12 +25,12 @@ const allowedValues = {
     "flexibility",
     "daylight",
     "easy_movement",
-  ],
-  siteMode: ["known", "unknown"],
-  siteDimensions: ["known", "unknown"],
-  floors: ["two", "three", "four_plus", "unknown"],
-  budgetBand: ["under_two", "two_to_three", "over_three", "unknown"],
-  priorityStatus: ["MUST_KEEP", "FLEXIBLE", "UNKNOWN"],
+  ] satisfies NonNullable<HomeDnaAnswers["priorities"]>,
+  siteMode: ["known", "unknown"] satisfies NonNullable<HomeDnaAnswers["siteMode"]>[],
+  siteDimensions: ["known", "unknown"] satisfies NonNullable<HomeDnaAnswers["siteDimensions"]>[],
+  floors: ["two", "three", "four_plus", "unknown"] satisfies NonNullable<HomeDnaAnswers["floors"]>[],
+  budgetBand: ["under_two", "two_to_three", "over_three", "unknown"] satisfies NonNullable<HomeDnaAnswers["budgetBand"]>[],
+  priorityStatus: ["MUST_KEEP", "FLEXIBLE", "UNKNOWN"] satisfies NonNullable<components["schemas"]["PriorityStatusMapDto"]["shared_space"]>[],
 } as const;
 
 function hasAllowedValue<T extends readonly string[]>(

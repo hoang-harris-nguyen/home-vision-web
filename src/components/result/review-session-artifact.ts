@@ -1,9 +1,14 @@
-export interface ReviewSessionArtifact {
+import type { components } from "@/api/generated/schema";
+
+type ReviewInvitation = components["schemas"]["ReviewInvitationDto"];
+
+export type ReviewSessionArtifact = Pick<
+  ReviewInvitation,
+  "projectId" | "projectVersionId"
+> & {
   schemaVersion: 1;
-  projectId: string;
-  projectVersionId: string;
   token: string;
-}
+};
 
 const tokenPattern = /^rv_[A-Za-z0-9_-]{20,}$/;
 

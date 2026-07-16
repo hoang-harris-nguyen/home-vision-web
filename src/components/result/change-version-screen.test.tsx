@@ -1,8 +1,9 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { mockUuid } from "@/api/mock-contract";
 import { ChangeScreen } from "./change-screen";
 import { Flow3Provider } from "./flow3-provider";
-import { createInitialFlow3State, flow3Reducer, classifyChange, previewChange } from "./result-flow-model";
+import { createInitialFlow3State, flow3Reducer, classifyChange } from "./result-flow-model";
 import { flow3StorageKey, serializeFlow3State } from "./synthetic-flow-storage";
 import { OwnerReviewScreen, ReviewerScreen, VersionScreen } from "./version-review-screen";
 
@@ -62,7 +63,7 @@ describe("Flow 3 controlled change and decision history", () => {
 
   it("restores a version by moving only the current pointer", async () => {
     let state = overallConfirmed();
-    state = flow3Reducer(state, { type: "PREVIEW_CHANGE", preview: previewChange(classifyChange("storage")) });
+    state = flow3Reducer(state, { type: "PREVIEW_CHANGE", preview: classifyChange("storage") });
     state = flow3Reducer(state, { type: "CREATE_VERSION" });
     sessionStorage.setItem(flow3StorageKey("demo-townhouse"), serializeFlow3State(state));
 
@@ -77,12 +78,12 @@ describe("Flow 3 controlled change and decision history", () => {
 
   it("accepts one AGREE, CONCERN, or QUESTION response tied to a version", async () => {
     let state = overallConfirmed();
-    state = flow3Reducer(state, { type: "PREVIEW_CHANGE", preview: previewChange(classifyChange("storage")) });
+    state = flow3Reducer(state, { type: "PREVIEW_CHANGE", preview: classifyChange("storage") });
     state = flow3Reducer(state, { type: "CREATE_VERSION" });
     state = flow3Reducer(state, { type: "CREATE_REVIEW_INVITATION", token: reviewToken });
-    state = flow3Reducer(state, { type: "SELECT_VERSION", versionId: "version-demo-townhouse-v1" });
+    state = flow3Reducer(state, { type: "SELECT_VERSION", versionId: mockUuid("demo-townhouse:version:1") });
     seed(state);
-    render(<Flow3Provider projectId="demo-townhouse"><ReviewerScreen token={reviewToken} invitedVersionId="version-demo-townhouse-v2" /></Flow3Provider>);
+    render(<Flow3Provider projectId="demo-townhouse"><ReviewerScreen token={reviewToken} invitedVersionId={mockUuid("demo-townhouse:version:2")} /></Flow3Provider>);
     await finishHydration();
 
     fireEvent.click(screen.getByRole("radio", { name: "Cần hỏi lại" }));
@@ -95,7 +96,7 @@ describe("Flow 3 controlled change and decision history", () => {
 
   it("shows the submitted response to the owner in the same session", async () => {
     let state = overallConfirmed();
-    state = flow3Reducer(state, { type: "PREVIEW_CHANGE", preview: previewChange(classifyChange("storage")) });
+    state = flow3Reducer(state, { type: "PREVIEW_CHANGE", preview: classifyChange("storage") });
     state = flow3Reducer(state, { type: "CREATE_VERSION" });
     state = flow3Reducer(state, { type: "CREATE_REVIEW_INVITATION", token: reviewToken });
     state = flow3Reducer(state, { type: "SUBMIT_REVIEW", response: "CONCERN", note: "Cần kiểm tra lối đi." });
@@ -106,6 +107,6 @@ describe("Flow 3 controlled change and decision history", () => {
 
     expect(screen.getByRole("heading", { name: "CONCERN" })).toBeTruthy();
     expect(screen.getByText("Cần kiểm tra lối đi.")).toBeTruthy();
-    expect(screen.getByText("Gắn với version-demo-townhouse-v2")).toBeTruthy();
+    expect(screen.getByText(`Gắn với ${mockUuid("demo-townhouse:version:2")}`)).toBeTruthy();
   });
 });

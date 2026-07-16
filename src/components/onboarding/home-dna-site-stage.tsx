@@ -1,4 +1,5 @@
 import { budgetChoices, floorChoices } from "./home-dna-content";
+import type { components } from "@/api/generated/schema";
 import {
   type BudgetBand,
   type Floors,
@@ -8,7 +9,8 @@ import {
 } from "./home-dna-model";
 import styles from "./home-dna.module.css";
 
-export type SiteSubstep = "MODE" | "DETAILS";
+export type SiteSubstep =
+  components["schemas"]["HomeDnaResumePositionDto"]["siteSubstep"];
 
 type SiteStageProps = {
   answers: HomeDnaAnswers;

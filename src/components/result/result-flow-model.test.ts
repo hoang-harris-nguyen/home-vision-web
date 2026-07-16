@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { mockUuid } from "@/api/mock-contract";
 import { createSyntheticResultFixture } from "./synthetic-result-fixture";
 import {
   classifyChange,
@@ -6,7 +7,7 @@ import {
   flow3Reducer,
   getCanonicalFlow3Route,
   isFlow3RouteAllowed,
-  previewChange,
+  type RevokeReviewInvitationRequest,
 } from "./result-flow-model";
 
 function createOverallConfirmed(projectId = "demo-townhouse") {
@@ -25,9 +26,11 @@ describe("Flow 3 deterministic model", () => {
     const running = flow3Reducer(initial, { type: "START_ANALYSIS" });
     const duplicate = flow3Reducer(running, { type: "START_ANALYSIS" });
 
-    expect(running.analysis.jobId).toBe("analysis-demo-townhouse-v1");
+    expect(running.analysis.jobId).toBe(mockUuid("demo-townhouse:analysis:1"));
     expect(duplicate).toBe(running);
     expect(running.analysis.status).toBe("RUNNING");
+    expect(initial.changePreview).toBeNull();
+    expect(initial.pausedResumeTarget).toBeNull();
 
     const stepTwo = flow3Reducer(running, { type: "ADVANCE_ANALYSIS" });
     const stepThree = flow3Reducer(stepTwo, { type: "ADVANCE_ANALYSIS" });
@@ -40,7 +43,7 @@ describe("Flow 3 deterministic model", () => {
   it("does not create a version while previewing a small change", () => {
     const initial = createOverallConfirmed();
     const proposal = classifyChange("storage");
-    const preview = previewChange(proposal);
+    const preview = proposal;
     const next = flow3Reducer(initial, { type: "PREVIEW_CHANGE", preview });
 
     expect(next.versions).toHaveLength(1);
@@ -51,44 +54,47 @@ describe("Flow 3 deterministic model", () => {
 
   it("keeps V1 immutable while creating and restoring V2", () => {
     const initial = createOverallConfirmed();
-    const v1Before = JSON.stringify(initial.versions[0]);
-    const preview = previewChange(classifyChange("storage"));
+    const preview = classifyChange("storage");
     const withPreview = flow3Reducer(initial, { type: "PREVIEW_CHANGE", preview });
     const withV2 = flow3Reducer(withPreview, { type: "CREATE_VERSION" });
 
     expect(withV2.versions).toHaveLength(2);
-    expect(withV2.currentProjectVersionId).toBe("version-demo-townhouse-v2");
-    expect(JSON.stringify(withV2.versions[0])).toBe(v1Before);
+    expect(withV2.currentProjectVersionId).toBe(mockUuid("demo-townhouse:version:2"));
+    expect(withV2.versions[0].result).toEqual(initial.versions[0].result);
+    expect(withV2.versions[0].changed).toEqual(initial.versions[0].changed);
 
     const restored = flow3Reducer(withV2, {
       type: "SELECT_VERSION",
-      versionId: "version-demo-townhouse-v1",
+      versionId: mockUuid("demo-townhouse:version:1"),
     });
-    expect(restored.currentProjectVersionId).toBe("version-demo-townhouse-v1");
-    expect(restored.versions).toEqual(withV2.versions);
+    expect(restored.currentProjectVersionId).toBe(mockUuid("demo-townhouse:version:1"));
+    expect(restored.versions.map((version) => version.isCurrent)).toEqual([true, false]);
+    expect(restored.versions.map((version) => version.result)).toEqual(
+      withV2.versions.map((version) => version.result),
+    );
   });
 
   it("routes foundational changes to re-brief without version mutation", () => {
     const initial = createOverallConfirmed();
-    const preview = previewChange(classifyChange("bedroom"));
+    const preview = classifyChange("bedroom");
     const withPreview = flow3Reducer(initial, { type: "PREVIEW_CHANGE", preview });
     const unchanged = flow3Reducer(withPreview, { type: "CREATE_VERSION" });
 
     expect(preview.scope).toBe("FOUNDATIONAL");
-    expect(preview.reopenGroups).toEqual(["family", "priorities", "site"]);
+    expect(preview.rebriefGroups).toEqual(["family", "priorities", "site"]);
     expect(unchanged).toBe(withPreview);
     expect(unchanged.versions).toHaveLength(1);
   });
 
   it("records one bounded private response against the reviewed version", () => {
     const initial = createOverallConfirmed();
-    const preview = previewChange(classifyChange("storage"));
+    const preview = classifyChange("storage");
     const withPreview = flow3Reducer(initial, { type: "PREVIEW_CHANGE", preview });
     const withV2 = flow3Reducer(withPreview, { type: "CREATE_VERSION" });
     const reviewReady = flow3Reducer(withV2, { type: "CREATE_REVIEW_INVITATION", token: reviewToken });
     const restoredAfterInvite = flow3Reducer(reviewReady, {
       type: "SELECT_VERSION",
-      versionId: "version-demo-townhouse-v1",
+      versionId: mockUuid("demo-townhouse:version:1"),
     });
     const first = flow3Reducer(restoredAfterInvite, {
       type: "SUBMIT_REVIEW",
@@ -102,8 +108,8 @@ describe("Flow 3 deterministic model", () => {
     });
 
     expect(first.reviewResponse).toMatchObject({
-      response: "QUESTION",
-      projectVersionId: "version-demo-townhouse-v2",
+      decision: "QUESTION",
+      projectVersionId: mockUuid("demo-townhouse:version:2"),
     });
     expect(second).toBe(first);
   });
@@ -113,7 +119,7 @@ describe("Flow 3 deterministic model", () => {
 
     expect(result.recommendations[0]).toMatchObject({
       inputRefs: expect.arrayContaining([
-        expect.objectContaining({ id: "priority-shared-space" }),
+        expect.objectContaining({ id: mockUuid("priority-shared-space") }),
       ]),
       tradeOffs: expect.any(Array),
       confidenceReason: expect.any(String),
@@ -129,7 +135,7 @@ describe("Flow 3 deterministic model", () => {
 
   it("rejects lifecycle actions that do not belong to the current stage", () => {
     const pending = createInitialFlow3State("demo-townhouse");
-    const preview = previewChange(classifyChange("storage"));
+    const preview = classifyChange("storage");
 
     expect(flow3Reducer(pending, { type: "ADVANCE_ANALYSIS" })).toBe(pending);
     expect(flow3Reducer(pending, { type: "RECORD_AHA", value: "YES_NEW_DECISION" })).toBe(pending);
@@ -156,9 +162,29 @@ describe("Flow 3 deterministic model", () => {
     expect(isFlow3RouteAllowed(resultReady, "/du-an/demo-townhouse/phan-tich")).toBe(true);
     const overallConfirmed = flow3Reducer(resultReady, { type: "SET_OVERALL", value: "CONFIRMED" });
     expect(getCanonicalFlow3Route(overallConfirmed)).toBe("/du-an/demo-townhouse/thay-doi");
+    expect(overallConfirmed.pausedResumeTarget).toBeNull();
     expect(isFlow3RouteAllowed(overallConfirmed, "/du-an/demo-townhouse/thay-doi")).toBe(true);
     expect(isFlow3RouteAllowed(overallConfirmed, "/du-an/demo-townhouse/ket-qua")).toBe(true);
     expect(isFlow3RouteAllowed(resultReady, "/du-an/demo-townhouse/phien-ban")).toBe(false);
     expect(isFlow3RouteAllowed(resultReady, "/du-an/demo-townhouse/ket-qua")).toBe(true);
+
+    const paused = flow3Reducer(resultReady, {
+      type: "SET_OVERALL",
+      value: "PAUSED",
+    });
+    expect(paused.stage).toBe("PAUSED");
+    expect(paused.pausedResumeTarget).toBe("LIGHT_RESULT_READY");
+    expect(getCanonicalFlow3Route(paused)).toBe("/du-an/demo-townhouse/ket-qua");
+    expect(isFlow3RouteAllowed(paused, "/du-an/demo-townhouse/ket-qua")).toBe(true);
+    expect(isFlow3RouteAllowed(paused, "/du-an/demo-townhouse/phan-tich")).toBe(false);
+    expect(
+      flow3Reducer(paused, { type: "SET_OVERALL", value: "CONFIRMED" }),
+    ).toBe(paused);
+  });
+
+  it("uses the generated revoke request body contract", () => {
+    const request = { expectedVersion: 3 } satisfies RevokeReviewInvitationRequest;
+
+    expect(request.expectedVersion).toBe(3);
   });
 });

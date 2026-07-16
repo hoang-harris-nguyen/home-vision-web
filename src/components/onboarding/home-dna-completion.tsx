@@ -63,7 +63,7 @@ export function HomeDnaConfirmedView({
         phiên demo này. Đây không phải xác nhận từ máy chủ hay dữ liệu dự án chính thức.
       </p>
       <p className={styles.snapshotMeta}>
-        Nguồn: {snapshot.source} · Schema {snapshot.schemaVersion}
+        Nguồn: mock theo API contract · Schema {snapshot.schemaVersion}
       </p>
       <button className={styles.primaryAction} type="button" onClick={onContinue}>
         Chuyển sang bước bàn giao

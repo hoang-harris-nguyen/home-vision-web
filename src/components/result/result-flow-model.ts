@@ -1,94 +1,38 @@
 import { createSyntheticResultFixture } from "./synthetic-result-fixture";
+import type { components } from "@/api/generated/schema";
+import { mockUuid } from "@/api/mock-contract";
 
-export type Confidence = "LOW" | "MEDIUM" | "HIGH";
-export type ChangeScope = "SMALL" | "MEDIUM" | "FOUNDATIONAL";
-export type ReviewResponse = "AGREE" | "CONCERN" | "QUESTION";
-export type OverallDecision = "CONFIRMED" | "PAUSED" | null;
+export type ReviewResponse =
+  components["schemas"]["SubmitReviewResponseRequestDto"]["decision"];
+export type OverallDecision =
+  | components["schemas"]["ConfirmOverallRequestDto"]["decision"]
+  | null;
 
-export interface InputReference {
-  kind: "FACT" | "PRIORITY" | "CONSTRAINT" | "UNKNOWN";
-  id: string;
-  label: string;
-}
+export type InputReference = components["schemas"]["InputReferenceDto"];
+export type RecommendationView = components["schemas"]["RecommendationDto"];
+export type ConflictView = components["schemas"]["ConflictDto"];
+export type DiagramState = components["schemas"]["DiagramStateDto"];
+export type LightResultView = components["schemas"]["LightResultDto"];
 
-export interface RecommendationView {
-  id: string;
-  rank: number;
-  title: string;
-  rationale: string;
-  inputRefs: InputReference[];
-  expectedBenefit: string;
-  tradeOffs: string[];
-  confidence: Confidence;
-  confidenceReason: string;
-  professionalChecks: string[];
-  nextQuestion?: string;
-}
-
-export interface ConflictView {
-  id: string;
-  title: string;
-  explanation: string;
-  inputRefs: InputReference[];
-  paths: Array<{ title: string; benefit: string; costOrTradeOff: string }>;
-  confidence: Confidence;
-  missingInformation: string[];
-}
-
-export interface DiagramState {
-  schemaVersion: number;
-  zones: Array<{
-    id: string;
-    label: string;
-    role: "COMMON" | "SERVICE" | "PRIVATE" | "BUFFER";
-    requirementRefs: string[];
-  }>;
-  relationships: Array<{
-    fromZoneId: string;
-    toZoneId: string;
-    kind: "ADJACENT" | "BUFFERED" | "SEPARATED" | "CONNECTED";
-  }>;
-  assumptions: string[];
-}
-
-export interface LightResultView {
-  id: string;
-  conflict: ConflictView | null;
-  recommendations: RecommendationView[];
-  diagram: DiagramState;
-  unknowns: string[];
-}
-
-export interface ChangeProposal {
-  id: string;
-  title: string;
-  scope: ChangeScope;
-  reasonCode: string;
-}
-
-export interface ChangePreview {
-  proposal: ChangeProposal;
-  scope: ChangeScope;
-  changed: string[];
-  retained: string[];
-  impacts: string[];
-  uncertainties: string[];
-  reopenGroups: Array<"family" | "priorities" | "site">;
-  quotaEffect: "NONE" | "ONE_SUCCESSFUL_CHANGE";
-}
-
-export interface ProjectVersion {
-  id: string;
-  label: string;
-  diagram: DiagramState;
-  changed: string[];
-  retained: string[];
-}
+type ProjectFlowReadModel = components["schemas"]["ProjectFlowReadModelDto"];
+export type RevokeReviewInvitationRequest =
+  components["schemas"]["RevokeReviewInvitationRequestDto"];
+export type ChangeProposal = NonNullable<
+  ProjectFlowReadModel["activeChangeProposal"]
+>;
+export type ChangePreview = ChangeProposal;
+export type ProjectVersion = components["schemas"]["ProjectVersionDto"];
+type ProjectStage = components["schemas"]["ProjectIdentityDto"]["stage"];
+type Job = components["schemas"]["JobDto"];
+type AnalysisStatus = Extract<Job["status"], "PENDING" | "RUNNING" | "SUCCEEDED" | "FAILED">;
+type ReviewInvitation = components["schemas"]["ReviewInvitationDto"];
+type ReviewRecord = components["schemas"]["ReviewResponseDto"];
 
 export interface Flow3State {
   projectId: string;
   projectName: string;
-  stage:
+  stage: Extract<
+    ProjectStage,
     | "ANALYSIS_PENDING"
     | "ANALYSIS_RUNNING"
     | "LIGHT_RESULT_READY"
@@ -96,27 +40,23 @@ export interface Flow3State {
     | "CHANGE_PREVIEW"
     | "VERSION_READY"
     | "PRIVATE_REVIEW"
-    | "COMPLETED";
+    | "PAUSED"
+    | "COMPLETED"
+  >;
   analysis: {
-    jobId: string | null;
-    status: "PENDING" | "RUNNING" | "SUCCEEDED" | "FAILED_RETRYABLE";
+    jobId: Job["id"] | null;
+    status: AnalysisStatus;
     currentStep: 0 | 1 | 2;
   };
   result: LightResultView;
-  aha: "YES_NEW_DECISION" | "NO_NEW_VALUE" | null;
+  aha: LightResultView["ahaDecision"];
   overall: OverallDecision;
   changePreview: ChangePreview | null;
+  pausedResumeTarget: ProjectFlowReadModel["pausedResumeTarget"];
   versions: ProjectVersion[];
   currentProjectVersionId: string;
-  reviewInvitation: {
-    token: string;
-    projectVersionId: string;
-  } | null;
-  reviewResponse: {
-    response: ReviewResponse;
-    note: string;
-    projectVersionId: string;
-  } | null;
+  reviewInvitation: ReviewInvitation | null;
+  reviewResponse: ReviewRecord | null;
 }
 
 export type Flow3Action =
@@ -133,6 +73,7 @@ export type Flow3Action =
 
 export function createInitialFlow3State(projectId: string): Flow3State {
   const result = createSyntheticResultFixture(projectId);
+  const versionId = mockUuid(`${projectId}:version:1`);
   return {
     projectId,
     projectName: "Nhà phố của gia đình",
@@ -142,20 +83,26 @@ export function createInitialFlow3State(projectId: string): Flow3State {
     aha: null,
     overall: null,
     changePreview: null,
+    pausedResumeTarget: null,
     versions: [
       {
-        id: `version-${projectId}-v1`,
+        id: versionId,
+        versionNumber: 1,
         label: "V1 · Concept đã xác nhận",
-        diagram: result.diagram,
+        isCurrent: true,
         changed: [],
         retained: [
           "Lõi sinh hoạt chung",
           "Khoảng đệm trước vùng riêng tư",
           "Unknown về kích thước khu đất",
         ],
+        createdAt: "2026-07-16T00:00:00.000Z",
+        projectId: mockUuid(projectId),
+        result,
+        schemaVersion: 1,
       },
     ],
-    currentProjectVersionId: `version-${projectId}-v1`,
+    currentProjectVersionId: versionId,
     reviewInvitation: null,
     reviewResponse: null,
   };
@@ -164,87 +111,98 @@ export function createInitialFlow3State(projectId: string): Flow3State {
 export function classifyChange(
   preset: "storage" | "living" | "bedroom" | "custom",
   customTitle = "Thay đổi do gia đình mô tả",
+  projectId = "demo-townhouse",
+  baseProjectVersionId = mockUuid(`${projectId}:version:1`),
 ): ChangeProposal {
-  const proposals: Record<Exclude<typeof preset, "custom">, ChangeProposal> = {
-    storage: {
-      id: "change-storage",
-      title: "Tăng lưu trữ ở bếp",
-      scope: "SMALL",
-      reasonCode: "LOCAL_STORAGE_RELATIONSHIP",
-    },
-    living: {
-      id: "change-living",
-      title: "Mở rộng không gian sinh hoạt chung",
-      scope: "MEDIUM",
-      reasonCode: "MULTI_ZONE_RELATIONSHIP",
-    },
-    bedroom: {
-      id: "change-bedroom",
-      title: "Thêm một phòng ngủ",
-      scope: "FOUNDATIONAL",
-      reasonCode: "PROGRAM_CAPACITY_CHANGE",
-    },
-  };
-  return preset === "custom"
-    ? {
-        id: "change-custom",
-        title: customTitle.trim() || "Thay đổi do gia đình mô tả",
-        scope: "MEDIUM",
-        reasonCode: "SYNTHETIC_CUSTOM_DEFAULT",
-      }
-    : proposals[preset];
-}
-
-export function previewChange(proposal: ChangeProposal): ChangePreview {
-  if (proposal.scope === "FOUNDATIONAL") {
-    return {
-      proposal,
-      scope: proposal.scope,
-      changed: ["Chương trình không gian", "Quy mô và khả năng bố trí"],
-      retained: ["Thói quen sinh hoạt", "Nguyên tắc riêng tư", "Lịch sử V1"],
-      impacts: ["Có thể ảnh hưởng số tầng, diện tích và ngân sách"],
-      uncertainties: ["Chưa thể dự đoán khi chưa re-brief"],
-      reopenGroups: ["family", "priorities", "site"],
-      quotaEffect: "NONE",
-    };
-  }
-  const medium = proposal.scope === "MEDIUM";
-  return {
-    proposal,
-    scope: proposal.scope,
-    changed: medium
-      ? ["Ranh giới bếp–ăn–khách", "Quan hệ giữa vùng chung và vùng đệm"]
-      : ["Vùng tủ tại các điểm thao tác quanh bếp", "Quan hệ lưu trữ và mặt bàn"],
+  const base = {
+    projectId: mockUuid(projectId),
+    baseProjectVersionId,
     retained: [
       "Vị trí tương đối bếp–ăn",
       "Lối đi chính",
       "Khoảng đệm trước vùng riêng tư",
     ],
-    impacts: medium
-      ? ["Vùng chung rộng hơn có thể giảm khoảng đệm riêng tư"]
-      : ["Mặt bàn có thể giảm nhẹ"],
     uncertainties: ["Chi phí và kích thước chính xác chưa được ước tính"],
-    reopenGroups: [],
-    quotaEffect: "ONE_SUCCESSFUL_CHANGE",
+    previewVersion: `preview-${projectId}-1`,
+    createdAt: "2026-07-16T00:05:00.000Z",
+  } satisfies Partial<ChangeProposal>;
+  const proposals: Record<Exclude<typeof preset, "custom">, ChangeProposal> = {
+    storage: {
+      ...base,
+      id: mockUuid(`${projectId}:change:storage`),
+      scope: "SMALL",
+      reasonCode: "BOUNDED_PREFERENCE_ADJUSTMENT",
+      changed: ["Tăng lưu trữ ở bếp", "Vùng tủ tại các điểm thao tác quanh bếp", "Quan hệ lưu trữ và mặt bàn"],
+      impacts: ["Mặt bàn có thể giảm nhẹ"],
+      quotaEffect: "CONSUME_ON_SUCCESS",
+      canConfirm: true,
+      rebriefGroups: [],
+    },
+    living: {
+      ...base,
+      id: mockUuid(`${projectId}:change:living`),
+      scope: "MEDIUM",
+      reasonCode: "LAYOUT_RELATIONSHIP_ADJUSTMENT",
+      changed: ["Mở rộng không gian sinh hoạt chung", "Ranh giới bếp–ăn–khách", "Quan hệ giữa vùng chung và vùng đệm"],
+      impacts: ["Vùng chung rộng hơn có thể giảm khoảng đệm riêng tư"],
+      quotaEffect: "CONSUME_ON_SUCCESS",
+      canConfirm: true,
+      rebriefGroups: [],
+    },
+    bedroom: {
+      ...base,
+      id: mockUuid(`${projectId}:change:bedroom`),
+      scope: "FOUNDATIONAL",
+      reasonCode: "SPATIAL_PROGRAM_CHANGE",
+      changed: ["Thêm một phòng ngủ", "Chương trình không gian", "Quy mô và khả năng bố trí"],
+      retained: ["Thói quen sinh hoạt", "Nguyên tắc riêng tư", "Lịch sử V1"],
+      impacts: ["Có thể ảnh hưởng số tầng, diện tích và ngân sách"],
+      uncertainties: ["Chưa thể dự đoán khi chưa re-brief"],
+      quotaEffect: "NO_QUOTA_FOR_REBRIEF",
+      canConfirm: false,
+      rebriefGroups: ["family", "priorities", "site"],
+    },
   };
+  return preset === "custom"
+    ? {
+        ...base,
+        id: mockUuid(`${projectId}:change:custom`),
+        scope: "MEDIUM",
+        reasonCode: "OTHER_REVIEW_REQUIRED",
+        changed: [customTitle.trim() || "Thay đổi do gia đình mô tả"],
+        impacts: ["Cần kiểm tra tác động giữa các vùng liên quan"],
+        quotaEffect: "CONSUME_ON_SUCCESS",
+        canConfirm: true,
+        rebriefGroups: [],
+      }
+    : proposals[preset];
 }
 
 function createV2(state: Flow3State): ProjectVersion {
   const preview = state.changePreview!;
   return {
-    id: `version-${state.projectId}-v2`,
-    label: `V2 · ${preview.proposal.title}`,
-    diagram: {
-      ...state.result.diagram,
-      schemaVersion: state.result.diagram.schemaVersion + 1,
-      zones: state.result.diagram.zones.map((zone) =>
-        zone.id === "zone-kitchen"
-          ? { ...zone, label: `${zone.label} + điều chỉnh` }
-          : zone,
-      ),
-    },
+    id: mockUuid(`${state.projectId}:version:2`),
+    versionNumber: 2,
+    label: `V2 · ${preview.changed[0]}`,
+    isCurrent: true,
     changed: preview.changed,
     retained: preview.retained,
+    createdAt: "2026-07-16T00:10:00.000Z",
+    projectId: mockUuid(state.projectId),
+    result: {
+      ...state.result,
+      projectVersionId: mockUuid(`${state.projectId}:version:2`),
+      diagram: {
+        ...state.result.diagram,
+        schemaVersion: state.result.diagram.schemaVersion + 1,
+        zones: state.result.diagram.zones.map((zone) =>
+        zone.id === mockUuid("zone-kitchen")
+            ? { ...zone, label: `${zone.label} + điều chỉnh` }
+            : zone,
+        ),
+      },
+    },
+    schemaVersion: 1,
   };
 }
 
@@ -256,7 +214,7 @@ export function flow3Reducer(state: Flow3State, action: Flow3Action): Flow3State
         ...state,
         stage: "ANALYSIS_RUNNING",
         analysis: {
-          jobId: `analysis-${state.projectId}-v1`,
+          jobId: mockUuid(`${state.projectId}:analysis:1`),
           status: "RUNNING",
           currentStep: 0,
         },
@@ -285,7 +243,9 @@ export function flow3Reducer(state: Flow3State, action: Flow3Action): Flow3State
       return {
         ...state,
         overall: action.value,
-        stage: action.value === "CONFIRMED" ? "OVERALL_CONFIRMED" : state.stage,
+        stage: action.value === "CONFIRMED" ? "OVERALL_CONFIRMED" : "PAUSED",
+        pausedResumeTarget:
+          action.value === "PAUSED" ? "LIGHT_RESULT_READY" : null,
       };
     case "PREVIEW_CHANGE":
       if (state.stage !== "OVERALL_CONFIRMED") return state;
@@ -297,23 +257,33 @@ export function flow3Reducer(state: Flow3State, action: Flow3Action): Flow3State
       if (
         state.stage !== "CHANGE_PREVIEW" ||
         !state.changePreview ||
-        state.changePreview.scope === "FOUNDATIONAL"
+        !state.changePreview.canConfirm
       ) {
         return state;
       }
-      const versionId = `version-${state.projectId}-v2`;
+      const versionId = mockUuid(`${state.projectId}:version:2`);
       if (state.versions.some((version) => version.id === versionId)) return state;
       return {
         ...state,
         stage: "VERSION_READY",
-        versions: [...state.versions, createV2(state)],
+        versions: [
+          ...state.versions.map((version) => ({ ...version, isCurrent: false })),
+          createV2(state),
+        ],
         currentProjectVersionId: versionId,
       };
     }
     case "SELECT_VERSION":
       return ["VERSION_READY", "PRIVATE_REVIEW", "COMPLETED"].includes(state.stage) &&
         state.versions.some((version) => version.id === action.versionId)
-        ? { ...state, currentProjectVersionId: action.versionId }
+        ? {
+            ...state,
+            currentProjectVersionId: action.versionId,
+            versions: state.versions.map((version) => ({
+              ...version,
+              isCurrent: version.id === action.versionId,
+            })),
+          }
         : state;
     case "CREATE_REVIEW_INVITATION":
       if (state.stage !== "VERSION_READY" || !/^rv_[A-Za-z0-9_-]{20,}$/.test(action.token)) return state;
@@ -321,8 +291,13 @@ export function flow3Reducer(state: Flow3State, action: Flow3Action): Flow3State
         ...state,
         stage: "PRIVATE_REVIEW",
         reviewInvitation: {
-          token: action.token,
+          id: mockUuid(`${state.projectId}:invitation:1`),
+          projectId: mockUuid(state.projectId),
           projectVersionId: state.currentProjectVersionId,
+          status: "ACTIVE",
+          reviewUrl: `https://app.homevision.local/review/${action.token}`,
+          expiresAt: "2026-07-19T00:10:00.000Z",
+          createdAt: "2026-07-16T00:10:00.000Z",
         },
       };
     case "SUBMIT_REVIEW":
@@ -330,10 +305,14 @@ export function flow3Reducer(state: Flow3State, action: Flow3Action): Flow3State
       return {
         ...state,
         stage: "COMPLETED",
+        reviewInvitation: { ...state.reviewInvitation, status: "RESPONDED" },
         reviewResponse: {
-          response: action.response,
-          note: action.note.trim().slice(0, 500),
+          id: mockUuid(`${state.projectId}:review-response:1`),
+          invitationId: state.reviewInvitation.id,
           projectVersionId: state.reviewInvitation.projectVersionId,
+          decision: action.response,
+          note: action.note.trim().slice(0, 500) || null,
+          submittedAt: "2026-07-16T00:15:00.000Z",
         },
       };
   }
@@ -347,6 +326,10 @@ export function getCanonicalFlow3Route(state: Flow3State): string {
       return `${base}/phan-tich`;
     case "LIGHT_RESULT_READY":
       return `${base}/ket-qua`;
+    case "PAUSED":
+      return state.pausedResumeTarget === "LIGHT_RESULT_READY"
+        ? `${base}/ket-qua`
+        : `${base}/phan-tich`;
     case "OVERALL_CONFIRMED":
     case "CHANGE_PREVIEW":
       return `${base}/thay-doi`;

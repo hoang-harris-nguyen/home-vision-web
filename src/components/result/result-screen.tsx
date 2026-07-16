@@ -83,6 +83,8 @@ export function AnalysisScreen({ projectId }: { projectId: string }) {
 export function ResultScreen({ projectId }: { projectId: string }) {
   const { state, dispatch } = useFlow3();
   const { result } = state;
+  const conflict =
+    result.insight.kind === "CONFLICT" ? result.insight.conflict : null;
   const headingRef = useSurfaceFocus("result");
   return (
     <Flow3Shell projectId={projectId} currentStage={1}>
@@ -92,16 +94,16 @@ export function ResultScreen({ projectId }: { projectId: string }) {
         <h1 ref={headingRef} tabIndex={-1}>Gia đình có một nền tảng rõ hơn để thảo luận.</h1>
         <p>Insight xuất hiện trước sơ đồ để tránh tạo cảm giác chính xác giả.</p>
       </header>
-      {result.conflict ? (
+      {conflict ? (
         <article className={styles.conflict}>
           <p className={styles.eyebrow}>Điểm cần gia đình quyết định</p>
-          <h2>{result.conflict.title}</h2>
-          <p>{result.conflict.explanation}</p>
-          <div className={styles.referenceList}>{result.conflict.inputRefs.map((reference) => <span key={reference.id}>{reference.label}</span>)}</div>
-          <div className={styles.paths}>{result.conflict.paths.map((path) => <section key={path.title}><h3>{path.title}</h3><p>{path.benefit}</p><small>Đổi lại: {path.costOrTradeOff}</small></section>)}</div>
+          <h2>{conflict.title}</h2>
+          <p>{conflict.explanation}</p>
+          <div className={styles.referenceList}>{conflict.inputRefs.map((reference) => <span key={reference.id}>{reference.label}</span>)}</div>
+          <div className={styles.paths}>{conflict.paths.map((path) => <section key={path.title}><h3>{path.title}</h3><p>{path.benefit}</p><small>Đổi lại: {path.costOrTradeOff}</small></section>)}</div>
         </article>
       ) : (
-        <article className={styles.conflict}><h2>Unknown có tác động lớn nhất</h2><p>{result.unknowns[0]}</p></article>
+        <article className={styles.conflict}><h2>Unknown có tác động lớn nhất</h2><p>{result.insight.kind === "HIGHEST_IMPACT_UNKNOWN" ? result.insight.unknown : null}</p></article>
       )}
       <section aria-labelledby="recommendations-title">
         <p className={styles.eyebrow}>Recommendation có căn cứ</p>

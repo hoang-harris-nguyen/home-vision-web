@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import type { components } from "@/api/generated/schema";
 import { ConceptBoundary } from "@/components/project-flow/concept-boundary";
 import { ProjectFlowShell } from "@/components/project-flow/project-flow-shell";
 import { stageNames } from "./home-dna-content";
@@ -75,7 +76,7 @@ const stageCopy: Record<
 };
 
 type HomeDnaFlowProps = { projectId?: string };
-type FlowView = "STAGE" | "FOLLOWUP" | "CONFIRMED" | "HANDOFF";
+type FlowView = components["schemas"]["HomeDnaResumePositionDto"]["view"];
 
 export function HomeDnaFlow({ projectId = "demo-townhouse" }: HomeDnaFlowProps) {
   return <HomeDnaFlowSession key={projectId} projectId={projectId} />;

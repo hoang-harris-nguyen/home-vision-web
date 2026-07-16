@@ -198,12 +198,13 @@ describe("buildHomeDnaSummary", () => {
 });
 
 describe("createConfirmedHomeDnaSnapshot", () => {
-  it("creates an immutable deterministic local-demo snapshot", () => {
+  it("creates an immutable mock that satisfies the confirmed API contract", () => {
     const source = structuredClone(completeAnswers);
     const snapshot = createConfirmedHomeDnaSnapshot(source);
     source.routines?.push("quiet_time");
 
-    expect(snapshot.source).toBe("LOCAL_DETERMINISTIC_DEMO");
+    expect(snapshot.projectStage).toBe("UNDERSTANDING_REVIEW");
+    expect(snapshot.snapshotId).toBe("00000000-0000-4000-8000-000000000001");
     expect(snapshot.answers.routines).toEqual(["cook", "work_study", "host"]);
     expect(Object.isFrozen(snapshot)).toBe(true);
     expect(Object.isFrozen(snapshot.answers)).toBe(true);
