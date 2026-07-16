@@ -52,7 +52,7 @@ export function ChangeScreen({ projectId }: { projectId: string }) {
         <div className={styles.actions}>
           <button className={styles.secondary} type="button" onClick={() => dispatch({ type: "CLEAR_CHANGE" })}>Sửa yêu cầu</button>
           {foundational ? (
-            <Link prefetch={false} className={styles.primary} href={`/du-an/${projectId}/home-dna?reopen=family,priorities,site`}>Mở lại Home DNA</Link>
+            <Link className={styles.primary} href={`/du-an/${projectId}/home-dna?reopen=family,priorities,site`}>Mở lại Home DNA</Link>
           ) : v2Exists ? (
             <Link className={styles.primary} href={`/du-an/${projectId}/phien-ban`}>So sánh V1 và V2</Link>
           ) : (

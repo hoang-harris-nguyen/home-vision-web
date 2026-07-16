@@ -60,7 +60,7 @@ export function Flow3Shell({
             <li>Lưu trữ gọn gàng</li>
             <li>Riêng tư khi cần</li>
           </ul>
-          <Link prefetch={false} href={`/du-an/${projectId}/home-dna`}>
+          <Link href={`/du-an/${projectId}/home-dna`}>
             Xem nguồn Home DNA
           </Link>
         </div>

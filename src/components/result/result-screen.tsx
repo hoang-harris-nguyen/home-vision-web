@@ -124,7 +124,7 @@ export function ResultScreen({ projectId }: { projectId: string }) {
           <label><input type="radio" name="overall" checked={state.overall === "PAUSED"} onChange={() => dispatch({ type: "SET_OVERALL", value: "PAUSED" })} />Chưa sẵn sàng quyết định</label>
         </fieldset>
         <div className={styles.actions}>
-          <Link prefetch={false} className={styles.secondary} href={`/du-an/${projectId}/home-dna`}>Cần sửa Home DNA</Link>
+          <Link className={styles.secondary} href={`/du-an/${projectId}/home-dna`}>Cần sửa Home DNA</Link>
           {state.overall === "CONFIRMED" ? <Link className={styles.primary} href={`/du-an/${projectId}/thay-doi`}>Thử một thay đổi có kiểm soát</Link> : null}
         </div>
       </section>

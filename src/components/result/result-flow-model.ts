@@ -346,8 +346,8 @@ export function getCanonicalFlow3Route(state: Flow3State): string {
     case "ANALYSIS_RUNNING":
       return `${base}/phan-tich`;
     case "LIGHT_RESULT_READY":
-    case "OVERALL_CONFIRMED":
       return `${base}/ket-qua`;
+    case "OVERALL_CONFIRMED":
     case "CHANGE_PREVIEW":
       return `${base}/thay-doi`;
     case "VERSION_READY":
@@ -359,5 +359,12 @@ export function getCanonicalFlow3Route(state: Flow3State): string {
 }
 
 export function isFlow3RouteAllowed(state: Flow3State, pathname: string): boolean {
-  return pathname === getCanonicalFlow3Route(state);
+  if (pathname === getCanonicalFlow3Route(state)) return true;
+  const base = `/du-an/${state.projectId}`;
+  // Keep the completed screen visible when it contains an explicit next-step CTA.
+  // This avoids surprising navigation immediately after a radio/button action.
+  if (state.stage === "LIGHT_RESULT_READY" && pathname === `${base}/phan-tich`) return true;
+  if (state.stage === "OVERALL_CONFIRMED" && pathname === `${base}/ket-qua`) return true;
+  if (state.stage === "VERSION_READY" && pathname === `${base}/thay-doi`) return true;
+  return false;
 }

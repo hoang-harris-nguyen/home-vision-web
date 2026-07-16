@@ -77,11 +77,11 @@ export function ReviewerScreen({ token, invitedVersionId }: { token: string; inv
     return <main className={styles.reviewPage}><h1 ref={headingRef} tabIndex={-1}>Bản review không còn khả dụng.</h1><p>Dữ liệu lời mời không khớp với phiên hiện tại.</p></main>;
   }
   if (state.reviewResponse) {
-    return <main className={styles.reviewPage}><p className={styles.eyebrow}>Private review · {token}</p><h1 ref={headingRef} tabIndex={-1}>Cảm ơn bạn đã phản hồi.</h1><p>Phản hồi {state.reviewResponse.response} đã được ghi nhận cho {current.id.endsWith("v2") ? "V2" : "V1"}.</p><ConceptBoundary /></main>;
+    return <main className={styles.reviewPage}><p className={styles.eyebrow}>Mô phỏng review trong phiên · {token}</p><h1 ref={headingRef} tabIndex={-1}>Cảm ơn bạn đã phản hồi.</h1><p>Phản hồi {state.reviewResponse.response} đã được ghi nhận cho {current.id.endsWith("v2") ? "V2" : "V1"}.</p><ConceptBoundary /></main>;
   }
   return (
     <main className={styles.reviewPage}>
-      <header className={styles.intro}><p className={styles.eyebrow}>Private review · Chỉ đọc</p><h1 ref={headingRef} tabIndex={-1}>{current.label}</h1><p>Bạn chỉ đang review concept hiện hành; không thể sửa Home DNA, tạo thay đổi hay restore phiên bản.</p></header>
+      <header className={styles.intro}><p className={styles.eyebrow}>Mô phỏng review trong phiên · Chỉ đọc</p><h1 ref={headingRef} tabIndex={-1}>{current.label}</h1><p>Bạn chỉ đang review concept hiện hành; không thể sửa Home DNA, tạo thay đổi hay restore phiên bản.</p></header>
       <ConceptDiagram diagram={current.diagram} />
       <fieldset className={styles.choiceGroup}><legend>Phản hồi của bạn</legend>{([['AGREE','Đồng ý'],['CONCERN','Có lo ngại'],['QUESTION','Cần hỏi lại']] as const).map(([value,label]) => <label key={value}><input type="radio" name="response" checked={response === value} onChange={() => setResponse(value)} />{label}</label>)}</fieldset>
       <div className={styles.textField}><label htmlFor="review-note">Ghi chú ngắn</label><textarea id="review-note" maxLength={500} value={note} onChange={(event) => setNote(event.target.value)} /></div>

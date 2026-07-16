@@ -153,6 +153,11 @@ describe("Flow 3 deterministic model", () => {
 
     expect(getCanonicalFlow3Route(pending)).toBe("/du-an/demo-townhouse/phan-tich");
     expect(getCanonicalFlow3Route(resultReady)).toBe("/du-an/demo-townhouse/ket-qua");
+    expect(isFlow3RouteAllowed(resultReady, "/du-an/demo-townhouse/phan-tich")).toBe(true);
+    const overallConfirmed = flow3Reducer(resultReady, { type: "SET_OVERALL", value: "CONFIRMED" });
+    expect(getCanonicalFlow3Route(overallConfirmed)).toBe("/du-an/demo-townhouse/thay-doi");
+    expect(isFlow3RouteAllowed(overallConfirmed, "/du-an/demo-townhouse/thay-doi")).toBe(true);
+    expect(isFlow3RouteAllowed(overallConfirmed, "/du-an/demo-townhouse/ket-qua")).toBe(true);
     expect(isFlow3RouteAllowed(resultReady, "/du-an/demo-townhouse/phien-ban")).toBe(false);
     expect(isFlow3RouteAllowed(resultReady, "/du-an/demo-townhouse/ket-qua")).toBe(true);
   });
