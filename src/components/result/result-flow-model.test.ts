@@ -157,16 +157,16 @@ describe("Flow 3 deterministic model", () => {
       { type: "ADVANCE_ANALYSIS" },
     );
 
-    expect(getCanonicalFlow3Route(pending)).toBe("/du-an/demo-townhouse/phan-tich");
-    expect(getCanonicalFlow3Route(resultReady)).toBe("/du-an/demo-townhouse/ket-qua");
-    expect(isFlow3RouteAllowed(resultReady, "/du-an/demo-townhouse/phan-tich")).toBe(true);
+    expect(getCanonicalFlow3Route(pending)).toBe("/projects/demo-townhouse/analysis");
+    expect(getCanonicalFlow3Route(resultReady)).toBe("/projects/demo-townhouse/results");
+    expect(isFlow3RouteAllowed(resultReady, "/projects/demo-townhouse/analysis")).toBe(true);
     const overallConfirmed = flow3Reducer(resultReady, { type: "SET_OVERALL", value: "CONFIRMED" });
-    expect(getCanonicalFlow3Route(overallConfirmed)).toBe("/du-an/demo-townhouse/thay-doi");
+    expect(getCanonicalFlow3Route(overallConfirmed)).toBe("/projects/demo-townhouse/changes");
     expect(overallConfirmed.pausedResumeTarget).toBeNull();
-    expect(isFlow3RouteAllowed(overallConfirmed, "/du-an/demo-townhouse/thay-doi")).toBe(true);
-    expect(isFlow3RouteAllowed(overallConfirmed, "/du-an/demo-townhouse/ket-qua")).toBe(true);
-    expect(isFlow3RouteAllowed(resultReady, "/du-an/demo-townhouse/phien-ban")).toBe(false);
-    expect(isFlow3RouteAllowed(resultReady, "/du-an/demo-townhouse/ket-qua")).toBe(true);
+    expect(isFlow3RouteAllowed(overallConfirmed, "/projects/demo-townhouse/changes")).toBe(true);
+    expect(isFlow3RouteAllowed(overallConfirmed, "/projects/demo-townhouse/results")).toBe(true);
+    expect(isFlow3RouteAllowed(resultReady, "/projects/demo-townhouse/versions")).toBe(false);
+    expect(isFlow3RouteAllowed(resultReady, "/projects/demo-townhouse/results")).toBe(true);
 
     const paused = flow3Reducer(resultReady, {
       type: "SET_OVERALL",
@@ -174,9 +174,9 @@ describe("Flow 3 deterministic model", () => {
     });
     expect(paused.stage).toBe("PAUSED");
     expect(paused.pausedResumeTarget).toBe("LIGHT_RESULT_READY");
-    expect(getCanonicalFlow3Route(paused)).toBe("/du-an/demo-townhouse/ket-qua");
-    expect(isFlow3RouteAllowed(paused, "/du-an/demo-townhouse/ket-qua")).toBe(true);
-    expect(isFlow3RouteAllowed(paused, "/du-an/demo-townhouse/phan-tich")).toBe(false);
+    expect(getCanonicalFlow3Route(paused)).toBe("/projects/demo-townhouse/results");
+    expect(isFlow3RouteAllowed(paused, "/projects/demo-townhouse/results")).toBe(true);
+    expect(isFlow3RouteAllowed(paused, "/projects/demo-townhouse/analysis")).toBe(false);
     expect(
       flow3Reducer(paused, { type: "SET_OVERALL", value: "CONFIRMED" }),
     ).toBe(paused);

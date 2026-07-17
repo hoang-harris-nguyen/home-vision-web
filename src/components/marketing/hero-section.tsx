@@ -31,7 +31,7 @@ export function HeroSection({ locale, copy }: { locale: Locale; copy: MarketingC
           <div className={styles.productFrame}>
             <Image
               className={styles.heroImage}
-              src="/images/lam-ro-nhu-cau-truoc-thiet-ke-nha-pho-v2.webp"
+            src="/images/clarify-needs-before-townhouse-design-v2.webp"
               alt={copy.hero.imageAlt}
               width={1536}
               height={1024}

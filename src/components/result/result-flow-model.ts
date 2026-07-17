@@ -319,22 +319,22 @@ export function flow3Reducer(state: Flow3State, action: Flow3Action): Flow3State
 }
 
 export function getCanonicalFlow3Route(state: Flow3State): string {
-  const base = `/du-an/${state.projectId}`;
+  const base = `/projects/${state.projectId}`;
   switch (state.stage) {
     case "ANALYSIS_PENDING":
     case "ANALYSIS_RUNNING":
-      return `${base}/phan-tich`;
+      return `${base}/analysis`;
     case "LIGHT_RESULT_READY":
-      return `${base}/ket-qua`;
+      return `${base}/results`;
     case "PAUSED":
       return state.pausedResumeTarget === "LIGHT_RESULT_READY"
-        ? `${base}/ket-qua`
-        : `${base}/phan-tich`;
+        ? `${base}/results`
+        : `${base}/analysis`;
     case "OVERALL_CONFIRMED":
     case "CHANGE_PREVIEW":
-      return `${base}/thay-doi`;
+      return `${base}/changes`;
     case "VERSION_READY":
-      return `${base}/phien-ban`;
+      return `${base}/versions`;
     case "PRIVATE_REVIEW":
     case "COMPLETED":
       return `${base}/review`;
@@ -343,11 +343,11 @@ export function getCanonicalFlow3Route(state: Flow3State): string {
 
 export function isFlow3RouteAllowed(state: Flow3State, pathname: string): boolean {
   if (pathname === getCanonicalFlow3Route(state)) return true;
-  const base = `/du-an/${state.projectId}`;
+  const base = `/projects/${state.projectId}`;
   // Keep the completed screen visible when it contains an explicit next-step CTA.
   // This avoids surprising navigation immediately after a radio/button action.
-  if (state.stage === "LIGHT_RESULT_READY" && pathname === `${base}/phan-tich`) return true;
-  if (state.stage === "OVERALL_CONFIRMED" && pathname === `${base}/ket-qua`) return true;
-  if (state.stage === "VERSION_READY" && pathname === `${base}/thay-doi`) return true;
+  if (state.stage === "LIGHT_RESULT_READY" && pathname === `${base}/analysis`) return true;
+  if (state.stage === "OVERALL_CONFIRMED" && pathname === `${base}/results`) return true;
+  if (state.stage === "VERSION_READY" && pathname === `${base}/changes`) return true;
   return false;
 }

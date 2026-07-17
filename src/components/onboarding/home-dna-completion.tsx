@@ -91,7 +91,7 @@ export function HomeDnaHandoff({
       </p>
       <Link
         className={styles.primaryAction}
-        href={`/du-an/${projectId}/phan-tich`}
+        href={`/projects/${projectId}/analysis`}
       >
         Tiếp tục Flow 3
       </Link>

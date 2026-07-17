@@ -55,9 +55,9 @@ export function ChangeScreen({ projectId }: { projectId: string }) {
         <div className={styles.actions}>
           <button className={styles.secondary} type="button" onClick={() => dispatch({ type: "CLEAR_CHANGE" })}>Sửa yêu cầu</button>
           {foundational ? (
-            <Link className={styles.primary} href={`/du-an/${projectId}/home-dna?reopen=family,priorities,site`}>Mở lại Home DNA</Link>
+            <Link className={styles.primary} href={`/projects/${projectId}/home-dna?reopen=family,priorities,site`}>Mở lại Home DNA</Link>
           ) : v2Exists ? (
-            <Link className={styles.primary} href={`/du-an/${projectId}/phien-ban`}>So sánh V1 và V2</Link>
+            <Link className={styles.primary} href={`/projects/${projectId}/versions`}>So sánh V1 và V2</Link>
           ) : (
             <button className={styles.primary} type="button" onClick={() => dispatch({ type: "CREATE_VERSION" })}>Xác nhận và tạo V2</button>
           )}

@@ -23,7 +23,7 @@ export function ProofSection({ copy }: { copy: MarketingCopy }) {
         </div>
         <figure className={styles.proofMedia}>
           <Image
-            src="/images/home-vision-brief-lam-ro-nhu-cau-v2.webp"
+              src="/images/home-vision-needs-brief-v2.webp"
             alt={copy.proof.alt}
             width={1536}
             height={1024}

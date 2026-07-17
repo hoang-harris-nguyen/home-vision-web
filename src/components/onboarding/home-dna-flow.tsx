@@ -389,7 +389,7 @@ function HomeDnaFlowSession({ projectId }: { projectId: string }) {
                 Quay lại
               </button>
             ) : (
-              <Link className={styles.textButton} href="/bat-dau">
+              <Link className={styles.textButton} href="/get-started">
                 Về kiểm tra ban đầu
               </Link>
             )}

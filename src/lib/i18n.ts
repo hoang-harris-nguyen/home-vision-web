@@ -13,5 +13,5 @@ export function localizedPath(locale: Locale, path = "") {
 }
 
 export function readinessPath(locale: Locale) {
-  return locale === "en" ? "/en/get-started" : "/bat-dau";
+  return locale === "en" ? "/en/get-started" : "/get-started";
 }

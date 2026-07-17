@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/en/get-started",
     languages: {
-      vi: "/bat-dau",
+      vi: "/get-started",
       en: "/en/get-started",
     },
   },

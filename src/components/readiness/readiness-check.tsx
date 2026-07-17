@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import styles from "@/app/bat-dau/readiness.module.css";
+import styles from "@/app/get-started/readiness.module.css";
 import { ConceptBoundary } from "@/components/project-flow/concept-boundary";
 import { ProjectFlowShell } from "@/components/project-flow/project-flow-shell";
 import type { ProjectFlowStage } from "@/components/project-flow/project-stage-rail";

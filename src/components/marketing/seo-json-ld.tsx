@@ -32,7 +32,7 @@ export function SeoJsonLd({ locale }: { locale: Locale }) {
         "@type": "ImageObject",
         "@id": primaryImageId,
         contentUrl: new URL(
-          "/images/lam-ro-nhu-cau-truoc-thiet-ke-nha-pho-v2.webp",
+      "/images/clarify-needs-before-townhouse-design-v2.webp",
           siteUrl,
         ).toString(),
         caption: copy.hero.caption,

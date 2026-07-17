@@ -15,7 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         },
       },
       images: [
-        new URL("/images/lam-ro-nhu-cau-truoc-thiet-ke-nha-pho-v2.webp", siteUrl).toString(),
+      new URL("/images/clarify-needs-before-townhouse-design-v2.webp", siteUrl).toString(),
       ],
     },
     {
@@ -30,7 +30,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         },
       },
       images: [
-        new URL("/images/lam-ro-nhu-cau-truoc-thiet-ke-nha-pho-v2.webp", siteUrl).toString(),
+      new URL("/images/clarify-needs-before-townhouse-design-v2.webp", siteUrl).toString(),
       ],
     },
   ];

@@ -19,7 +19,7 @@ export function PathsSection({ copy }: { copy: MarketingCopy }) {
             </div>
             <div className={styles.pathMedia}>
               <Image
-                src="/images/phan-tich-khu-dat-truoc-thiet-ke-nha-pho-v2.webp"
+                src="/images/site-analysis-before-townhouse-design-v2.webp"
                 alt={copy.paths.known.alt}
                 width={1536}
                 height={1024}
@@ -35,7 +35,7 @@ export function PathsSection({ copy }: { copy: MarketingCopy }) {
             </div>
             <div className={styles.pathMedia}>
               <Image
-                src="/images/xac-dinh-tieu-chi-khu-dat-theo-nhu-cau-v2.webp"
+                src="/images/define-site-criteria-from-needs-v2.webp"
                 alt={copy.paths.unknown.alt}
                 width={1536}
                 height={1024}

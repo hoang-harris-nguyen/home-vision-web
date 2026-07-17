@@ -10,7 +10,7 @@ export function FinalCtaSection({ locale, copy }: { locale: Locale; copy: Market
 
   return (
     <>
-      <section className={styles.closingSection} id="bat-dau">
+      <section className={styles.closingSection} id="get-started">
         <div className={styles.container}>
           <div className={styles.closingPanel}>
             <h2>{copy.closing.title}</h2>

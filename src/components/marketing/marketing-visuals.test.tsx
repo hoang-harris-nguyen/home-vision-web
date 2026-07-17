@@ -24,9 +24,9 @@ describe("landing product proof visuals", () => {
 
     expect(
       screen.getByRole("img", { name: heroAlt }).getAttribute("src"),
-    ).toContain("lam-ro-nhu-cau-truoc-thiet-ke-nha-pho-v2.webp");
+    ).toContain("clarify-needs-before-townhouse-design-v2.webp");
     expect(
       screen.getByRole("img", { name: briefAlt }).getAttribute("src"),
-    ).toContain("home-vision-brief-lam-ro-nhu-cau-v2.webp");
+    ).toContain("home-vision-needs-brief-v2.webp");
   });
 });

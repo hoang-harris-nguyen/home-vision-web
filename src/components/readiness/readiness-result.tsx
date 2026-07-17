@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { RefObject } from "react";
-import styles from "@/app/bat-dau/readiness.module.css";
+import styles from "@/app/get-started/readiness.module.css";
 import type { Locale } from "@/lib/i18n";
 import { getReadinessContent } from "./readiness-content";
 import type { ReadinessResult } from "./readiness-model";

@@ -32,7 +32,7 @@ export function VersionScreen({ projectId }: { projectId: string }) {
     dispatch({ type: "CREATE_REVIEW_INVITATION", token });
   }
   if (state.versions.length < 2) {
-    return <Flow3Shell projectId={projectId} currentStage={4}><header className={styles.intro}><p className={styles.eyebrow}>Phiên bản</p><h1 ref={headingRef} tabIndex={-1}>Chưa có phiên bản thay đổi để so sánh.</h1></header><Link className={styles.primary} href={`/du-an/${projectId}/thay-doi`}>Tạo impact preview</Link></Flow3Shell>;
+    return <Flow3Shell projectId={projectId} currentStage={4}><header className={styles.intro}><p className={styles.eyebrow}>Phiên bản</p><h1 ref={headingRef} tabIndex={-1}>Chưa có phiên bản thay đổi để so sánh.</h1></header><Link className={styles.primary} href={`/projects/${projectId}/changes`}>Tạo impact preview</Link></Flow3Shell>;
   }
   return (
     <Flow3Shell projectId={projectId} currentStage={4}>

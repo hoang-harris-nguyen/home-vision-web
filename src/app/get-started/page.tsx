@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: "Kiểm tra mức độ phù hợp | Home Vision",
   description:
     "Trả lời ba câu hỏi để biết Home Vision có phù hợp với giai đoạn chuẩn bị xây nhà phố của gia đình bạn hay không.",
-  alternates: { canonical: "/bat-dau" },
+  alternates: { canonical: "/get-started" },
   robots: {
     index: false,
     follow: false,

@@ -441,6 +441,6 @@ describe("HomeDnaFlow review and conditional handoff", () => {
     await waitFor(() => expect(document.activeElement).toBe(handoffHeading));
     expect(
       screen.getByRole("link", { name: "Tiếp tục Flow 3" }).getAttribute("href"),
-    ).toBe("/du-an/demo-townhouse/phan-tich");
+    ).toBe("/projects/demo-townhouse/analysis");
   });
 });

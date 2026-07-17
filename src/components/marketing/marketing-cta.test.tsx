@@ -23,7 +23,7 @@ describe("landing primary CTA", () => {
 
     expect(ctas).toHaveLength(3);
     for (const cta of ctas) {
-      expect(cta.getAttribute("href")).toBe("/bat-dau");
+      expect(cta.getAttribute("href")).toBe("/get-started");
     }
   });
 
