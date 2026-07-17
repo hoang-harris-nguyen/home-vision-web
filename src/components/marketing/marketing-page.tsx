@@ -1,4 +1,4 @@
-import { getMarketingCopy } from "@/content/marketing-copy";
+import { getMarketingCopy } from "@/i18n/marketing-copy";
 import type { Locale } from "@/lib/i18n";
 import { ChangeSection } from "./change-section";
 import { FaqSection } from "./faq-section";
@@ -11,7 +11,7 @@ import { ProcessSection } from "./process-section";
 import { ProofSection } from "./proof-section";
 import { ScopeSection } from "./scope-section";
 import { SeoJsonLd } from "./seo-json-ld";
-import styles from "@/app/landing.module.css";
+import styles from "./marketing.module.css";
 
 export function MarketingPage({ locale }: { locale: Locale }) {
   const copy = getMarketingCopy(locale);

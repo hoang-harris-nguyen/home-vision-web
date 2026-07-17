@@ -1,11 +1,14 @@
-import { getMarketingCopy } from "@/content/marketing-copy";
+import { getMarketingCopy } from "@/i18n/marketing-copy";
 import type { Locale } from "@/lib/i18n";
 import { siteName, siteUrl } from "@/lib/site";
 
 export function SeoJsonLd({ locale }: { locale: Locale }) {
   const copy = getMarketingCopy(locale);
   const language = locale === "en" ? "en-US" : "vi-VN";
-  const canonicalUrl = new URL(locale === "en" ? "/en" : "/", siteUrl).toString();
+  const canonicalUrl = new URL(
+    locale === "en" ? "/en" : "/",
+    siteUrl,
+  ).toString();
   const organizationId = new URL("/#organization", siteUrl).toString();
   const primaryImageId = new URL("/#primaryimage", siteUrl).toString();
 
@@ -32,7 +35,7 @@ export function SeoJsonLd({ locale }: { locale: Locale }) {
         "@type": "ImageObject",
         "@id": primaryImageId,
         contentUrl: new URL(
-      "/images/clarify-needs-before-townhouse-design-v2.webp",
+          "/images/clarify-needs-before-townhouse-design-v2.webp",
           siteUrl,
         ).toString(),
         caption: copy.hero.caption,

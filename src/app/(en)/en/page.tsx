@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { MarketingPage } from "@/components/marketing/marketing-page";
-import { getMarketingCopy } from "@/content/marketing-copy";
+import { getMarketingCopy } from "@/i18n/marketing-copy";
+import { siteUrl } from "@/lib/site";
 
 const copy = getMarketingCopy("en");
 
 export const metadata: Metadata = {
+  metadataBase: siteUrl,
   title: copy.meta.title,
   description: copy.meta.description,
   keywords: [...copy.meta.keywords],

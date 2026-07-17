@@ -1,6 +1,6 @@
 import Image from "next/image";
-import styles from "@/app/landing-sections.module.css";
-import type { MarketingCopy } from "@/content/marketing-copy";
+import styles from "./marketing-sections.module.css";
+import type { MarketingCopy } from "@/i18n/marketing-copy";
 
 export function PathsSection({ copy }: { copy: MarketingCopy }) {
   return (

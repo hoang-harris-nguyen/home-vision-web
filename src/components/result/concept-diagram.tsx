@@ -1,7 +1,7 @@
+import { viRuntimeCopy } from "@/i18n/locales/vi/runtime";
 import { useId } from "react";
 import type { DiagramState } from "./result-flow-model";
 import styles from "./flow3.module.css";
-
 export function ConceptDiagram({ diagram }: { diagram: DiagramState }) {
   const id = useId().replaceAll(":", "");
   const titleId = `${id}-diagram-title`;
@@ -17,12 +17,13 @@ export function ConceptDiagram({ diagram }: { diagram: DiagramState }) {
       },
     ]),
   );
-  const viewBoxHeight = 74 + 72 + Math.floor((diagram.zones.length - 1) / 2) * 110;
+  const viewBoxHeight =
+    74 + 72 + Math.floor((diagram.zones.length - 1) / 2) * 110;
   return (
     <figure className={styles.diagramFigure}>
       <div className={styles.diagramLabels}>
         <strong>Concept-only</strong>
-        <span>Không theo tỷ lệ</span>
+        <span>{viRuntimeCopy["components_result_conceptDiagram.copy001"]}</span>
       </div>
       <svg
         className={styles.diagram}
@@ -31,9 +32,11 @@ export function ConceptDiagram({ diagram }: { diagram: DiagramState }) {
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
       >
-        <title id={titleId}>Sơ đồ zoning concept của gia đình</title>
+        <title id={titleId}>
+          {viRuntimeCopy["components_result_conceptDiagram.copy002"]}
+        </title>
         <desc id={descriptionId}>
-          Quan hệ giữa vùng sinh hoạt chung, bếp ăn, khoảng đệm lưu trữ và vùng yên tĩnh.
+          {viRuntimeCopy["components_result_conceptDiagram.copy003"]}
         </desc>
         {diagram.relationships.map((relationship) => {
           const from = positions[relationship.fromZoneId];
@@ -54,9 +57,16 @@ export function ConceptDiagram({ diagram }: { diagram: DiagramState }) {
           const position = positions[zone.id];
           if (!position) return null;
           return (
-            <g key={zone.id} data-role={zone.role} data-requirement-refs={zone.requirementRefs.join(",")}>
+            <g
+              key={zone.id}
+              data-role={zone.role}
+              data-requirement-refs={zone.requirementRefs.join(",")}
+            >
               <rect {...position} rx="3" />
-              <text x={position.x + 16} y={position.y + position.height / 2 + 5}>
+              <text
+                x={position.x + 16}
+                y={position.y + position.height / 2 + 5}
+              >
                 {zone.label}
               </text>
             </g>
@@ -64,7 +74,10 @@ export function ConceptDiagram({ diagram }: { diagram: DiagramState }) {
         })}
       </svg>
       <figcaption>
-        <strong>Giả định đang dùng:</strong> {diagram.assumptions.join(" ")}
+        <strong>
+          {viRuntimeCopy["components_result_conceptDiagram.copy004"]}
+        </strong>{" "}
+        {diagram.assumptions.join(" ")}
       </figcaption>
     </figure>
   );

@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { getMarketingCopy } from "@/content/marketing-copy";
+import { getMarketingCopy } from "@/i18n/marketing-copy";
 import { FinalCtaSection } from "./final-cta-section";
 import { HeroSection } from "./hero-section";
 import { MarketingHeader } from "./marketing-header";

@@ -20,6 +20,12 @@ Use `pnpm api:fetch` to refresh only the cached contract and `pnpm api:types` to
 
 Mock data must also satisfy the generated contract. Local types are reserved for component props, reducer actions, validation state, and browser-only persistence metadata that are not API payloads.
 
+## Architecture
+
+The project uses Next.js 16 App Router with separate Vietnamese and English root layouts while preserving `/` as the default Vietnamese URL and `/en` for English. Feature UI owns its styles, and user-facing copy lives under `src/i18n`.
+
+Read [`docs/nextjs-architecture.md`](docs/nextjs-architecture.md) before adding routes or features. The architectural decision is recorded in [`docs/decisions/ADR-001-nextjs-app-structure.md`](docs/decisions/ADR-001-nextjs-app-structure.md).
+
 ## Getting Started
 
 First, run the development server:

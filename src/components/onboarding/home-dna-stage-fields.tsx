@@ -1,3 +1,4 @@
+import { viRuntimeCopy } from "@/i18n/locales/vi/runtime";
 import styles from "./home-dna.module.css";
 import {
   decisionMakerChoices,
@@ -5,14 +6,13 @@ import {
   routineChoices,
   spaceNeedChoices,
   type Choice,
-} from "./home-dna-content";
+} from "@/i18n/locales/vi/home-dna";
 import type {
   HomeDnaAnswers,
   HomeDnaStage,
   Routine,
   SpaceNeed,
 } from "./home-dna-model";
-
 type StageFieldsProps = {
   stage: HomeDnaStage;
   answers: HomeDnaAnswers;
@@ -23,7 +23,6 @@ type StageFieldsProps = {
   errorField?: string;
   errorId: string;
 };
-
 function RadioChoices<T extends string>({
   name,
   value,
@@ -56,7 +55,6 @@ function RadioChoices<T extends string>({
     </div>
   );
 }
-
 function CheckboxChoices<T extends string>({
   values,
   choices,
@@ -72,7 +70,8 @@ function CheckboxChoices<T extends string>({
     <div className={styles.choiceGrid}>
       {choices.map((choice) => {
         const checked = values.includes(choice.value);
-        const disabled = !checked && limit !== undefined && values.length >= limit;
+        const disabled =
+          !checked && limit !== undefined && values.length >= limit;
         return (
           <label className={styles.choice} key={choice.value}>
             <input
@@ -93,13 +92,11 @@ function CheckboxChoices<T extends string>({
     </div>
   );
 }
-
 function toggleValue<T extends string>(values: T[], value: T) {
   return values.includes(value)
     ? values.filter((item) => item !== value)
     : [...values, value];
 }
-
 export function HomeDnaStageFields({
   stage,
   answers,
@@ -109,13 +106,16 @@ export function HomeDnaStageFields({
 }: StageFieldsProps) {
   const describedBy = (field: string) =>
     errorField === field ? errorId : undefined;
-
   if (stage === "family") {
     return (
       <>
         <fieldset aria-describedby={describedBy("household-size")}>
-          <legend>Gia đình có bao nhiêu người sống thường xuyên?</legend>
-          <p className={styles.help}>Không cần cung cấp tên hoặc ảnh thành viên.</p>
+          <legend>
+            {viRuntimeCopy["components_onboarding_homeDnaStageFields.copy001"]}
+          </legend>
+          <p className={styles.help}>
+            {viRuntimeCopy["components_onboarding_homeDnaStageFields.copy002"]}
+          </p>
           <RadioChoices
             name="household-size"
             value={answers.householdSize}
@@ -124,9 +124,11 @@ export function HomeDnaStageFields({
           />
         </fieldset>
         <fieldset className={styles.secondaryQuestion}>
-          <legend>Có nhu cầu nào cần lưu ý?</legend>
+          <legend>
+            {viRuntimeCopy["components_onboarding_homeDnaStageFields.copy003"]}
+          </legend>
           <p className={styles.help}>
-            Không bắt buộc. Chỉ chọn thông tin ảnh hưởng cách sử dụng không gian.
+            {viRuntimeCopy["components_onboarding_homeDnaStageFields.copy004"]}
           </p>
           <CheckboxChoices
             values={answers.spaceNeeds ?? []}
@@ -147,8 +149,12 @@ export function HomeDnaStageFields({
           />
         </fieldset>
         <fieldset className={styles.secondaryQuestion}>
-          <legend>Ai thường cùng bạn tham gia quyết định?</legend>
-          <p className={styles.help}>Không bắt buộc. Chọn những người phù hợp.</p>
+          <legend>
+            {viRuntimeCopy["components_onboarding_homeDnaStageFields.copy005"]}
+          </legend>
+          <p className={styles.help}>
+            {viRuntimeCopy["components_onboarding_homeDnaStageFields.copy006"]}
+          </p>
           <CheckboxChoices
             values={answers.decisionMakers ?? []}
             choices={decisionMakerChoices}
@@ -162,21 +168,25 @@ export function HomeDnaStageFields({
         </fieldset>
         {answers.householdSize ? (
           <p className={styles.reflection} role="status">
-            Home Vision sẽ chuẩn bị nhu cầu cho {householdChoices
+            {viRuntimeCopy["components_onboarding_homeDnaStageFields.copy007"]}
+            {householdChoices
               .find((choice) => choice.value === answers.householdSize)
-              ?.label.toLocaleLowerCase("vi")} và giữ người cùng quyết định trong
-            cuộc trao đổi.
+              ?.label.toLocaleLowerCase("vi")}
+            {viRuntimeCopy["components_onboarding_homeDnaStageFields.copy008"]}
           </p>
         ) : null}
       </>
     );
   }
-
   if (stage === "lifestyle") {
     return (
       <fieldset aria-describedby={describedBy("routines")}>
-        <legend>Những hoạt động nào ảnh hưởng nhiều nhất đến cách gia đình sống?</legend>
-        <p className={styles.help}>Chọn từ 1 đến 5 tình huống sống.</p>
+        <legend>
+          {viRuntimeCopy["components_onboarding_homeDnaStageFields.copy009"]}
+        </legend>
+        <p className={styles.help}>
+          {viRuntimeCopy["components_onboarding_homeDnaStageFields.copy010"]}
+        </p>
         <CheckboxChoices
           values={answers.routines ?? []}
           choices={routineChoices}
@@ -186,17 +196,18 @@ export function HomeDnaStageFields({
           }
         />
         <p className={styles.selectionCount} aria-live="polite">
-          {answers.routines?.length ?? 0}/5 đã chọn
+          {answers.routines?.length ?? 0}
+          {viRuntimeCopy["components_onboarding_homeDnaStageFields.copy011"]}
         </p>
         {answers.routines?.length ? (
           <p className={styles.reflection} role="status">
-            Home Vision sẽ dùng {answers.routines.length} tình huống sống này để
-            kiểm tra công năng, sự riêng tư, ánh sáng và khả năng di chuyển.
+            {viRuntimeCopy["components_onboarding_homeDnaStageFields.copy012"]}
+            {answers.routines.length}
+            {viRuntimeCopy["components_onboarding_homeDnaStageFields.copy013"]}
           </p>
         ) : null}
       </fieldset>
     );
   }
-
   return null;
 }

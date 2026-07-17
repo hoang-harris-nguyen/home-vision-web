@@ -159,14 +159,46 @@ const vi = {
     intro:
       "Các câu trả lời dưới đây giúp bạn xác định Home Vision phù hợp ở giai đoạn nào và đâu là phần vẫn cần kiến trúc sư hoặc kỹ sư kiểm tra.",
     items: [
-      { question: "Home Vision có thay thế kiến trúc sư không?", answer: "Không. Home Vision giúp gia đình làm rõ nhu cầu và chuẩn bị concept để trao đổi. Kiến trúc sư và kỹ sư vẫn chịu trách nhiệm kiểm tra khu đất, quy chuẩn, kết cấu, kỹ thuật và hồ sơ thi công." },
-      { question: "Tôi chưa có đất thì có sử dụng được không?", answer: "Có. Bạn có thể bắt đầu từ thành viên, thói quen và mức ưu tiên. Home Vision tạo hồ sơ tiêu chí khu đất và concept không phụ thuộc một lô đất cụ thể, với các giả định được ghi rõ." },
-      { question: "Concept có thể dùng để thi công không?", answer: "Không. Concept là tài liệu định hướng để thảo luận. Trước khi xây dựng, dự án cần hồ sơ thiết kế kỹ thuật, kiểm tra pháp lý và xác nhận của các chuyên gia phù hợp." },
-      { question: "Home Vision khác ChatGPT hoặc ảnh Pinterest thế nào?", answer: "Ảnh tham khảo giúp nói về phong cách, còn công cụ trò chuyện chung có thể tóm tắt ý tưởng. Home Vision tập trung lưu nhu cầu có cấu trúc, chỉ ra điểm chưa thống nhất, giải thích căn cứ của từng gợi ý và giữ lại quyết định qua các lần thay đổi." },
-      { question: "Tôi cần chuẩn bị thông tin gì?", answer: "Bạn chỉ cần bắt đầu bằng số thành viên, cách sinh hoạt, không gian mong muốn và điều gia đình ưu tiên. Nếu đã có đất, bạn có thể thêm kích thước ước lượng và đặc điểm đường vào." },
-      { question: "Dữ liệu gia đình và khu đất được xử lý thế nào?", answer: "Phiên bản đầu không yêu cầu địa chỉ chính xác, giấy tờ đất, thu nhập chính xác hoặc ảnh thành viên. Bạn có thể xem, xuất và yêu cầu xóa dữ liệu dự án. Dữ liệu không dùng để huấn luyện theo mặc định." },
-      { question: "Gói khám phá miễn phí bao gồm những gì?", answer: "Bạn có thể bắt đầu Home DNA, xem mức ưu tiên, một gợi ý được giải thích, một điểm còn mâu thuẫn hoặc thiếu thông tin và concept đầu tiên để đánh giá mức độ phù hợp." },
-      { question: "Hiện Home Vision hỗ trợ loại nhà nào?", answer: "Giai đoạn đầu tập trung vào gia đình chuẩn bị xây nhà phố. Biệt thự, căn hộ, cải tạo, công trình thương mại và dự án cần bản vẽ kỹ thuật chưa nằm trong phạm vi hỗ trợ." },
+      {
+        question: "Home Vision có thay thế kiến trúc sư không?",
+        answer:
+          "Không. Home Vision giúp gia đình làm rõ nhu cầu và chuẩn bị concept để trao đổi. Kiến trúc sư và kỹ sư vẫn chịu trách nhiệm kiểm tra khu đất, quy chuẩn, kết cấu, kỹ thuật và hồ sơ thi công.",
+      },
+      {
+        question: "Tôi chưa có đất thì có sử dụng được không?",
+        answer:
+          "Có. Bạn có thể bắt đầu từ thành viên, thói quen và mức ưu tiên. Home Vision tạo hồ sơ tiêu chí khu đất và concept không phụ thuộc một lô đất cụ thể, với các giả định được ghi rõ.",
+      },
+      {
+        question: "Concept có thể dùng để thi công không?",
+        answer:
+          "Không. Concept là tài liệu định hướng để thảo luận. Trước khi xây dựng, dự án cần hồ sơ thiết kế kỹ thuật, kiểm tra pháp lý và xác nhận của các chuyên gia phù hợp.",
+      },
+      {
+        question: "Home Vision khác ChatGPT hoặc ảnh Pinterest thế nào?",
+        answer:
+          "Ảnh tham khảo giúp nói về phong cách, còn công cụ trò chuyện chung có thể tóm tắt ý tưởng. Home Vision tập trung lưu nhu cầu có cấu trúc, chỉ ra điểm chưa thống nhất, giải thích căn cứ của từng gợi ý và giữ lại quyết định qua các lần thay đổi.",
+      },
+      {
+        question: "Tôi cần chuẩn bị thông tin gì?",
+        answer:
+          "Bạn chỉ cần bắt đầu bằng số thành viên, cách sinh hoạt, không gian mong muốn và điều gia đình ưu tiên. Nếu đã có đất, bạn có thể thêm kích thước ước lượng và đặc điểm đường vào.",
+      },
+      {
+        question: "Dữ liệu gia đình và khu đất được xử lý thế nào?",
+        answer:
+          "Phiên bản đầu không yêu cầu địa chỉ chính xác, giấy tờ đất, thu nhập chính xác hoặc ảnh thành viên. Bạn có thể xem, xuất và yêu cầu xóa dữ liệu dự án. Dữ liệu không dùng để huấn luyện theo mặc định.",
+      },
+      {
+        question: "Gói khám phá miễn phí bao gồm những gì?",
+        answer:
+          "Bạn có thể bắt đầu Home DNA, xem mức ưu tiên, một gợi ý được giải thích, một điểm còn mâu thuẫn hoặc thiếu thông tin và concept đầu tiên để đánh giá mức độ phù hợp.",
+      },
+      {
+        question: "Hiện Home Vision hỗ trợ loại nhà nào?",
+        answer:
+          "Giai đoạn đầu tập trung vào gia đình chuẩn bị xây nhà phố. Biệt thự, căn hộ, cải tạo, công trình thương mại và dự án cần bản vẽ kỹ thuật chưa nằm trong phạm vi hỗ trợ.",
+      },
     ],
   },
   closing: {
@@ -211,30 +243,53 @@ const en = {
     title: "Clarify your needs before designing your townhouse.",
     lead: "Home Vision helps your family align priorities, uncover open questions, and prepare a concept for a clearer conversation with an architect.",
     secondary: "View a sample brief",
-    imageAlt: "A townhouse model with needs, zoning, and material layers arranged to clarify a concept before design",
-    caption: "An illustration of needs, constraints, and zoning being organized before design begins.",
+    imageAlt:
+      "A townhouse model with needs, zoning, and material layers arranged to clarify a concept before design",
+    caption:
+      "An illustration of needs, constraints, and zoning being organized before design begins.",
   },
   problem: {
     title: "What should your family align on before home design begins?",
-    intro: "A first home often starts as a collection of separate ideas. The first task is to clarify daily needs, priorities, constraints, and anything family members have not yet agreed on.",
+    intro:
+      "A first home often starts as a collection of separate ideas. The first task is to clarify daily needs, priorities, constraints, and anything family members have not yet agreed on.",
     items: [
-      { title: "Everyone imagines a different home", body: "One person may prioritize a larger kitchen while another needs privacy or an open courtyard. Without a shared brief, different wishes can look like agreement." },
-      { title: "Beautiful references do not capture every need", body: "Reference images express taste, but not the full picture of routines, budget, site conditions, or the trade-offs your family is willing to make." },
-      { title: "A small change can affect many decisions", body: "More storage, a relocated room, or added daylight can change circulation, usable area, and priorities that were already agreed." },
+      {
+        title: "Everyone imagines a different home",
+        body: "One person may prioritize a larger kitchen while another needs privacy or an open courtyard. Without a shared brief, different wishes can look like agreement.",
+      },
+      {
+        title: "Beautiful references do not capture every need",
+        body: "Reference images express taste, but not the full picture of routines, budget, site conditions, or the trade-offs your family is willing to make.",
+      },
+      {
+        title: "A small change can affect many decisions",
+        body: "More storage, a relocated room, or added daylight can change circulation, usable area, and priorities that were already agreed.",
+      },
     ],
   },
   process: {
     title: "How Home Vision clarifies your home requirements",
-    statement: "A structured consultation instead of a blank page. Each answer is retained so your family can understand how the concept took shape.",
+    statement:
+      "A structured consultation instead of a blank page. Each answer is retained so your family can understand how the concept took shape.",
     items: [
-      { title: "Share how your family lives", body: "Capture household members, routines, room needs, priorities, site status, and reference images if available." },
-      { title: "See what matters most", body: "Home DNA groups your needs, surfaces unresolved points, and explains the basis for each suggestion." },
-      { title: "Take the concept into a conversation", body: "The brief brings together needs, assumptions, and trade-offs so your family can speak more clearly with an architect." },
+      {
+        title: "Share how your family lives",
+        body: "Capture household members, routines, room needs, priorities, site status, and reference images if available.",
+      },
+      {
+        title: "See what matters most",
+        body: "Home DNA groups your needs, surfaces unresolved points, and explains the basis for each suggestion.",
+      },
+      {
+        title: "Take the concept into a conversation",
+        body: "The brief brings together needs, assumptions, and trade-offs so your family can speak more clearly with an architect.",
+      },
     ],
   },
   paths: {
     title: "With or without a site, you can start in the right place.",
-    intro: "Home Vision provides two paths so the concept reflects what your family actually knows, without turning assumptions into technical conclusions.",
+    intro:
+      "Home Vision provides two paths so the concept reflects what your family actually knows, without turning assumptions into technical conclusions.",
     known: {
       title: "You already have a site",
       body: "Add approximate dimensions, access direction, and road conditions. The concept records what you provided and what an architect still needs to verify.",
@@ -249,7 +304,8 @@ const en = {
   proof: {
     eyebrow: "Sample brief",
     title: "What is included in a Home Vision Brief?",
-    intro: "The brief is a concept document that gives your family and specialists one shared view of needs, assumptions, and decisions before technical design begins.",
+    intro:
+      "The brief is a concept document that gives your family and specialists one shared view of needs, assumptions, and decisions before technical design begins.",
     items: [
       "A summary of family needs and priorities",
       "Reasoned suggestions with benefits and trade-offs",
@@ -258,11 +314,13 @@ const en = {
     ],
     note: "The sample brief uses illustrative data and does not represent a real project.",
     alt: "A townhouse model with priority groups, zoning layers, and early massing options represented in a pre-design brief",
-    caption: "An illustration of how a brief connects needs, trade-offs, and an early concept for discussion before design.",
+    caption:
+      "An illustration of how a brief connects needs, trade-offs, and an early concept for discussion before design.",
   },
   change: {
     title: "See what will change before the concept changes.",
-    intro: "When your family adjusts one detail, Home Vision separates what changes, what stays fixed, and which trade-offs need consideration before creating the next version.",
+    intro:
+      "When your family adjusts one detail, Home Vision separates what changes, what stays fixed, and which trade-offs need consideration before creating the next version.",
     requestLabel: "Family request",
     request: "“We would like more kitchen storage.”",
     note: "An illustration of how one request becomes a decision that can be reviewed.",
@@ -275,15 +333,29 @@ const en = {
   },
   scope: {
     title: "Start free to see what still needs clarification.",
-    intro: "Free Explorer focuses on the first decisions, giving your family enough clarity to judge whether Home Vision fits your project.",
+    intro:
+      "Free Explorer focuses on the first decisions, giving your family enough clarity to judge whether Home Vision fits your project.",
     items: [
-      { title: "Home DNA and priorities", body: "A structured view of what your family needs, wants, and is prepared to trade off." },
-      { title: "Suggestions with reasoning", body: "Each suggestion includes its basis, benefits, and points to consider." },
-      { title: "Unresolved points", body: "See one disagreement or missing piece of information before design begins." },
-      { title: "First concept", body: "A direction-setting document for starting the conversation with an architect." },
+      {
+        title: "Home DNA and priorities",
+        body: "A structured view of what your family needs, wants, and is prepared to trade off.",
+      },
+      {
+        title: "Suggestions with reasoning",
+        body: "Each suggestion includes its basis, benefits, and points to consider.",
+      },
+      {
+        title: "Unresolved points",
+        body: "See one disagreement or missing piece of information before design begins.",
+      },
+      {
+        title: "First concept",
+        body: "A direction-setting document for starting the conversation with an architect.",
+      },
     ],
     boundaryTitle: "Clear boundaries are part of earning trust.",
-    boundaryIntro: "Home Vision supports the needs-definition stage. Technical decisions still require qualified professionals who understand the actual site.",
+    boundaryIntro:
+      "Home Vision supports the needs-definition stage. Technical decisions still require qualified professionals who understand the actual site.",
     boundaries: [
       "Does not replace an architect or engineer.",
       "Does not produce technical or construction drawings.",
@@ -294,16 +366,49 @@ const en = {
   },
   faq: {
     title: "Questions to clarify before you begin.",
-    intro: "These answers explain when Home Vision is useful and which parts still need to be checked by an architect or engineer.",
+    intro:
+      "These answers explain when Home Vision is useful and which parts still need to be checked by an architect or engineer.",
     items: [
-      { question: "Does Home Vision replace an architect?", answer: "No. Home Vision helps your family clarify needs and prepare a concept for discussion. Architects and engineers remain responsible for checking the site, regulations, structure, technical systems, and construction documents." },
-      { question: "Can I use Home Vision before I have a site?", answer: "Yes. You can start with household members, routines, and priorities. Home Vision creates a site criteria profile and a site-independent concept with assumptions stated clearly." },
-      { question: "Can the concept be used for construction?", answer: "No. The concept is a direction-setting discussion document. Construction requires technical design, legal checks, and confirmation by appropriate professionals." },
-      { question: "How is Home Vision different from ChatGPT or Pinterest?", answer: "Reference images help communicate style, while general chat tools can summarize ideas. Home Vision structures needs, surfaces unresolved points, explains the basis for suggestions, and retains decisions across changes." },
-      { question: "What information should I prepare?", answer: "Start with household size, routines, desired spaces, and family priorities. If you already have a site, you can add approximate dimensions and access conditions." },
-      { question: "How is family and site data handled?", answer: "The first version does not require an exact address, land documents, precise income, or family photographs. You can view, export, and request deletion of project data. Data is not used for training by default." },
-      { question: "What is included in the free exploration?", answer: "You can start Home DNA, see your priorities, one explained suggestion, one unresolved or missing point, and a first concept to assess fit." },
-      { question: "Which home types does Home Vision support?", answer: "The first stage focuses on families preparing to build a townhouse. Villas, apartments, renovations, commercial projects, and projects requiring technical drawings are outside the current scope." },
+      {
+        question: "Does Home Vision replace an architect?",
+        answer:
+          "No. Home Vision helps your family clarify needs and prepare a concept for discussion. Architects and engineers remain responsible for checking the site, regulations, structure, technical systems, and construction documents.",
+      },
+      {
+        question: "Can I use Home Vision before I have a site?",
+        answer:
+          "Yes. You can start with household members, routines, and priorities. Home Vision creates a site criteria profile and a site-independent concept with assumptions stated clearly.",
+      },
+      {
+        question: "Can the concept be used for construction?",
+        answer:
+          "No. The concept is a direction-setting discussion document. Construction requires technical design, legal checks, and confirmation by appropriate professionals.",
+      },
+      {
+        question: "How is Home Vision different from ChatGPT or Pinterest?",
+        answer:
+          "Reference images help communicate style, while general chat tools can summarize ideas. Home Vision structures needs, surfaces unresolved points, explains the basis for suggestions, and retains decisions across changes.",
+      },
+      {
+        question: "What information should I prepare?",
+        answer:
+          "Start with household size, routines, desired spaces, and family priorities. If you already have a site, you can add approximate dimensions and access conditions.",
+      },
+      {
+        question: "How is family and site data handled?",
+        answer:
+          "The first version does not require an exact address, land documents, precise income, or family photographs. You can view, export, and request deletion of project data. Data is not used for training by default.",
+      },
+      {
+        question: "What is included in the free exploration?",
+        answer:
+          "You can start Home DNA, see your priorities, one explained suggestion, one unresolved or missing point, and a first concept to assess fit.",
+      },
+      {
+        question: "Which home types does Home Vision support?",
+        answer:
+          "The first stage focuses on families preparing to build a townhouse. Villas, apartments, renovations, commercial projects, and projects requiring technical drawings are outside the current scope.",
+      },
     ],
   },
   closing: {

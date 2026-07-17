@@ -1,3 +1,4 @@
+import { viRuntimeCopy } from "@/i18n/locales/vi/runtime";
 import Link from "next/link";
 import type { Ref } from "react";
 import type {
@@ -5,7 +6,6 @@ import type {
   HomeDnaFollowup,
 } from "./home-dna-model";
 import styles from "./home-dna.module.css";
-
 export function HomeDnaFollowupView({
   question,
   index,
@@ -22,27 +22,35 @@ export function HomeDnaFollowupView({
   headingRef: Ref<HTMLHeadingElement>;
 }) {
   const isLast = index === total - 1;
-
   return (
     <section className={styles.followup}>
-      <p className={styles.eyebrow}>Câu hỏi bổ sung · {index + 1}/{total}</p>
-      <h1 id="home-dna-stage-title" ref={headingRef} tabIndex={-1}>{question.title}</h1>
-      <p className={styles.followupReason}>Vì sao hỏi: {question.reason}</p>
+      <p className={styles.eyebrow}>
+        {viRuntimeCopy["components_onboarding_homeDnaCompletion.copy001"]}
+        {index + 1}/{total}
+      </p>
+      <h1 id="home-dna-stage-title" ref={headingRef} tabIndex={-1}>
+        {question.title}
+      </h1>
+      <p className={styles.followupReason}>
+        {viRuntimeCopy["components_onboarding_homeDnaCompletion.copy002"]}
+        {question.reason}
+      </p>
       <p className={styles.followupNote}>
-        Hiện tại câu này được giữ là “Chưa biết”. Bạn vẫn có thể tiếp tục phân tích.
+        {viRuntimeCopy["components_onboarding_homeDnaCompletion.copy003"]}
       </p>
       <div className={styles.actions}>
         <button className={styles.primaryAction} type="button" onClick={onNext}>
-          {isLast ? "Sẵn sàng phân tích" : "Câu tiếp theo"}
+          {isLast
+            ? viRuntimeCopy["components_onboarding_homeDnaCompletion.copy004"]
+            : viRuntimeCopy["components_onboarding_homeDnaCompletion.copy005"]}
         </button>
         <button className={styles.textButton} type="button" onClick={onBack}>
-          Quay lại kiểm tra
+          {viRuntimeCopy["components_onboarding_homeDnaCompletion.copy006"]}
         </button>
       </div>
     </section>
   );
 }
-
 export function HomeDnaConfirmedView({
   snapshot,
   headingRef,
@@ -54,24 +62,27 @@ export function HomeDnaConfirmedView({
 }) {
   return (
     <section className={styles.handoff} aria-labelledby="home-dna-stage-title">
-      <p className={styles.eyebrow}>Home DNA · Snapshot trong phiên</p>
+      <p className={styles.eyebrow}>
+        {viRuntimeCopy["components_onboarding_homeDnaCompletion.copy007"]}
+      </p>
       <h1 id="home-dna-stage-title" ref={headingRef} tabIndex={-1}>
-        Bản xác nhận demo trong phiên đã sẵn sàng
+        {viRuntimeCopy["components_onboarding_homeDnaCompletion.copy008"]}
       </h1>
-      <p>
-        Đây là snapshot cục bộ và xác định từ câu trả lời hiện tại, chỉ dùng cho
-        phiên demo này. Đây không phải xác nhận từ máy chủ hay dữ liệu dự án chính thức.
-      </p>
+      <p>{viRuntimeCopy["components_onboarding_homeDnaCompletion.copy009"]}</p>
       <p className={styles.snapshotMeta}>
-        Nguồn: mock theo API contract · Schema {snapshot.schemaVersion}
+        {viRuntimeCopy["components_onboarding_homeDnaCompletion.copy010"]}
+        {snapshot.schemaVersion}
       </p>
-      <button className={styles.primaryAction} type="button" onClick={onContinue}>
-        Chuyển sang bước bàn giao
+      <button
+        className={styles.primaryAction}
+        type="button"
+        onClick={onContinue}
+      >
+        {viRuntimeCopy["components_onboarding_homeDnaCompletion.copy011"]}
       </button>
     </section>
   );
 }
-
 export function HomeDnaHandoff({
   projectId,
   headingRef,
@@ -81,19 +92,18 @@ export function HomeDnaHandoff({
 }) {
   return (
     <section className={styles.handoff} aria-labelledby="home-dna-stage-title">
-      <p className={styles.eyebrow}>Home DNA · Snapshot demo đã khóa trong phiên</p>
-      <h1 id="home-dna-stage-title" ref={headingRef} tabIndex={-1}>
-        Sẵn sàng chuyển sang phân tích
-      </h1>
-      <p>
-        Home DNA đã đủ để Flow 3 phân tích các ràng buộc và cơ hội. Những điểm
-        chưa rõ vẫn được giữ nguyên, không bị hệ thống tự suy đoán.
+      <p className={styles.eyebrow}>
+        {viRuntimeCopy["components_onboarding_homeDnaCompletion.copy012"]}
       </p>
+      <h1 id="home-dna-stage-title" ref={headingRef} tabIndex={-1}>
+        {viRuntimeCopy["components_onboarding_homeDnaCompletion.copy013"]}
+      </h1>
+      <p>{viRuntimeCopy["components_onboarding_homeDnaCompletion.copy014"]}</p>
       <Link
         className={styles.primaryAction}
         href={`/projects/${projectId}/analysis`}
       >
-        Tiếp tục Flow 3
+        {viRuntimeCopy["components_onboarding_homeDnaCompletion.copy015"]}
       </Link>
     </section>
   );

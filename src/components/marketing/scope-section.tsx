@@ -1,5 +1,5 @@
-import styles from "@/app/landing-sections.module.css";
-import type { MarketingCopy } from "@/content/marketing-copy";
+import styles from "./marketing-sections.module.css";
+import type { MarketingCopy } from "@/i18n/marketing-copy";
 
 export function ScopeSection({ copy }: { copy: MarketingCopy }) {
   return (
@@ -24,7 +24,10 @@ export function ScopeSection({ copy }: { copy: MarketingCopy }) {
           </div>
         </div>
 
-        <aside className={styles.boundaryPanel} aria-labelledby="boundary-title">
+        <aside
+          className={styles.boundaryPanel}
+          aria-labelledby="boundary-title"
+        >
           <div>
             <h2 id="boundary-title">{copy.scope.boundaryTitle}</h2>
             <p>{copy.scope.boundaryIntro}</p>

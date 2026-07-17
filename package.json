@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "test:structure": "node --test scripts/next-structure.test.mjs",
     "test:watch": "vitest",
     "api:fetch": "node scripts/fetch-openapi.mjs",
     "api:types": "openapi-typescript src/api/schema/openapi.v1.json -o src/api/generated/schema.ts",

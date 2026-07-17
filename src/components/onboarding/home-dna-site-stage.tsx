@@ -1,4 +1,5 @@
-import { budgetChoices, floorChoices } from "./home-dna-content";
+import { viRuntimeCopy } from "@/i18n/locales/vi/runtime";
+import { budgetChoices, floorChoices } from "@/i18n/locales/vi/home-dna";
 import type { components } from "@/api/generated/schema";
 import {
   type BudgetBand,
@@ -8,10 +9,8 @@ import {
   type SiteMode,
 } from "./home-dna-model";
 import styles from "./home-dna.module.css";
-
 export type SiteSubstep =
   components["schemas"]["HomeDnaResumePositionDto"]["siteSubstep"];
-
 type SiteStageProps = {
   answers: HomeDnaAnswers;
   substep: SiteSubstep;
@@ -22,7 +21,6 @@ type SiteStageProps = {
   errorField?: string;
   errorId: string;
 };
-
 function Choice({
   checked,
   description,
@@ -55,7 +53,6 @@ function Choice({
     </label>
   );
 }
-
 export function HomeDnaSiteStage({
   answers,
   substep,
@@ -69,16 +66,22 @@ export function HomeDnaSiteStage({
         <fieldset
           aria-describedby={errorField === "site-mode" ? errorId : undefined}
         >
-          <legend>Hiện tại gia đình đã có khu đất chưa?</legend>
+          <legend>
+            {viRuntimeCopy["components_onboarding_homeDnaSiteStage.copy001"]}
+          </legend>
           <p className={styles.help}>
-            Hai trạng thái có giá trị ngang nhau nhưng tạo ra output khác nhau.
+            {viRuntimeCopy["components_onboarding_homeDnaSiteStage.copy002"]}
           </p>
           <div className={styles.siteModeGrid}>
             <Choice
               name="site-mode"
               value="known"
-              label="Đã có đất"
-              description="Dùng dữ liệu bạn biết và ghi rõ phần chưa xác minh."
+              label={
+                viRuntimeCopy["components_onboarding_homeDnaSiteStage.copy003"]
+              }
+              description={
+                viRuntimeCopy["components_onboarding_homeDnaSiteStage.copy004"]
+              }
               checked={answers.siteMode === "known"}
               onChange={() => {
                 setAnswer("siteMode", "known" as SiteMode);
@@ -88,8 +91,12 @@ export function HomeDnaSiteStage({
             <Choice
               name="site-mode"
               value="unknown"
-              label="Chưa có đất"
-              description="Tạo định hướng không phụ thuộc một lô đất cụ thể."
+              label={
+                viRuntimeCopy["components_onboarding_homeDnaSiteStage.copy005"]
+              }
+              description={
+                viRuntimeCopy["components_onboarding_homeDnaSiteStage.copy006"]
+              }
               checked={answers.siteMode === "unknown"}
               onChange={() => {
                 setAnswer("siteMode", "unknown" as SiteMode);
@@ -102,15 +109,14 @@ export function HomeDnaSiteStage({
         </fieldset>
         <div className={styles.siteNotice}>
           {answers.siteMode === "known"
-            ? "Thông tin khu đất do gia đình cung cấp và chưa được xác minh pháp lý hoặc kỹ thuật."
+            ? viRuntimeCopy["components_onboarding_homeDnaSiteStage.copy007"]
             : answers.siteMode === "unknown"
-              ? "Home Vision chỉ tạo Site Fit Profile dạng khoảng; không khuyên mua một lô cụ thể."
-              : "Chọn một trạng thái để xem các câu hỏi phù hợp."}
+              ? viRuntimeCopy["components_onboarding_homeDnaSiteStage.copy008"]
+              : viRuntimeCopy["components_onboarding_homeDnaSiteStage.copy009"]}
         </div>
       </>
     );
   }
-
   const knownSite = answers.siteMode === "known";
   return (
     <>
@@ -123,19 +129,27 @@ export function HomeDnaSiteStage({
               : undefined
           }
         >
-          <legend>Bạn đã biết kích thước cơ bản chưa?</legend>
+          <legend>
+            {viRuntimeCopy["components_onboarding_homeDnaSiteStage.copy010"]}
+          </legend>
           <div className={styles.choiceGrid}>
             <Choice
               name="site-dimensions"
               value="known"
-              label="Tôi đã có kích thước cơ bản"
+              label={
+                viRuntimeCopy["components_onboarding_homeDnaSiteStage.copy011"]
+              }
               checked={answers.siteDimensions === "known"}
-              onChange={() => setAnswer("siteDimensions", "known" as SiteKnowledge)}
+              onChange={() =>
+                setAnswer("siteDimensions", "known" as SiteKnowledge)
+              }
             />
             <Choice
               name="site-dimensions"
               value="unknown"
-              label="Tôi chưa biết kích thước"
+              label={
+                viRuntimeCopy["components_onboarding_homeDnaSiteStage.copy012"]
+              }
               checked={answers.siteDimensions === "unknown"}
               onChange={() => {
                 setAnswer("siteDimensions", "unknown" as SiteKnowledge);
@@ -147,7 +161,13 @@ export function HomeDnaSiteStage({
           {answers.siteDimensions === "known" ? (
             <div className={styles.fieldGrid}>
               <label className={styles.field}>
-                <span>Chiều rộng gần đúng</span>
+                <span>
+                  {
+                    viRuntimeCopy[
+                      "components_onboarding_homeDnaSiteStage.copy013"
+                    ]
+                  }
+                </span>
                 <input
                   type="number"
                   inputMode="decimal"
@@ -157,13 +177,21 @@ export function HomeDnaSiteStage({
                   onChange={(event) =>
                     setAnswer(
                       "siteWidthM",
-                      event.target.value ? Number(event.target.value) : undefined,
+                      event.target.value
+                        ? Number(event.target.value)
+                        : undefined,
                     )
                   }
                 />
               </label>
               <label className={styles.field}>
-                <span>Chiều dài gần đúng</span>
+                <span>
+                  {
+                    viRuntimeCopy[
+                      "components_onboarding_homeDnaSiteStage.copy014"
+                    ]
+                  }
+                </span>
                 <input
                   type="number"
                   inputMode="decimal"
@@ -173,7 +201,9 @@ export function HomeDnaSiteStage({
                   onChange={(event) =>
                     setAnswer(
                       "siteDepthM",
-                      event.target.value ? Number(event.target.value) : undefined,
+                      event.target.value
+                        ? Number(event.target.value)
+                        : undefined,
                     )
                   }
                 />
@@ -185,18 +215,54 @@ export function HomeDnaSiteStage({
         <fieldset
           aria-describedby={errorField === "broad-area" ? errorId : undefined}
         >
-          <legend>Khu vực ở mức rộng</legend>
-          <p className={styles.help}>Không cần địa chỉ chính xác.</p>
+          <legend>
+            {viRuntimeCopy["components_onboarding_homeDnaSiteStage.copy015"]}
+          </legend>
+          <p className={styles.help}>
+            {viRuntimeCopy["components_onboarding_homeDnaSiteStage.copy016"]}
+          </p>
           <label className={styles.field}>
-            <span>Thành phố hoặc khu vực</span>
+            <span>
+              {viRuntimeCopy["components_onboarding_homeDnaSiteStage.copy017"]}
+            </span>
             <select
               value={answers.broadArea ?? ""}
               onChange={(event) => setAnswer("broadArea", event.target.value)}
             >
-              <option value="">Chọn khu vực</option>
-              <option value="Đà Nẵng">Đà Nẵng</option>
+              <option value="">
+                {
+                  viRuntimeCopy[
+                    "components_onboarding_homeDnaSiteStage.copy018"
+                  ]
+                }
+              </option>
+              <option
+                value={
+                  viRuntimeCopy[
+                    "components_onboarding_homeDnaSiteStage.copy019"
+                  ]
+                }
+              >
+                {
+                  viRuntimeCopy[
+                    "components_onboarding_homeDnaSiteStage.copy020"
+                  ]
+                }
+              </option>
               <option value="TP.HCM">TP.HCM</option>
-              <option value="Khu vực khác">Khu vực khác</option>
+              <option
+                value={
+                  viRuntimeCopy[
+                    "components_onboarding_homeDnaSiteStage.copy021"
+                  ]
+                }
+              >
+                {
+                  viRuntimeCopy[
+                    "components_onboarding_homeDnaSiteStage.copy022"
+                  ]
+                }
+              </option>
             </select>
           </label>
         </fieldset>
@@ -206,10 +272,14 @@ export function HomeDnaSiteStage({
         className={styles.secondaryQuestion}
         aria-describedby={errorField === "site-scope" ? errorId : undefined}
       >
-        <legend>Số tầng và khoảng ngân sách</legend>
+        <legend>
+          {viRuntimeCopy["components_onboarding_homeDnaSiteStage.copy023"]}
+        </legend>
         <div className={styles.fieldGrid}>
           <div>
-            <p className={styles.help}>Gia đình đang cân nhắc bao nhiêu tầng?</p>
+            <p className={styles.help}>
+              {viRuntimeCopy["components_onboarding_homeDnaSiteStage.copy024"]}
+            </p>
             <div className={styles.choiceGridSingle}>
               {floorChoices.map((choice) => (
                 <Choice
@@ -224,7 +294,9 @@ export function HomeDnaSiteStage({
             </div>
           </div>
           <div>
-            <p className={styles.help}>Dùng khoảng; không hỏi thu nhập.</p>
+            <p className={styles.help}>
+              {viRuntimeCopy["components_onboarding_homeDnaSiteStage.copy025"]}
+            </p>
             <div className={styles.choiceGridSingle}>
               {budgetChoices.map((choice) => (
                 <Choice

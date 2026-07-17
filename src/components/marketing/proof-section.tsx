@@ -1,6 +1,6 @@
 import Image from "next/image";
-import styles from "@/app/landing-sections.module.css";
-import type { MarketingCopy } from "@/content/marketing-copy";
+import styles from "./marketing-sections.module.css";
+import type { MarketingCopy } from "@/i18n/marketing-copy";
 
 export function ProofSection({ copy }: { copy: MarketingCopy }) {
   return (
@@ -23,7 +23,7 @@ export function ProofSection({ copy }: { copy: MarketingCopy }) {
         </div>
         <figure className={styles.proofMedia}>
           <Image
-              src="/images/home-vision-needs-brief-v2.webp"
+            src="/images/home-vision-needs-brief-v2.webp"
             alt={copy.proof.alt}
             width={1536}
             height={1024}

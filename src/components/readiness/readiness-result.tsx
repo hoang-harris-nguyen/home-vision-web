@@ -1,19 +1,23 @@
+import { viRuntimeCopy } from "@/i18n/locales/vi/runtime";
 import Link from "next/link";
 import type { RefObject } from "react";
-import styles from "@/app/get-started/readiness.module.css";
+import styles from "./readiness.module.css";
 import type { Locale } from "@/lib/i18n";
-import { getReadinessContent } from "./readiness-content";
+import { getReadinessContent } from "@/i18n/locales/vi/readiness";
 import type { ReadinessResult } from "./readiness-model";
-
 type ReadinessResultProps = {
-  outcome: Exclude<ReadinessResult, { status: "incomplete" }>;
+  outcome: Exclude<
+    ReadinessResult,
+    {
+      status: "incomplete";
+    }
+  >;
   locale: Locale;
   focusTargetRef: RefObject<HTMLElement | null>;
   onAdjust: () => void;
   onRestart: () => void;
   answerLabels: string[];
 };
-
 export function ReadinessResultView({
   outcome,
   locale,
@@ -24,7 +28,6 @@ export function ReadinessResultView({
 }: ReadinessResultProps) {
   const { outOfScope, ui } = getReadinessContent(locale);
   const homeHref = locale === "en" ? "/en" : "/";
-
   if (outcome.status === "qualified") {
     return (
       <section className={styles.resultPanel} aria-labelledby="result-title">
@@ -60,11 +63,13 @@ export function ReadinessResultView({
         <div className={styles.resultActions}>
           {locale === "vi" ? (
             <Link className={styles.primaryAction} href="/auth/dang-ky">
-              Bắt đầu làm rõ nhu cầu
+              {viRuntimeCopy["components_readiness_readinessResult.copy001"]}
             </Link>
           ) : null}
           <Link
-            className={locale === "vi" ? styles.textButton : styles.primaryAction}
+            className={
+              locale === "vi" ? styles.textButton : styles.primaryAction
+            }
             href={`${homeHref}#sample-brief`}
           >
             {ui.sampleBrief}
@@ -80,7 +85,6 @@ export function ReadinessResultView({
       </section>
     );
   }
-
   const content = outOfScope[outcome.reason];
   return (
     <section className={styles.resultPanel} aria-labelledby="result-title">

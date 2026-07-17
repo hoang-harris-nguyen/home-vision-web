@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import styles from "@/app/landing.module.css";
-import type { MarketingCopy } from "@/content/marketing-copy";
+import styles from "./marketing.module.css";
+import type { MarketingCopy } from "@/i18n/marketing-copy";
 import type { Locale } from "@/lib/i18n";
 import { readinessPath } from "@/lib/i18n";
 import { AppearanceControls } from "@/components/ui/appearance-controls";
@@ -22,7 +22,11 @@ export function MarketingHeader({
         {copy.controls.skip}
       </a>
       <div className={styles.headerInner}>
-        <Link className={styles.brandLink} href={homeHref} aria-label="Home Vision">
+        <Link
+          className={styles.brandLink}
+          href={homeHref}
+          aria-label="Home Vision"
+        >
           <Image
             className={styles.brandLogo}
             src="/brand/home-vision-logo-horizontal.svg"
@@ -37,7 +41,11 @@ export function MarketingHeader({
           <a href="#questions">{copy.nav.faq}</a>
         </nav>
         <AppearanceControls locale={locale} alternateHref={alternateHref} />
-        <Link className={styles.headerCta} href={readinessPath(locale)} prefetch={false}>
+        <Link
+          className={styles.headerCta}
+          href={readinessPath(locale)}
+          prefetch={false}
+        >
           {copy.nav.cta}
         </Link>
       </div>

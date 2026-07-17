@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { HomeDnaFlow } from "@/components/onboarding/home-dna-flow";
+import { viSystemCopy } from "@/i18n/locales/vi/system";
+import { siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Làm rõ nhu cầu gia đình | Home Vision",
-  description:
-    "Từng bước biến cách gia đình sống, các ưu tiên và thông tin khu đất thành một Home DNA có thể kiểm tra và điều chỉnh.",
+  metadataBase: siteUrl,
+  title: viSystemCopy.homeDnaMetadata.title,
+  description: viSystemCopy.homeDnaMetadata.description,
   robots: { index: false, follow: false },
 };
 

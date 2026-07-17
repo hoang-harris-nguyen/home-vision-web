@@ -1,11 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
-import styles from "@/app/landing.module.css";
-import type { MarketingCopy } from "@/content/marketing-copy";
+import styles from "./marketing.module.css";
+import type { MarketingCopy } from "@/i18n/marketing-copy";
 import type { Locale } from "@/lib/i18n";
 import { readinessPath } from "@/lib/i18n";
 
-export function HeroSection({ locale, copy }: { locale: Locale; copy: MarketingCopy }) {
+export function HeroSection({
+  locale,
+  copy,
+}: {
+  locale: Locale;
+  copy: MarketingCopy;
+}) {
   return (
     <section className={styles.hero} aria-labelledby="hero-title">
       <div className={styles.heroInner}>
@@ -31,7 +37,7 @@ export function HeroSection({ locale, copy }: { locale: Locale; copy: MarketingC
           <div className={styles.productFrame}>
             <Image
               className={styles.heroImage}
-            src="/images/clarify-needs-before-townhouse-design-v2.webp"
+              src="/images/clarify-needs-before-townhouse-design-v2.webp"
               alt={copy.hero.imageAlt}
               width={1536}
               height={1024}

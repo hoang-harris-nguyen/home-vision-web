@@ -1,5 +1,5 @@
+import { viRuntimeCopy } from "@/i18n/locales/vi/runtime";
 import styles from "./project-flow-shell.module.css";
-
 export function ConceptBoundary({ locale = "vi" }: { locale?: "vi" | "en" }) {
   if (locale === "en") {
     return (
@@ -10,12 +10,12 @@ export function ConceptBoundary({ locale = "vi" }: { locale?: "vi" | "en" }) {
       </p>
     );
   }
-
   return (
     <p className={styles.boundaryCopy}>
-      <strong>Concept để thảo luận — không phải bản vẽ thi công.</strong>{" "}
-      Kích thước, pháp lý, kết cấu, chi phí và điều kiện khu đất cần được kiến
-      trúc sư/kỹ sư xác minh.
+      <strong>
+        {viRuntimeCopy["components_projectFlow_conceptBoundary.copy001"]}
+      </strong>{" "}
+      {viRuntimeCopy["components_projectFlow_conceptBoundary.copy002"]}
     </p>
   );
 }

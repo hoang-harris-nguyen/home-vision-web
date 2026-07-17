@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { ReadinessPageView } from "@/components/readiness/readiness-page";
+import { viSystemCopy } from "@/i18n/locales/vi/system";
+import { siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Kiểm tra mức độ phù hợp | Home Vision",
-  description:
-    "Trả lời ba câu hỏi để biết Home Vision có phù hợp với giai đoạn chuẩn bị xây nhà phố của gia đình bạn hay không.",
+  metadataBase: siteUrl,
+  title: viSystemCopy.readinessMetadata.title,
+  description: viSystemCopy.readinessMetadata.description,
   alternates: { canonical: "/get-started" },
   robots: {
     index: false,

@@ -1,4 +1,8 @@
-import { priorityChoices, priorityStatusChoices } from "./home-dna-content";
+import { viRuntimeCopy } from "@/i18n/locales/vi/runtime";
+import {
+  priorityChoices,
+  priorityStatusChoices,
+} from "@/i18n/locales/vi/home-dna";
 import {
   priorityLabels,
   type HomeDnaAnswers,
@@ -6,7 +10,6 @@ import {
   type PrioritySubstep,
 } from "./home-dna-model";
 import styles from "./home-dna.module.css";
-
 type PriorityStageProps = {
   answers: HomeDnaAnswers;
   substep: PrioritySubstep;
@@ -17,13 +20,11 @@ type PriorityStageProps = {
   errorField?: string;
   errorId: string;
 };
-
 function toggle<T>(values: T[], value: T) {
   return values.includes(value)
     ? values.filter((item) => item !== value)
     : [...values, value];
 }
-
 export function HomeDnaPriorityStage({
   answers,
   substep,
@@ -33,7 +34,6 @@ export function HomeDnaPriorityStage({
 }: PriorityStageProps) {
   const candidates = answers.priorities ?? [];
   const topPriorities = answers.topPriorities ?? [];
-
   if (substep === "SELECT") {
     return (
       <fieldset
@@ -41,8 +41,12 @@ export function HomeDnaPriorityStage({
           errorField === "candidate-priorities" ? errorId : undefined
         }
       >
-        <legend>Chọn từ 3 đến 5 điều gia đình muốn cân nhắc.</legend>
-        <p className={styles.help}>Đây chưa phải thứ tự cuối cùng.</p>
+        <legend>
+          {viRuntimeCopy["components_onboarding_homeDnaPriorityStage.copy001"]}
+        </legend>
+        <p className={styles.help}>
+          {viRuntimeCopy["components_onboarding_homeDnaPriorityStage.copy002"]}
+        </p>
         <div className={styles.choiceGrid}>
           {priorityChoices.map((choice) => {
             const checked = candidates.includes(choice.value);
@@ -58,7 +62,9 @@ export function HomeDnaPriorityStage({
                     if (!nextCandidates.includes(choice.value)) {
                       setAnswer(
                         "topPriorities",
-                        topPriorities.filter((priority) => priority !== choice.value),
+                        topPriorities.filter(
+                          (priority) => priority !== choice.value,
+                        ),
                       );
                       const nextStatus = { ...answers.priorityStatus };
                       delete nextStatus[choice.value];
@@ -74,12 +80,12 @@ export function HomeDnaPriorityStage({
           })}
         </div>
         <p className={styles.selectionCount} aria-live="polite">
-          {candidates.length}/5 đã chọn
+          {candidates.length}
+          {viRuntimeCopy["components_onboarding_homeDnaPriorityStage.copy003"]}
         </p>
       </fieldset>
     );
   }
-
   return (
     <fieldset
       aria-describedby={
@@ -88,9 +94,11 @@ export function HomeDnaPriorityStage({
           : undefined
       }
     >
-      <legend>Top 3 và mức linh hoạt</legend>
+      <legend>
+        {viRuntimeCopy["components_onboarding_homeDnaPriorityStage.copy004"]}
+      </legend>
       <p className={styles.help}>
-        “Phải giữ” khác với “ưu tiên”. “Chưa chắc” cũng là một câu trả lời hợp lệ.
+        {viRuntimeCopy["components_onboarding_homeDnaPriorityStage.copy005"]}
       </p>
       <div className={styles.priorityList}>
         {candidates.map((priority) => {
@@ -105,8 +113,20 @@ export function HomeDnaPriorityStage({
                 disabled={!isTop && topPriorities.length >= 3}
                 aria-label={
                   isTop
-                    ? `Bỏ ${priorityLabels[priority]} khỏi Top 3`
-                    : `Chọn ${priorityLabels[priority]} vào Top 3`
+                    ? viRuntimeCopy[
+                        "components_onboarding_homeDnaPriorityStage.copy006"
+                      ] +
+                      priorityLabels[priority] +
+                      viRuntimeCopy[
+                        "components_onboarding_homeDnaPriorityStage.copy007"
+                      ]
+                    : viRuntimeCopy[
+                        "components_onboarding_homeDnaPriorityStage.copy008"
+                      ] +
+                      priorityLabels[priority] +
+                      viRuntimeCopy[
+                        "components_onboarding_homeDnaPriorityStage.copy009"
+                      ]
                 }
                 onClick={() =>
                   setAnswer(
@@ -117,12 +137,27 @@ export function HomeDnaPriorityStage({
                   )
                 }
               >
-                {isTop ? `Top ${rank + 1}` : "Chọn Top 3"}
+                {isTop
+                  ? `Top ${rank + 1}`
+                  : viRuntimeCopy[
+                      "components_onboarding_homeDnaPriorityStage.copy010"
+                    ]}
               </button>
               <label className={styles.statusField}>
-                <span>Mức linh hoạt của {priorityLabels[priority]}</span>
+                <span>
+                  {
+                    viRuntimeCopy[
+                      "components_onboarding_homeDnaPriorityStage.copy011"
+                    ]
+                  }
+                  {priorityLabels[priority]}
+                </span>
                 <select
-                  aria-label={`Mức linh hoạt của ${priorityLabels[priority]}`}
+                  aria-label={
+                    viRuntimeCopy[
+                      "components_onboarding_homeDnaPriorityStage.copy012"
+                    ] + priorityLabels[priority]
+                  }
                   value={answers.priorityStatus?.[priority] ?? ""}
                   onChange={(event) =>
                     setAnswer("priorityStatus", {
@@ -131,7 +166,13 @@ export function HomeDnaPriorityStage({
                     })
                   }
                 >
-                  <option value="">Chọn mức</option>
+                  <option value="">
+                    {
+                      viRuntimeCopy[
+                        "components_onboarding_homeDnaPriorityStage.copy013"
+                      ]
+                    }
+                  </option>
                   {priorityStatusChoices.map((choice) => (
                     <option key={choice.value} value={choice.value}>
                       {choice.label}
@@ -148,7 +189,8 @@ export function HomeDnaPriorityStage({
       </p>
       {topPriorities.length === 3 ? (
         <p className={styles.reflection} role="status">
-          Home DNA snapshot: {topPriorities.map((item) => priorityLabels[item]).join(" · ")}.
+          Home DNA snapshot:{" "}
+          {topPriorities.map((item) => priorityLabels[item]).join(" · ")}.
         </p>
       ) : null}
     </fieldset>

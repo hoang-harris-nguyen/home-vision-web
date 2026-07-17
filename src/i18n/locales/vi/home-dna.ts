@@ -7,7 +7,7 @@ import type {
   PriorityStatus,
   Routine,
   SpaceNeed,
-} from "./home-dna-model";
+} from "@/components/onboarding/home-dna-model";
 
 export type Choice<T extends string> = {
   value: T;

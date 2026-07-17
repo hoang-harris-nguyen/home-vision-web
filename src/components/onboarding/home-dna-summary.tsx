@@ -1,10 +1,10 @@
+import { viRuntimeCopy } from "@/i18n/locales/vi/runtime";
 import styles from "./home-dna.module.css";
 import type {
   HomeDnaEditSection,
   HomeDnaSummary,
   HomeDnaSummaryItem,
 } from "./home-dna-model";
-
 function SummaryGroup({
   title,
   items,
@@ -16,7 +16,9 @@ function SummaryGroup({
 }) {
   return (
     <section className={styles.summaryGroup}>
-      <header><h3>{title}</h3></header>
+      <header>
+        <h3>{title}</h3>
+      </header>
       {items.length ? (
         <ul>
           {items.map((item) => (
@@ -25,22 +27,37 @@ function SummaryGroup({
               {onEdit ? (
                 <button
                   type="button"
-                  aria-label={`Sửa ${item.text.replace(/ chưa được chốt$/, "")}`}
+                  aria-label={
+                    viRuntimeCopy[
+                      "components_onboarding_homeDnaSummary.copy001"
+                    ] +
+                    item.text.replace(
+                      new RegExp(
+                        viRuntimeCopy[
+                          "components_onboarding_homeDnaSummary.copy002"
+                        ],
+                      ),
+                      "",
+                    )
+                  }
                   onClick={() => onEdit(item.editSection)}
                 >
-                  Sửa
+                  {
+                    viRuntimeCopy[
+                      "components_onboarding_homeDnaSummary.copy003"
+                    ]
+                  }
                 </button>
               ) : null}
             </li>
           ))}
         </ul>
       ) : (
-        <p>Chưa có thông tin ở nhóm này.</p>
+        <p>{viRuntimeCopy["components_onboarding_homeDnaSummary.copy004"]}</p>
       )}
     </section>
   );
 }
-
 export function HomeDnaSummaryView({
   summary,
   onEdit,
@@ -51,22 +68,22 @@ export function HomeDnaSummaryView({
   return (
     <div className={styles.summaryGrid}>
       <SummaryGroup
-        title="Điều đã biết"
+        title={viRuntimeCopy["components_onboarding_homeDnaSummary.copy005"]}
         items={summary.facts}
         onEdit={onEdit}
       />
       <SummaryGroup
-        title="Điều phải giữ"
+        title={viRuntimeCopy["components_onboarding_homeDnaSummary.copy006"]}
         items={summary.hardConstraints}
         onEdit={onEdit}
       />
       <SummaryGroup
-        title="Điều đang ưu tiên"
+        title={viRuntimeCopy["components_onboarding_homeDnaSummary.copy007"]}
         items={summary.flexiblePriorities}
         onEdit={onEdit}
       />
       <SummaryGroup
-        title="Điều chưa rõ"
+        title={viRuntimeCopy["components_onboarding_homeDnaSummary.copy008"]}
         items={summary.unknowns}
         onEdit={onEdit}
       />

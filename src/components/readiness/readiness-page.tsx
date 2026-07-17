@@ -1,8 +1,8 @@
 import Link from "next/link";
-import styles from "@/app/get-started/readiness.module.css";
+import styles from "./readiness.module.css";
 import type { Locale } from "@/lib/i18n";
 import { AppearanceControls } from "@/components/ui/appearance-controls";
-import { readinessPageCopy } from "./readiness-content";
+import { readinessPageCopy } from "@/i18n/locales/vi/readiness";
 import { ReadinessCheck } from "./readiness-check";
 
 export function ReadinessPageView({ locale }: { locale: Locale }) {

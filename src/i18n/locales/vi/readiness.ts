@@ -3,7 +3,7 @@ import type {
   ProjectStage,
   ReadinessGoal,
   ReadinessResult,
-} from "./readiness-model";
+} from "@/components/readiness/readiness-model";
 import type { Locale } from "@/lib/i18n";
 
 type QuestionOption<T extends string> = {
@@ -110,7 +110,8 @@ export const readinessQuestions: ReadinessQuestion[] = [
       {
         value: "technical_drawings",
         label: "Cần bản vẽ kỹ thuật hoặc bản vẽ thi công",
-        description: "Cần hồ sơ do kiến trúc sư và kỹ sư có chuyên môn thực hiện.",
+        description:
+          "Cần hồ sơ do kiến trúc sư và kỹ sư có chuyên môn thực hiện.",
       },
     ],
   },
@@ -151,11 +152,32 @@ const englishQuestions: ReadinessQuestion[] = [
     legend: "What type of home are you preparing for?",
     help: "Home Vision currently focuses on families preparing to build a townhouse.",
     options: [
-      { value: "townhouse", label: "Townhouse", description: "A new urban home for your family." },
-      { value: "villa", label: "Villa", description: "A detached home with a broader and more complex site scope." },
-      { value: "apartment", label: "Apartment", description: "Planning the interior of an apartment." },
-      { value: "renovation", label: "Home renovation", description: "Changing an existing building." },
-      { value: "other", label: "Another type", description: "A commercial project or another building type." },
+      {
+        value: "townhouse",
+        label: "Townhouse",
+        description: "A new urban home for your family.",
+      },
+      {
+        value: "villa",
+        label: "Villa",
+        description:
+          "A detached home with a broader and more complex site scope.",
+      },
+      {
+        value: "apartment",
+        label: "Apartment",
+        description: "Planning the interior of an apartment.",
+      },
+      {
+        value: "renovation",
+        label: "Home renovation",
+        description: "Changing an existing building.",
+      },
+      {
+        value: "other",
+        label: "Another type",
+        description: "A commercial project or another building type.",
+      },
     ],
   },
   {
@@ -163,9 +185,23 @@ const englishQuestions: ReadinessQuestion[] = [
     legend: "What stage is your project at?",
     help: "Home Vision is most useful before technical design begins.",
     options: [
-      { value: "exploring", label: "Exploring what the home should be", description: "No site or design proposal is required yet." },
-      { value: "land_ready", label: "Site ready, preparing to meet an architect", description: "You need to clarify requirements before a professional consultation." },
-      { value: "designed_or_building", label: "Already designed or under construction", description: "The project has passed the stage where Home Vision is most useful." },
+      {
+        value: "exploring",
+        label: "Exploring what the home should be",
+        description: "No site or design proposal is required yet.",
+      },
+      {
+        value: "land_ready",
+        label: "Site ready, preparing to meet an architect",
+        description:
+          "You need to clarify requirements before a professional consultation.",
+      },
+      {
+        value: "designed_or_building",
+        label: "Already designed or under construction",
+        description:
+          "The project has passed the stage where Home Vision is most useful.",
+      },
     ],
   },
   {
@@ -173,10 +209,27 @@ const englishQuestions: ReadinessQuestion[] = [
     legend: "What would you like to achieve first?",
     help: "Choose the outcome that matters most to your family right now.",
     options: [
-      { value: "align_needs", label: "Express and align our needs", description: "Create one clear view of needs and priorities." },
-      { value: "understand_priorities", label: "Understand priorities and trade-offs", description: "See what matters and which choices need consideration." },
-      { value: "concept_for_architect", label: "Prepare a concept for an architect", description: "Create a direction-setting document for discussion." },
-      { value: "technical_drawings", label: "Get technical or construction drawings", description: "Obtain documents prepared by qualified architects and engineers." },
+      {
+        value: "align_needs",
+        label: "Express and align our needs",
+        description: "Create one clear view of needs and priorities.",
+      },
+      {
+        value: "understand_priorities",
+        label: "Understand priorities and trade-offs",
+        description: "See what matters and which choices need consideration.",
+      },
+      {
+        value: "concept_for_architect",
+        label: "Prepare a concept for an architect",
+        description: "Create a direction-setting document for discussion.",
+      },
+      {
+        value: "technical_drawings",
+        label: "Get technical or construction drawings",
+        description:
+          "Obtain documents prepared by qualified architects and engineers.",
+      },
     ],
   },
 ];
@@ -185,23 +238,27 @@ const englishOutOfScopeContent: typeof outOfScopeContent = {
   unsupported_home_type: {
     title: "Home Vision does not yet fit this project type.",
     body: "Home Vision currently focuses on families preparing to build a new townhouse.",
-    guidance: "For the selected project type, speak directly with an architect who has relevant experience to define the scope.",
+    guidance:
+      "For the selected project type, speak directly with an architect who has relevant experience to define the scope.",
   },
   project_too_advanced: {
     title: "Your project is beyond the stage Home Vision supports best.",
     body: "Home Vision focuses on clarifying needs before technical design begins.",
-    guidance: "If design or construction is underway, discuss changes with the architect, engineers, and the team responsible for the project.",
+    guidance:
+      "If design or construction is underway, discuss changes with the architect, engineers, and the team responsible for the project.",
   },
   technical_drawings: {
     title: "This need requires qualified architects and engineers.",
     body: "Home Vision does not create technical drawings, construction drawings, or legal documents.",
-    guidance: "Work with qualified professionals who can check the site, regulations, structure, and technical systems.",
+    guidance:
+      "Work with qualified professionals who can check the site, regulations, structure, and technical systems.",
   },
 };
 
 const readinessUi = {
   vi: {
-    progress: (current: number, total: number) => `Câu hỏi ${current} trong ${total}`,
+    progress: (current: number, total: number) =>
+      `Câu hỏi ${current} trong ${total}`,
     title: "Kiểm tra mức độ phù hợp",
     storageNote: "Câu trả lời chỉ được lưu tạm trong phiên trình duyệt này.",
     required: "Hãy chọn một câu trả lời để tiếp tục.",
@@ -211,22 +268,42 @@ const readinessUi = {
     result: "Xem kết quả",
     resultLabel: "Kết quả kiểm tra",
     qualifiedTitle: "Home Vision phù hợp với giai đoạn hiện tại của bạn.",
-    qualifiedBody: "Home Vision có thể giúp gia đình làm rõ nhu cầu và tạo concept để thảo luận. Kết quả không phải bản vẽ thi công và cần kiến trúc sư kiểm tra.",
-    prototype: "Tài khoản giúp lưu và tiếp tục, kiểm soát dữ liệu riêng tư của dự án, đồng thời giữ lại lịch sử quyết định. Ba câu trả lời này sẽ được mang sang bước tiếp theo.",
+    qualifiedBody:
+      "Home Vision có thể giúp gia đình làm rõ nhu cầu và tạo concept để thảo luận. Kết quả không phải bản vẽ thi công và cần kiến trúc sư kiểm tra.",
+    prototype:
+      "Tài khoản giúp lưu và tiếp tục, kiểm soát dữ liệu riêng tư của dự án, đồng thời giữ lại lịch sử quyết định. Ba câu trả lời này sẽ được mang sang bước tiếp theo.",
     sampleBrief: "Xem Home Vision Brief mẫu",
     restart: "Làm lại kiểm tra",
     adjust: "Điều chỉnh câu trả lời",
     reflectionLabel: "Home Vision đang hiểu",
-    reflectionEmpty: "Chưa có câu trả lời. Home Vision chỉ phản hồi những gì bạn đã cung cấp.",
-    reflectionNote: "Các câu trả lời được giữ qua bước đăng nhập để bạn không phải nhập lại.",
+    reflectionEmpty:
+      "Chưa có câu trả lời. Home Vision chỉ phản hồi những gì bạn đã cung cấp.",
+    reflectionNote:
+      "Các câu trả lời được giữ qua bước đăng nhập để bạn không phải nhập lại.",
     stageLabel: "Tiến trình kiểm tra mức độ phù hợp",
-    stageNames: ["Loại dự án", "Giai đoạn", "Mục tiêu", "Kết quả", "Lưu tiến trình", "Home DNA"],
+    stageNames: [
+      "Loại dự án",
+      "Giai đoạn",
+      "Mục tiêu",
+      "Kết quả",
+      "Lưu tiến trình",
+      "Home DNA",
+    ],
     summaryNames: ["Dự án", "Giai đoạn", "Điều cần trước tiên"],
-    valueTitles: ["Mô tả cách gia đình sống", "Nhận Home DNA có cấu trúc", "Concept để thảo luận"],
-    valueBodies: ["Không bắt đầu bằng thuật ngữ kiến trúc hoặc danh sách phòng.", "Thấy ưu tiên, trade-off và thông tin còn thiếu.", "Không thay thế kiến trúc sư, kỹ sư hoặc hồ sơ thi công."],
+    valueTitles: [
+      "Mô tả cách gia đình sống",
+      "Nhận Home DNA có cấu trúc",
+      "Concept để thảo luận",
+    ],
+    valueBodies: [
+      "Không bắt đầu bằng thuật ngữ kiến trúc hoặc danh sách phòng.",
+      "Thấy ưu tiên, trade-off và thông tin còn thiếu.",
+      "Không thay thế kiến trúc sư, kỹ sư hoặc hồ sơ thi công.",
+    ],
   },
   en: {
-    progress: (current: number, total: number) => `Question ${current} of ${total}`,
+    progress: (current: number, total: number) =>
+      `Question ${current} of ${total}`,
     title: "Check your fit",
     storageNote: "Answers are stored only for this browser session.",
     required: "Choose an answer to continue.",
@@ -236,19 +313,38 @@ const readinessUi = {
     result: "View result",
     resultLabel: "Readiness result",
     qualifiedTitle: "Home Vision fits your current project stage.",
-    qualifiedBody: "Home Vision can help your family clarify needs and create a concept for discussion. The result is not a construction drawing and still needs an architect's review.",
-    prototype: "An account lets you save and resume, control private project data, and keep a decision record. These three answers will continue with you.",
+    qualifiedBody:
+      "Home Vision can help your family clarify needs and create a concept for discussion. The result is not a construction drawing and still needs an architect's review.",
+    prototype:
+      "An account lets you save and resume, control private project data, and keep a decision record. These three answers will continue with you.",
     sampleBrief: "View a sample Home Vision Brief",
     restart: "Restart check",
     adjust: "Adjust answers",
     reflectionLabel: "What Home Vision understands",
-    reflectionEmpty: "No answer yet. Home Vision only reflects what you provide.",
-    reflectionNote: "Your answers continue through sign-in, so you do not have to enter them again.",
+    reflectionEmpty:
+      "No answer yet. Home Vision only reflects what you provide.",
+    reflectionNote:
+      "Your answers continue through sign-in, so you do not have to enter them again.",
     stageLabel: "Fit-check progress",
-    stageNames: ["Project type", "Stage", "Goal", "Result", "Save progress", "Home DNA"],
+    stageNames: [
+      "Project type",
+      "Stage",
+      "Goal",
+      "Result",
+      "Save progress",
+      "Home DNA",
+    ],
     summaryNames: ["Project", "Stage", "First need"],
-    valueTitles: ["Describe how your family lives", "Receive structured Home DNA", "A concept for discussion"],
-    valueBodies: ["Start with daily life, not architectural terminology or a room list.", "See priorities, trade-offs, and missing information.", "This does not replace architects, engineers, or construction documents."],
+    valueTitles: [
+      "Describe how your family lives",
+      "Receive structured Home DNA",
+      "A concept for discussion",
+    ],
+    valueBodies: [
+      "Start with daily life, not architectural terminology or a room list.",
+      "See priorities, trade-offs, and missing information.",
+      "This does not replace architects, engineers, or construction documents.",
+    ],
   },
 } as const;
 
@@ -259,9 +355,11 @@ export const readinessPageCopy = {
     backHome: "Về trang chủ",
     eyebrow: "Readiness check",
     title: "Ba câu hỏi để biết Home Vision có phù hợp.",
-    intro: "Không cần đăng nhập. Không yêu cầu địa chỉ, giấy tờ đất hoặc thông tin tài chính của gia đình.",
+    intro:
+      "Không cần đăng nhập. Không yêu cầu địa chỉ, giấy tờ đất hoặc thông tin tài chính của gia đình.",
     boundaryTitle: "Phạm vi cần rõ trước khi bắt đầu",
-    boundary: "Home Vision hỗ trợ làm rõ nhu cầu và tạo concept để thảo luận. Không thay thế kiến trúc sư, kỹ sư hoặc hồ sơ thiết kế thi công.",
+    boundary:
+      "Home Vision hỗ trợ làm rõ nhu cầu và tạo concept để thảo luận. Không thay thế kiến trúc sư, kỹ sư hoặc hồ sơ thiết kế thi công.",
   },
   en: {
     skip: "Skip to main content",
@@ -269,9 +367,11 @@ export const readinessPageCopy = {
     backHome: "Back to home",
     eyebrow: "Readiness check",
     title: "Three questions to see whether Home Vision fits.",
-    intro: "No sign-in required. We do not ask for an address, land documents, or family financial information.",
+    intro:
+      "No sign-in required. We do not ask for an address, land documents, or family financial information.",
     boundaryTitle: "Scope to understand before you begin",
-    boundary: "Home Vision helps clarify needs and create a concept for discussion. It does not replace architects, engineers, or construction documents.",
+    boundary:
+      "Home Vision helps clarify needs and create a concept for discussion. It does not replace architects, engineers, or construction documents.",
   },
 } as const;
 

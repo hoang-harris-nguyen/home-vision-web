@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { getMarketingCopy } from "@/content/marketing-copy";
+import { getMarketingCopy } from "@/i18n/marketing-copy";
 import { HeroSection } from "./hero-section";
 import { ProofSection } from "./proof-section";
 

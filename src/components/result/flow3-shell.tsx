@@ -1,21 +1,19 @@
 "use client";
-
+import { viRuntimeCopy } from "@/i18n/locales/vi/runtime";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ConceptBoundary } from "@/components/project-flow/concept-boundary";
 import { ProjectFlowShell } from "@/components/project-flow/project-flow-shell";
 import { useFlow3 } from "./flow3-provider";
 import styles from "./flow3.module.css";
-
 const stageLabels = [
-  "Phân tích",
-  "Kết quả",
-  "Tổng thể",
-  "Thay đổi",
-  "Phiên bản",
+  viRuntimeCopy["components_result_flow3Shell.copy001"],
+  viRuntimeCopy["components_result_flow3Shell.copy002"],
+  viRuntimeCopy["components_result_flow3Shell.copy003"],
+  viRuntimeCopy["components_result_flow3Shell.copy004"],
+  viRuntimeCopy["components_result_flow3Shell.copy005"],
   "Review",
 ];
-
 export function Flow3Shell({
   projectId,
   currentStage,
@@ -33,35 +31,64 @@ export function Flow3Shell({
     <ProjectFlowShell
       lang="vi"
       homeHref="/"
-      homeLabel="Trang chủ Home Vision"
+      homeLabel={viRuntimeCopy["components_result_flow3Shell.copy006"]}
       projectName={state.projectName}
-      saveStatus="Đã lưu trong phiên"
-      continueLater={<Link href="/">Tiếp tục sau</Link>}
+      saveStatus={viRuntimeCopy["components_result_flow3Shell.copy007"]}
+      continueLater={
+        <Link href="/">
+          {viRuntimeCopy["components_result_flow3Shell.copy008"]}
+        </Link>
+      }
       stages={stageLabels.map((label, index) => ({
         id: label,
         label,
-        status: index < currentStage ? "complete" : index === currentStage ? "current" : "upcoming",
-        detail: index < currentStage ? "Đã hoàn tất" : index === currentStage ? "Đang thực hiện" : undefined,
+        status:
+          index < currentStage
+            ? "complete"
+            : index === currentStage
+              ? "current"
+              : "upcoming",
+        detail:
+          index < currentStage
+            ? viRuntimeCopy["components_result_flow3Shell.copy009"]
+            : index === currentStage
+              ? viRuntimeCopy["components_result_flow3Shell.copy010"]
+              : undefined,
       }))}
-      stageLabel="Tiến trình Flow 3"
-      reflectionLabel="Hồ sơ quyết định"
+      stageLabel={viRuntimeCopy["components_result_flow3Shell.copy011"]}
+      reflectionLabel={viRuntimeCopy["components_result_flow3Shell.copy012"]}
       reflection={
         <div className={styles.reflection}>
-          <p className={styles.eyebrow}>Decision record · Có thể kiểm tra</p>
-          <h2>Trạng thái hiện tại</h2>
+          <p className={styles.eyebrow}>
+            {viRuntimeCopy["components_result_flow3Shell.copy013"]}
+          </p>
+          <h2>{viRuntimeCopy["components_result_flow3Shell.copy014"]}</h2>
           <dl>
-            <div><dt>Home DNA</dt><dd>Đã xác nhận</dd></div>
-            <div><dt>Concept</dt><dd>{state.overall === "CONFIRMED" ? "Đã xác nhận hướng" : "Đang xem xét"}</dd></div>
-            <div><dt>Phiên bản</dt><dd>{currentVersion?.label ?? "V1"}</dd></div>
+            <div>
+              <dt>Home DNA</dt>
+              <dd>{viRuntimeCopy["components_result_flow3Shell.copy015"]}</dd>
+            </div>
+            <div>
+              <dt>Concept</dt>
+              <dd>
+                {state.overall === "CONFIRMED"
+                  ? viRuntimeCopy["components_result_flow3Shell.copy016"]
+                  : viRuntimeCopy["components_result_flow3Shell.copy017"]}
+              </dd>
+            </div>
+            <div>
+              <dt>{viRuntimeCopy["components_result_flow3Shell.copy018"]}</dt>
+              <dd>{currentVersion?.label ?? "V1"}</dd>
+            </div>
           </dl>
-          <h3>Ưu tiên đang giữ</h3>
+          <h3>{viRuntimeCopy["components_result_flow3Shell.copy019"]}</h3>
           <ul>
-            <li>Không gian sinh hoạt chung</li>
-            <li>Lưu trữ gọn gàng</li>
-            <li>Riêng tư khi cần</li>
+            <li>{viRuntimeCopy["components_result_flow3Shell.copy020"]}</li>
+            <li>{viRuntimeCopy["components_result_flow3Shell.copy021"]}</li>
+            <li>{viRuntimeCopy["components_result_flow3Shell.copy022"]}</li>
           </ul>
           <Link href={`/projects/${projectId}/home-dna`}>
-            Xem nguồn Home DNA
+            {viRuntimeCopy["components_result_flow3Shell.copy023"]}
           </Link>
         </div>
       }

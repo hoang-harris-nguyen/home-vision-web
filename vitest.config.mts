@@ -1,5 +1,5 @@
-import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vitest/config';
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [react()],
@@ -7,11 +7,12 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   test: {
-    environment: 'jsdom',
+    environment: "jsdom",
     exclude: [
-      '**/*.integration.test.ts',
-      'scripts/generate-api.test.mjs',
-      '**/node_modules/**',
+      "**/*.integration.test.ts",
+      "scripts/generate-api.test.mjs",
+      "scripts/next-structure.test.mjs",
+      "**/node_modules/**",
     ],
   },
 });

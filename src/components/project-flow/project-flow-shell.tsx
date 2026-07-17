@@ -1,13 +1,10 @@
+import { viRuntimeCopy } from "@/i18n/locales/vi/runtime";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ProjectReflectionPanel } from "./project-reflection-panel";
-import {
-  ProjectStageRail,
-  type ProjectFlowStage,
-} from "./project-stage-rail";
+import { ProjectStageRail, type ProjectFlowStage } from "./project-stage-rail";
 import styles from "./project-flow-shell.module.css";
-
 type ProjectFlowShellProps = {
   children: ReactNode;
   homeHref: string;
@@ -23,7 +20,6 @@ type ProjectFlowShellProps = {
   continueLater?: ReactNode;
   lang?: string;
 };
-
 export function ProjectFlowShell({
   children,
   homeHref,
@@ -42,10 +38,14 @@ export function ProjectFlowShell({
   return (
     <div className={styles.pageShell} lang={lang}>
       <a className={styles.skipLink} href="#project-flow-main">
-        Bỏ qua đến nội dung chính
+        {viRuntimeCopy["components_projectFlow_projectFlowShell.copy001"]}
       </a>
       <header className={styles.header}>
-        <Link className={styles.logoLink} href={homeHref} aria-label={homeLabel}>
+        <Link
+          className={styles.logoLink}
+          href={homeHref}
+          aria-label={homeLabel}
+        >
           <Image
             className={styles.logo}
             src="/brand/home-vision-logo-horizontal.svg"
@@ -72,7 +72,9 @@ export function ProjectFlowShell({
         <ProjectReflectionPanel label={reflectionLabel}>
           {reflection}
         </ProjectReflectionPanel>
-        {boundary ? <aside className={styles.boundary}>{boundary}</aside> : null}
+        {boundary ? (
+          <aside className={styles.boundary}>{boundary}</aside>
+        ) : null}
       </main>
     </div>
   );

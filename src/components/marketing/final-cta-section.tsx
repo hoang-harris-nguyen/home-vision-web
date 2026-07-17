@@ -1,11 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
-import styles from "@/app/landing-sections.module.css";
-import type { MarketingCopy } from "@/content/marketing-copy";
+import styles from "./marketing-sections.module.css";
+import type { MarketingCopy } from "@/i18n/marketing-copy";
 import type { Locale } from "@/lib/i18n";
 import { readinessPath } from "@/lib/i18n";
 
-export function FinalCtaSection({ locale, copy }: { locale: Locale; copy: MarketingCopy }) {
+export function FinalCtaSection({
+  locale,
+  copy,
+}: {
+  locale: Locale;
+  copy: MarketingCopy;
+}) {
   const homeHref = locale === "en" ? "/en" : "/";
 
   return (
