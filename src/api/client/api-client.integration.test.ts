@@ -7,6 +7,7 @@ type ApiErrorResponse = components['schemas']['ApiErrorResponseDto'];
 const anonymousBaseUrl = process.env.API_ANONYMOUS_URL ?? 'http://127.0.0.1:4101';
 const fixedBaseUrl = process.env.API_FIXED_URL ?? 'http://127.0.0.1:4102';
 const frontendOrigin = 'http://localhost:3000';
+const retainedProjectPath = '/api/v1/projects/00000000-0000-4000-8000-000000000010';
 
 async function readError(response: Response) {
   return (await response.json()) as ApiErrorResponse;
@@ -26,7 +27,7 @@ describe('Phase 1 API foundation', () => {
 
   it('keeps anonymous mode fail-closed despite caller identity headers', async () => {
     const requestId = 'integration-anonymous-1';
-    const response = await fetch(`${anonymousBaseUrl}/api/v1/projects`, {
+    const response = await fetch(`${anonymousBaseUrl}${retainedProjectPath}`, {
       headers: {
         Authorization: 'Bearer caller-controlled-token',
         'X-User-Id': 'caller-controlled-subject',
@@ -43,7 +44,7 @@ describe('Phase 1 API foundation', () => {
 
   it('keeps fixed-principal mode server-owned and reaches the placeholder', async () => {
     const requestId = 'integration-fixed-1';
-    const response = await fetch(`${fixedBaseUrl}/api/v1/projects`, {
+    const response = await fetch(`${fixedBaseUrl}${retainedProjectPath}`, {
       headers: {
         Authorization: 'Bearer ignored-token',
         'X-User-Id': 'ignored-subject',
@@ -59,7 +60,7 @@ describe('Phase 1 API foundation', () => {
   });
 
   it('allows and exposes X-Request-Id for the configured browser origin', async () => {
-    const response = await fetch(`${anonymousBaseUrl}/api/v1/projects`, {
+    const response = await fetch(`${anonymousBaseUrl}${retainedProjectPath}`, {
       method: 'OPTIONS',
       headers: {
         Origin: frontendOrigin,
