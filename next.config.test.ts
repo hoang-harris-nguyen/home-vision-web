@@ -8,6 +8,11 @@ describe("legacy route redirects", () => {
     expect(redirects).toEqual(
       expect.arrayContaining([
         {
+          source: "/auth/dang-ky",
+          destination: "/auth/register",
+          permanent: true,
+        },
+        {
           source: "/bat-dau/:path*",
           destination: "/get-started/:path*",
           permanent: true,

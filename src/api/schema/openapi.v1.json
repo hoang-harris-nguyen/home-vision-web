@@ -301,24 +301,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Interface exists but application logic is not implemented.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponseDto"
-                }
-              }
-            },
-            "headers": {
-              "X-Request-Id": {
-                "description": "Correlation identifier for this HTTP response.",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
           }
         },
         "security": [],
@@ -6083,6 +6065,40 @@
           "version"
         ]
       },
+      "CreateRegistrationDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          "password": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 128,
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "RegistrationAcceptedDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "VERIFICATION_REQUIRED"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
       "ValidationFieldErrorDto": {
         "type": "object",
         "properties": {
@@ -6201,40 +6217,6 @@
         },
         "required": [
           "error"
-        ]
-      },
-      "CreateRegistrationDto": {
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string",
-            "format": "email",
-            "maxLength": 254
-          },
-          "password": {
-            "type": "string",
-            "minLength": 12,
-            "maxLength": 128,
-            "writeOnly": true
-          }
-        },
-        "required": [
-          "email",
-          "password"
-        ]
-      },
-      "RegistrationAcceptedDto": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "type": "string",
-            "enum": [
-              "VERIFICATION_REQUIRED"
-            ]
-          }
-        },
-        "required": [
-          "status"
         ]
       },
       "CreateEmailVerificationRequestDto": {

@@ -11,6 +11,11 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: "/auth/dang-ky",
+        destination: "/auth/register",
+        permanent: true,
+      },
+      {
         source: "/bat-dau/:path*",
         destination: "/get-started/:path*",
         permanent: true,

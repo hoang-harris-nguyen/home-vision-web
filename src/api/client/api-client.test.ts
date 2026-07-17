@@ -12,6 +12,91 @@ function clientFor(fetcher: typeof fetch) {
 }
 
 describe('createApiClient', () => {
+  it('posts registration with generated-contract body and credentialed browser semantics', async () => {
+    const fetcher = vi.fn(async () =>
+      Response.json(
+        { status: 'VERIFICATION_REQUIRED' },
+        { status: 202, headers: { 'X-Request-Id': 'server-request-1' } },
+      ),
+    );
+    const abortController = new AbortController();
+
+    await expect(
+      clientFor(fetcher).createRegistration(
+        {
+          email: 'owner@example.com',
+          password: 'Valid-password-123!',
+        },
+        { signal: abortController.signal },
+      ),
+    ).resolves.toEqual({ status: 'VERIFICATION_REQUIRED' });
+    expect(fetcher).toHaveBeenCalledWith(
+      'http://localhost:4000/api/v1/auth/registrations',
+      {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          'X-Request-Id': clientRequestId,
+        },
+        body: JSON.stringify({
+          email: 'owner@example.com',
+          password: 'Valid-password-123!',
+        }),
+        signal: abortController.signal,
+      },
+    );
+  });
+
+  it('exposes generated rate-limit retry details to registration consumers', async () => {
+    const fetcher = vi.fn(async () =>
+      Response.json(
+        {
+          error: {
+            code: 'AUTH_RATE_LIMITED',
+            message: 'Safe API message',
+            requestId: 'server-request-1',
+            details: { retryAfterSeconds: 900 },
+          },
+        },
+        {
+          status: 429,
+          headers: { 'X-Request-Id': 'server-request-1' },
+        },
+      ),
+    );
+
+    await expect(
+      clientFor(fetcher).createRegistration({
+        email: 'owner@example.com',
+        password: 'Valid-password-123!',
+      }),
+    ).rejects.toMatchObject({
+      status: 429,
+      code: 'AUTH_RATE_LIMITED',
+      details: { retryAfterSeconds: 900 },
+    });
+  });
+
+  it.each([
+    ['an unexpected successful status', 200, { status: 'VERIFICATION_REQUIRED' }],
+    ['a malformed accepted body', 202, { status: 'ACTIVE' }],
+  ])('rejects %s at the registration API boundary', async (_label, status, body) => {
+    const fetcher = vi.fn(async () => Response.json(body, { status }));
+
+    await expect(
+      clientFor(fetcher).createRegistration({
+        email: 'owner@example.com',
+        password: 'Valid-password-123!',
+      }),
+    ).rejects.toMatchObject({
+      status,
+      code: undefined,
+      requestId: clientRequestId,
+    });
+  });
+
   it('requests health with a safe request ID and forwards AbortSignal', async () => {
     const fetcher = vi.fn(async () =>
       Response.json({

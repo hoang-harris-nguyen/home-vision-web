@@ -409,6 +409,15 @@ export interface components {
              */
             version: "1.0.0";
         };
+        CreateRegistrationDto: {
+            /** Format: email */
+            email: string;
+            password: string;
+        };
+        RegistrationAcceptedDto: {
+            /** @enum {string} */
+            status: "VERIFICATION_REQUIRED";
+        };
         ValidationFieldErrorDto: {
             /** @example draft.householdSize */
             field: string;
@@ -442,15 +451,6 @@ export interface components {
         };
         ApiErrorResponseDto: {
             error: components["schemas"]["ApiErrorDto"];
-        };
-        CreateRegistrationDto: {
-            /** Format: email */
-            email: string;
-            password: string;
-        };
-        RegistrationAcceptedDto: {
-            /** @enum {string} */
-            status: "VERIFICATION_REQUIRED";
         };
         CreateEmailVerificationRequestDto: {
             /** Format: email */
@@ -1201,17 +1201,6 @@ export interface operations {
                             code: "INTERNAL_ERROR";
                         };
                     };
-                };
-            };
-            /** @description Interface exists but application logic is not implemented. */
-            501: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
                 };
             };
         };

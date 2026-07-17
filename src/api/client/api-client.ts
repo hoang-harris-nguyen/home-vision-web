@@ -1,6 +1,11 @@
-import type { components } from '../generated/schema';
+import type { components, operations } from '../generated/schema';
 
 type HealthStatus = components['schemas']['HealthStatusDto'];
+type CreateRegistrationOperation = operations['createRegistrationV1'];
+type CreateRegistrationBody =
+  CreateRegistrationOperation['requestBody']['content']['application/json'];
+type RegistrationAccepted =
+  CreateRegistrationOperation['responses'][202]['content']['application/json'];
 type ApiErrorEnvelope = components['schemas']['ApiErrorResponseDto'];
 type ApiErrorCode = ApiErrorEnvelope['error']['code'];
 type ApiErrorDetails = ApiErrorEnvelope['error']['details'];
@@ -97,6 +102,10 @@ function isApiErrorEnvelope(value: unknown): value is ApiErrorEnvelope {
   );
 }
 
+function isRegistrationAccepted(value: unknown): value is RegistrationAccepted {
+  return isRecord(value) && value.status === 'VERIFICATION_REQUIRED';
+}
+
 async function readErrorEnvelope(response: Response): Promise<ApiErrorEnvelope | undefined> {
   try {
     const value: unknown = await response.json();
@@ -145,6 +154,73 @@ export function createApiClient({
   const normalizedBaseUrl = baseUrl.replace(/\/+$/, '');
 
   return {
+    async createRegistration(
+      body: CreateRegistrationBody,
+      options: { signal?: AbortSignal } = {},
+    ): Promise<RegistrationAccepted> {
+      const sentRequestId = createSafeRequestId(requestIdFactory);
+      const response = await fetcher(
+        `${normalizedBaseUrl}/api/v1/auth/registrations`,
+        {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+            'X-Request-Id': sentRequestId,
+          },
+          body: JSON.stringify(body),
+          signal: options.signal,
+        },
+      );
+
+      if (!response.ok) {
+        const envelope = await readErrorEnvelope(response);
+        const responseRequestId = response.headers.get('X-Request-Id');
+        const requestId = isRequestId(responseRequestId)
+          ? responseRequestId
+          : sentRequestId;
+        throw new ApiRequestError(
+          response.status,
+          envelope?.error.message ??
+            `API request failed with status ${response.status}`,
+          {
+            requestId,
+            code: envelope?.error.code,
+            details: envelope?.error.details,
+          },
+        );
+      }
+
+      const responseRequestId = response.headers.get('X-Request-Id');
+      const requestId = isRequestId(responseRequestId)
+        ? responseRequestId
+        : sentRequestId;
+      if (response.status !== 202) {
+        throw new ApiRequestError(
+          response.status,
+          `Unexpected API response status ${response.status}`,
+          { requestId },
+        );
+      }
+
+      let value: unknown;
+      try {
+        value = await response.json();
+      } catch {
+        throw new ApiRequestError(response.status, 'Invalid API response body', {
+          requestId,
+        });
+      }
+      if (!isRegistrationAccepted(value)) {
+        throw new ApiRequestError(response.status, 'Invalid API response body', {
+          requestId,
+        });
+      }
+
+      return value;
+    },
+
     async getHealth(options: { signal?: AbortSignal } = {}): Promise<HealthStatus> {
       const sentRequestId = createSafeRequestId(requestIdFactory);
       const response = await fetcher(`${normalizedBaseUrl}/api/v1/health`, {

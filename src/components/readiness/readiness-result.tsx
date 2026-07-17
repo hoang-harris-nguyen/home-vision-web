@@ -62,7 +62,7 @@ export function ReadinessResultView({
         <div className={styles.prototypeNotice}>{ui.prototype}</div>
         <div className={styles.resultActions}>
           {locale === "vi" ? (
-            <Link className={styles.primaryAction} href="/auth/dang-ky">
+            <Link className={styles.primaryAction} href="/auth/register">
               {viRuntimeCopy["components_readiness_readinessResult.copy001"]}
             </Link>
           ) : null}
