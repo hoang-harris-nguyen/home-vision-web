@@ -37,7 +37,7 @@ describe('Phase 1 API foundation', () => {
     const body = await readError(response);
 
     expect(response.status).toBe(401);
-    expect(body.error.code).toBe('UNAUTHORIZED');
+    expect(body.error.code).toBe('AUTHENTICATION_REQUIRED');
     expect(response.headers.get('X-Request-Id')).toBe(requestId);
     expect(body.error.requestId).toBe(requestId);
   });
