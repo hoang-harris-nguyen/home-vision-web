@@ -92,6 +92,7 @@ describe("Flow 3 deterministic model", () => {
     const withPreview = flow3Reducer(initial, { type: "PREVIEW_CHANGE", preview });
     const withV2 = flow3Reducer(withPreview, { type: "CREATE_VERSION" });
     const reviewReady = flow3Reducer(withV2, { type: "CREATE_REVIEW_INVITATION", token: reviewToken });
+    expect(reviewReady.reviewInvitation?.optimisticVersion).toBe(1);
     const restoredAfterInvite = flow3Reducer(reviewReady, {
       type: "SELECT_VERSION",
       versionId: mockUuid("demo-townhouse:version:1"),

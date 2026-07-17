@@ -27,7 +27,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listProjectsV1"];
+        get?: never;
         put?: never;
         post: operations["createProjectV1"];
         delete?: never;
@@ -46,7 +46,7 @@ export interface paths {
         get: operations["getProjectV1"];
         put?: never;
         post?: never;
-        delete: operations["deleteProjectV1"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -164,22 +164,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/projects/{projectId}/undo-last-change": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["undoProjectLastChangeV1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/projects/{projectId}/versions": {
         parameters: {
             query?: never;
@@ -206,22 +190,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["restoreProjectVersionV1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/projects/{projectId}/exports": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["createProjectExportV1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -302,70 +270,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["submitPrivateReviewResponseV1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/entitlements": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getEntitlementV1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/billing/checkout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["createCheckoutV1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/billing/webhooks/payos": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["acceptPayosWebhookV1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/refund-requests": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["createRefundRequestV1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -511,7 +415,6 @@ export interface components {
             name: string;
             readiness: components["schemas"]["ReadinessAnswersDto"];
             consent: components["schemas"]["ProjectConsentDto"];
-            sourceCode?: string;
         };
         ProjectIdentityDto: {
             /** Format: uuid */
@@ -533,7 +436,6 @@ export interface components {
             canEdit: boolean;
             canGenerate: boolean;
             canInvite: boolean;
-            canDelete: boolean;
         };
         HomeDnaDraftDto: {
             /** @enum {string} */
@@ -602,7 +504,7 @@ export interface components {
         };
         JobFailureDto: {
             /** @enum {string} */
-            code: "ANALYSIS_INPUT_UNSUPPORTED" | "ANALYSIS_FAILED_RETRYABLE" | "CONSTRAINT_RETENTION_FAILED" | "EXPORT_FAILED_RETRYABLE" | "PROJECT_DELETION_FAILED_RETRYABLE" | "JOB_CANCELLED";
+            code: "ANALYSIS_INPUT_UNSUPPORTED" | "ANALYSIS_FAILED_RETRYABLE" | "CONSTRAINT_RETENTION_FAILED" | "JOB_CANCELLED";
             message: string;
             isRetryable: boolean;
         };
@@ -610,11 +512,11 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            type: "ANALYSIS" | "CHANGE_GENERATION" | "EXPORT" | "PROJECT_DELETION";
+            type: "ANALYSIS" | "CHANGE_GENERATION";
             /** @enum {string} */
             status: "PENDING" | "LEASED" | "RUNNING" | "RETRY_SCHEDULED" | "SUCCEEDED" | "FAILED" | "CANCELLED";
             /** @enum {string} */
-            step: "QUEUED" | "SYNTHESIZING_HOME_DNA" | "CHECKING_CONFLICTS" | "CHECKING_BOUNDARIES" | "GENERATING_VERSION" | "RENDERING_EXPORT" | "DELETING_PROJECT" | "COMPLETED";
+            step: "QUEUED" | "SYNTHESIZING_HOME_DNA" | "CHECKING_CONFLICTS" | "CHECKING_BOUNDARIES" | "GENERATING_VERSION" | "COMPLETED";
             /** Format: uuid */
             projectId: string | null;
             /** Format: uuid */
@@ -796,6 +698,7 @@ export interface components {
         ProjectReviewStateDto: {
             invitation: components["schemas"]["ReviewInvitationSummaryDto"];
             response: components["schemas"]["ReviewResponseDto"] | null;
+            optimisticVersion: number;
         };
         ProjectFlowReadModelDto: {
             project: components["schemas"]["ProjectIdentityDto"];
@@ -809,34 +712,6 @@ export interface components {
             versions: components["schemas"]["ProjectVersionSummaryDto"][];
             entitlement: components["schemas"]["ProjectEntitlementSummaryDto"];
             privateReview: components["schemas"]["ProjectReviewStateDto"] | null;
-        };
-        ProjectSummaryDto: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            /** @enum {string} */
-            homeType: "townhouse" | "villa" | "apartment" | "renovation" | "other";
-            /** @enum {string} */
-            stage: "READINESS" | "HOME_DNA_DRAFT" | "UNDERSTANDING_REVIEW" | "ANALYSIS_PENDING" | "ANALYSIS_RUNNING" | "LIGHT_RESULT_READY" | "OVERALL_CONFIRMED" | "CHANGE_DRAFT" | "CHANGE_PREVIEW" | "VERSION_GENERATING" | "VERSION_READY" | "PRIVATE_REVIEW" | "COMPLETED" | "PAUSED";
-            optimisticVersion: number;
-            /** Format: uuid */
-            currentProjectVersionId: string | null;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        CursorPageInfoDto: {
-            /** @example 20 */
-            itemCount: number;
-            /** @example true */
-            hasNextPage: boolean;
-            /** @example eyJpZCI6IjEyMyJ9 */
-            nextCursor: string | null;
-        };
-        ProjectPageDto: {
-            data: components["schemas"]["ProjectSummaryDto"][];
-            pageInfo: components["schemas"]["CursorPageInfoDto"];
         };
         SaveHomeDnaDraftRequestDto: {
             expectedVersion: number;
@@ -890,6 +765,8 @@ export interface components {
             optimisticVersion: number;
             /** Format: date-time */
             updatedAt: string;
+            /** @description Canonical server-owned resume target after the overall decision. */
+            pausedResumeTarget: components["schemas"]["PausedProjectResumeTarget"] | null;
         };
         CreateChangeProposalRequestDto: {
             expectedVersion: number;
@@ -898,9 +775,6 @@ export interface components {
         ConfirmChangeRequestDto: {
             expectedVersion: number;
             previewVersion: string;
-        };
-        UndoLastChangeRequestDto: {
-            expectedVersion: number;
         };
         ProjectVersionDto: {
             /** Format: uuid */
@@ -917,21 +791,20 @@ export interface components {
             result: components["schemas"]["LightResultDto"];
             schemaVersion: number;
         };
+        CursorPageInfoDto: {
+            /** @example 20 */
+            itemCount: number;
+            /** @example true */
+            hasNextPage: boolean;
+            /** @example eyJpZCI6IjEyMyJ9 */
+            nextCursor: string | null;
+        };
         ProjectVersionPageDto: {
             data: components["schemas"]["ProjectVersionDto"][];
             pageInfo: components["schemas"]["CursorPageInfoDto"];
         };
         RestoreProjectVersionRequestDto: {
             expectedVersion: number;
-        };
-        CreateExportRequestDto: {
-            expectedVersion: number;
-            /** Format: uuid */
-            projectVersionId: string;
-            /** @enum {string} */
-            format: "HTML" | "PDF";
-            /** @enum {string} */
-            audience: "FAMILY" | "ARCHITECT";
         };
         CreateReviewInvitationRequestDto: {
             expectedVersion: number;
@@ -958,11 +831,9 @@ export interface components {
             expiresAt: string;
             /** Format: date-time */
             createdAt: string;
+            optimisticVersion: number;
         };
         RevokeReviewInvitationRequestDto: {
-            expectedVersion: number;
-        };
-        DeleteProjectRequestDto: {
             expectedVersion: number;
         };
         ReviewArtifactDto: {
@@ -983,96 +854,6 @@ export interface components {
             /** @enum {string} */
             decision: "AGREE" | "CONCERN" | "QUESTION";
             note?: string;
-        };
-        EntitlementDto: {
-            /** Format: uuid */
-            accountId: string;
-            /** @enum {string} */
-            plan: "FREE_EXPLORER" | "CLARITY" | "VISION" | "STORY";
-            /** Format: date-time */
-            startsAt: string | null;
-            /** Format: date-time */
-            expiresAt: string | null;
-            successfulChangesRemaining: number | null;
-            storedProjectsUsed: number;
-            storedProjectsLimit: number;
-            canGenerate: boolean;
-        };
-        CreateCheckoutRequestDto: {
-            /** @enum {string} */
-            plan: "CLARITY";
-            /** Format: uuid */
-            projectId: string;
-        };
-        CheckoutSessionDto: {
-            /** Format: uuid */
-            id: string;
-            /** @enum {string} */
-            status: "PENDING" | "PAID" | "EXPIRED" | "CANCELLED";
-            /** @enum {string} */
-            plan: "FREE_EXPLORER" | "CLARITY" | "VISION" | "STORY";
-            /** @example 299000 */
-            amountVnd: number;
-            /** Format: uri */
-            checkoutUrl: string;
-            /** Format: date-time */
-            expiresAt: string;
-        };
-        PayosWebhookDataDto: {
-            /** @example 123456789 */
-            orderCode: number;
-            /** @example 299000 */
-            amount: number;
-            description: string;
-            accountNumber: string;
-            reference: string;
-            /** @example 2023-02-04 18:25:00 */
-            transactionDateTime: string;
-            currency: string;
-            paymentLinkId: string;
-            code: string;
-            desc: string;
-            counterAccountBankId: string;
-            counterAccountBankName: string;
-            counterAccountName: string;
-            counterAccountNumber: string;
-            virtualAccountName: string;
-            virtualAccountNumber: string;
-        };
-        PayosWebhookRequestDto: {
-            code: string;
-            desc: string;
-            success: boolean;
-            /** @description Preserved as a whole object so future signed provider fields are not stripped before signature verification. */
-            data: components["schemas"]["PayosWebhookDataDto"];
-            /** @description Provider signature verified by future webhook logic. */
-            signature: string;
-        };
-        WebhookAcknowledgementDto: {
-            /** @example true */
-            accepted: boolean;
-        };
-        CreateRefundRequestDto: {
-            /** Format: uuid */
-            paymentId: string;
-            /** @enum {string} */
-            reason: "BEFORE_FIRST_GENERATION" | "MATERIAL_DEFECT" | "DELIVERY_FAILURE" | "DUPLICATE_PAYMENT" | "OTHER";
-            note?: string;
-        };
-        RefundRequestDto: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            paymentId: string;
-            /** @enum {string} */
-            reason: "BEFORE_FIRST_GENERATION" | "MATERIAL_DEFECT" | "DELIVERY_FAILURE" | "DUPLICATE_PAYMENT" | "OTHER";
-            note: string | null;
-            /** @enum {string} */
-            status: "PENDING_REVIEW" | "APPROVED" | "REJECTED" | "REFUNDED";
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
         };
     };
     responses: never;
@@ -1129,132 +910,13 @@ export interface operations {
             };
         };
     };
-    listProjectsV1: {
-        parameters: {
-            query?: {
-                /** @description Opaque cursor returned by the previous page. */
-                cursor?: string;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProjectPageDto"];
-                };
-            };
-            /** @description Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST. */
-            400: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            401: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            403: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            404: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            409: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            422: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            /** @description An unexpected internal error occurred and uses INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "error": {
-                     *         "code": "INTERNAL_ERROR",
-                     *         "message": "Đã xảy ra lỗi hệ thống.",
-                     *         "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiErrorResponseDto"] & {
-                        error: {
-                            /** @enum {string} */
-                            code: "INTERNAL_ERROR";
-                        };
-                    };
-                };
-            };
-            /** @description Interface exists but application logic is not implemented. */
-            501: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-        };
-    };
     createProjectV1: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -1392,133 +1054,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProjectFlowReadModelDto"];
-                };
-            };
-            /** @description Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST. */
-            400: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            401: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            403: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            404: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            409: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            422: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            /** @description An unexpected internal error occurred and uses INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "error": {
-                     *         "code": "INTERNAL_ERROR",
-                     *         "message": "Đã xảy ra lỗi hệ thống.",
-                     *         "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiErrorResponseDto"] & {
-                        error: {
-                            /** @enum {string} */
-                            code: "INTERNAL_ERROR";
-                        };
-                    };
-                };
-            };
-            /** @description Interface exists but application logic is not implemented. */
-            501: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-        };
-    };
-    deleteProjectV1: {
-        parameters: {
-            query?: never;
-            header: {
-                "idempotency-key": string;
-                "Idempotency-Key": string;
-            };
-            path: {
-                projectId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DeleteProjectRequestDto"];
-            };
-        };
-        responses: {
-            202: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JobDto"];
                 };
             };
             /** @description Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST. */
@@ -2495,130 +2030,6 @@ export interface operations {
             };
         };
     };
-    undoProjectLastChangeV1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                projectId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UndoLastChangeRequestDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProjectVersionDto"];
-                };
-            };
-            /** @description Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST. */
-            400: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            401: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            403: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            404: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            409: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            422: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            /** @description An unexpected internal error occurred and uses INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "error": {
-                     *         "code": "INTERNAL_ERROR",
-                     *         "message": "Đã xảy ra lỗi hệ thống.",
-                     *         "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiErrorResponseDto"] & {
-                        error: {
-                            /** @enum {string} */
-                            code: "INTERNAL_ERROR";
-                        };
-                    };
-                };
-            };
-            /** @description Interface exists but application logic is not implemented. */
-            501: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-        };
-    };
     listProjectVersionsV1: {
         parameters: {
             query?: {
@@ -2746,7 +2157,10 @@ export interface operations {
     restoreProjectVersionV1: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
             path: {
                 projectId: string;
                 projectVersionId: string;
@@ -2766,134 +2180,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProjectVersionDto"];
-                };
-            };
-            /** @description Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST. */
-            400: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            401: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            403: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            404: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            409: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            422: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            /** @description An unexpected internal error occurred and uses INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "error": {
-                     *         "code": "INTERNAL_ERROR",
-                     *         "message": "Đã xảy ra lỗi hệ thống.",
-                     *         "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiErrorResponseDto"] & {
-                        error: {
-                            /** @enum {string} */
-                            code: "INTERNAL_ERROR";
-                        };
-                    };
-                };
-            };
-            /** @description Interface exists but application logic is not implemented. */
-            501: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-        };
-    };
-    createProjectExportV1: {
-        parameters: {
-            query?: never;
-            header: {
-                "idempotency-key": string;
-                "Idempotency-Key": string;
-            };
-            path: {
-                projectId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateExportRequestDto"];
-            };
-        };
-        responses: {
-            202: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JobDto"];
+                    "application/json": components["schemas"]["ProjectFlowReadModelDto"];
                 };
             };
             /** @description Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST. */
@@ -3258,13 +2545,15 @@ export interface operations {
             };
         };
         responses: {
-            204: {
+            200: {
                 headers: {
                     /** @description Correlation identifier for this HTTP response. */
                     "X-Request-Id"?: string;
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ProjectReviewStateDto"];
+                };
             };
             /** @description Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST. */
             400: {
@@ -3633,493 +2922,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReviewResponseDto"];
-                };
-            };
-            /** @description Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST. */
-            400: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            401: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            403: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            404: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            409: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            422: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            /** @description An unexpected internal error occurred and uses INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "error": {
-                     *         "code": "INTERNAL_ERROR",
-                     *         "message": "Đã xảy ra lỗi hệ thống.",
-                     *         "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiErrorResponseDto"] & {
-                        error: {
-                            /** @enum {string} */
-                            code: "INTERNAL_ERROR";
-                        };
-                    };
-                };
-            };
-            /** @description Interface exists but application logic is not implemented. */
-            501: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-        };
-    };
-    getEntitlementV1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EntitlementDto"];
-                };
-            };
-            /** @description Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST. */
-            400: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            401: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            403: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            404: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            409: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            422: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            /** @description An unexpected internal error occurred and uses INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "error": {
-                     *         "code": "INTERNAL_ERROR",
-                     *         "message": "Đã xảy ra lỗi hệ thống.",
-                     *         "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiErrorResponseDto"] & {
-                        error: {
-                            /** @enum {string} */
-                            code: "INTERNAL_ERROR";
-                        };
-                    };
-                };
-            };
-            /** @description Interface exists but application logic is not implemented. */
-            501: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-        };
-    };
-    createCheckoutV1: {
-        parameters: {
-            query?: never;
-            header: {
-                "idempotency-key": string;
-                "Idempotency-Key": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateCheckoutRequestDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CheckoutSessionDto"];
-                };
-            };
-            /** @description Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST. */
-            400: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            401: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            403: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            404: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            409: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            422: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            /** @description An unexpected internal error occurred and uses INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "error": {
-                     *         "code": "INTERNAL_ERROR",
-                     *         "message": "Đã xảy ra lỗi hệ thống.",
-                     *         "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiErrorResponseDto"] & {
-                        error: {
-                            /** @enum {string} */
-                            code: "INTERNAL_ERROR";
-                        };
-                    };
-                };
-            };
-            /** @description Interface exists but application logic is not implemented. */
-            501: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-        };
-    };
-    acceptPayosWebhookV1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PayosWebhookRequestDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WebhookAcknowledgementDto"];
-                };
-            };
-            /** @description Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST. */
-            400: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            401: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            403: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            404: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            409: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            422: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            /** @description An unexpected internal error occurred and uses INTERNAL_ERROR. */
-            500: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "error": {
-                     *         "code": "INTERNAL_ERROR",
-                     *         "message": "Đã xảy ra lỗi hệ thống.",
-                     *         "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
-                     *       }
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiErrorResponseDto"] & {
-                        error: {
-                            /** @enum {string} */
-                            code: "INTERNAL_ERROR";
-                        };
-                    };
-                };
-            };
-            /** @description Interface exists but application logic is not implemented. */
-            501: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-        };
-    };
-    createRefundRequestV1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateRefundRequestDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RefundRequestDto"];
                 };
             };
             /** @description Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST. */

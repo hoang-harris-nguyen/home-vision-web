@@ -298,6 +298,7 @@ export function flow3Reducer(state: Flow3State, action: Flow3Action): Flow3State
           reviewUrl: `https://app.homevision.local/review/${action.token}`,
           expiresAt: "2026-07-19T00:10:00.000Z",
           createdAt: "2026-07-16T00:10:00.000Z",
+          optimisticVersion: 1,
         },
       };
     case "SUBMIT_REVIEW":
