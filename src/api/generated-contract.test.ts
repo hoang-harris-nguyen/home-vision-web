@@ -37,3 +37,60 @@ describe("generated Phase 0 API contract", () => {
     expectTypeOf<RevokeBody["expectedVersion"]>().toEqualTypeOf<number>();
   });
 });
+
+describe("generated Auth interface contract", () => {
+  it("contains the exact eight Auth operation IDs", () => {
+    type AuthOperationId = Extract<
+      keyof operations,
+      | "createRegistrationV1"
+      | "createEmailVerificationRequestV1"
+      | "verifyEmailV1"
+      | "createSessionV1"
+      | "getSessionV1"
+      | "deleteSessionV1"
+      | "createPasswordResetRequestV1"
+      | "resetPasswordV1"
+    >;
+
+    expectTypeOf<AuthOperationId>().toEqualTypeOf<
+      | "createRegistrationV1"
+      | "createEmailVerificationRequestV1"
+      | "verifyEmailV1"
+      | "createSessionV1"
+      | "getSessionV1"
+      | "deleteSessionV1"
+      | "createPasswordResetRequestV1"
+      | "resetPasswordV1"
+    >();
+  });
+
+  it("uses generated registration request and accepted response DTOs", () => {
+    type RegistrationBody =
+      operations["createRegistrationV1"]["requestBody"]["content"]["application/json"];
+    type RegistrationResponse =
+      operations["createRegistrationV1"]["responses"][202]["content"]["application/json"];
+
+    expectTypeOf<RegistrationBody>().toEqualTypeOf<
+      components["schemas"]["CreateRegistrationDto"]
+    >();
+    expectTypeOf<RegistrationResponse>().toEqualTypeOf<
+      components["schemas"]["RegistrationAcceptedDto"]
+    >();
+    expectTypeOf<RegistrationResponse["status"]>().toEqualTypeOf<
+      "VERIFICATION_REQUIRED"
+    >();
+  });
+
+  it("keeps the authenticated session account, expiry, and CSRF token required", () => {
+    type SessionResponse =
+      operations["getSessionV1"]["responses"][200]["content"]["application/json"];
+
+    expectTypeOf<SessionResponse>().toEqualTypeOf<
+      components["schemas"]["AuthSessionDto"]
+    >();
+    expectTypeOf<IsOptional<SessionResponse, "account">>().toEqualTypeOf<false>();
+    expectTypeOf<IsOptional<SessionResponse, "expiresAt">>().toEqualTypeOf<false>();
+    expectTypeOf<IsOptional<SessionResponse, "csrfToken">>().toEqualTypeOf<false>();
+    expectTypeOf<SessionResponse["csrfToken"]>().toEqualTypeOf<string>();
+  });
+});

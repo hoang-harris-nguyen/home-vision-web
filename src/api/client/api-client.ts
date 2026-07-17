@@ -33,6 +33,10 @@ const apiErrorCodes: Record<ApiErrorCode, true> = {
   REVIEW_RESPONSE_ALREADY_SUBMITTED: true,
   INTERNAL_ERROR: true,
   NOT_IMPLEMENTED: true,
+  INVALID_CREDENTIALS: true,
+  INVALID_OR_EXPIRED_AUTH_TOKEN: true,
+  AUTH_RATE_LIMITED: true,
+  AUTHENTICATION_REQUIRED: true,
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
