@@ -73,15 +73,29 @@ const stageCopy: Record<
   },
 };
 type HomeDnaFlowProps = {
-  projectId?: string;
+  projectId: string;
+  projectName: string;
 };
 type FlowView = components["schemas"]["HomeDnaResumePositionDto"]["view"];
 export function HomeDnaFlow({
-  projectId = "demo-townhouse",
+  projectId,
+  projectName,
 }: HomeDnaFlowProps) {
-  return <HomeDnaFlowSession key={projectId} projectId={projectId} />;
+  return (
+    <HomeDnaFlowSession
+      key={projectId}
+      projectId={projectId}
+      projectName={projectName}
+    />
+  );
 }
-function HomeDnaFlowSession({ projectId }: { projectId: string }) {
+function HomeDnaFlowSession({
+  projectId,
+  projectName,
+}: {
+  projectId: string;
+  projectName: string;
+}) {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<HomeDnaAnswers>({});
   const [error, setError] = useState<Extract<
@@ -303,7 +317,7 @@ function HomeDnaFlowSession({ projectId }: { projectId: string }) {
         viRuntimeCopy["components_onboarding_homeDnaFlow.copy039"]
       }
       boundary={<ConceptBoundary />}
-      projectName={viRuntimeCopy["components_onboarding_homeDnaFlow.copy040"]}
+      projectName={projectName}
       saveStatus={viRuntimeCopy["components_onboarding_homeDnaFlow.copy041"]}
       lang="vi"
     >

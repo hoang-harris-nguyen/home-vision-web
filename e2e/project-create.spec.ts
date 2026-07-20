@@ -17,10 +17,35 @@ async function fulfillPreflight(route: Route): Promise<boolean> {
   return true;
 }
 
+function projectReadModel() {
+  return {
+    project: {
+      id: PROJECT_ID,
+      name: "Nhà của An",
+      homeType: "townhouse",
+      stage: "HOME_DNA_DRAFT",
+      optimisticVersion: 0,
+      currentProjectVersionId: null,
+      createdAt: "2026-07-20T00:00:00.000Z",
+      updatedAt: "2026-07-20T00:00:00.000Z",
+    },
+    permissions: { canEdit: true, canGenerate: false, canInvite: false },
+    intake: {},
+    activeJob: null,
+    result: null,
+    activeChangeProposal: null,
+    pausedResumeTarget: null,
+    versions: [],
+    entitlement: { successfulChangesRemaining: null },
+    privateReview: null,
+  };
+}
+
 test("creates a qualified project with accessible focus at 320px and 1024px", async ({
   page,
 }) => {
   let createHeaders: Record<string, string> | undefined;
+  let readCount = 0;
   await page.addInitScript(() => {
     if (sessionStorage.getItem("e2e-readiness-initialized")) return;
     sessionStorage.setItem("e2e-readiness-initialized", "true");
@@ -60,28 +85,16 @@ test("creates a qualified project with accessible focus at 320px and 1024px", as
       await route.fulfill({
         status: 201,
         headers: corsHeaders,
-        json: {
-          project: {
-            id: PROJECT_ID,
-            name: "Nhà của An",
-            homeType: "townhouse",
-            stage: "HOME_DNA_DRAFT",
-            optimisticVersion: 0,
-          },
-          permissions: {
-            canEdit: true,
-            canGenerate: false,
-            canInvite: false,
-          },
-          intake: {},
-          activeJob: null,
-          result: null,
-          activeChangeProposal: null,
-          pausedResumeTarget: null,
-          versions: [],
-          entitlement: { successfulChangesRemaining: null },
-          privateReview: null,
-        },
+        json: projectReadModel(),
+      });
+      return;
+    }
+    if (route.request().url().endsWith(`/projects/${PROJECT_ID}`)) {
+      readCount += 1;
+      await route.fulfill({
+        status: 200,
+        headers: corsHeaders,
+        json: projectReadModel(),
       });
       return;
     }
@@ -114,6 +127,7 @@ test("creates a qualified project with accessible focus at 320px and 1024px", as
   await page.getByRole("button", { name: "Tạo dự án" }).click();
 
   await expect(page).toHaveURL(`/projects/${PROJECT_ID}/home-dna`);
+  await expect(page.getByText("Nhà của An", { exact: true })).toBeVisible();
   expect(createHeaders?.["x-csrf-token"]).toBe("csrf-project-token");
   expect(createHeaders?.["idempotency-key"]).toMatch(/^[0-9a-f-]{36}$/);
   expect(
@@ -121,4 +135,53 @@ test("creates a qualified project with accessible focus at 320px and 1024px", as
       sessionStorage.getItem("home-vision-readiness-v1-vi"),
     ),
   ).toBeNull();
+  const readsBeforeRefresh = readCount;
+  await page.reload();
+  await expect(page.getByText("Nhà của An", { exact: true })).toBeVisible();
+  expect(readCount).toBeGreaterThan(readsBeforeRefresh);
+});
+
+for (const [scenario, status, code, title] of [
+  ["anonymous", 401, "AUTHENTICATION_REQUIRED", "Cần đăng nhập để mở dự án"],
+  ["missing", 404, "RESOURCE_NOT_FOUND", "Không tìm thấy dự án"],
+  ["invalid", 400, "BAD_REQUEST", "Đường dẫn dự án không hợp lệ"],
+] as const) {
+  test(`renders the safe ${scenario} direct-link state without hydrating Home DNA`, async ({
+    page,
+  }) => {
+    const consoleProblems: string[] = [];
+    page.on("console", (message) => {
+      if (["error", "warning"].includes(message.type())) {
+        if (message.text().includes(`status of ${status}`)) return;
+        consoleProblems.push(message.text());
+      }
+    });
+    await page.route("**/api/v1/projects/**", async (route) => {
+      if (await fulfillPreflight(route)) return;
+      await route.fulfill({
+        status,
+        headers: corsHeaders,
+        json: {
+          error: {
+            code,
+            message: "Safe API message",
+            requestId: "e2e-project-request",
+          },
+        },
+      });
+    });
+
+    await page.goto(`/projects/${status === 400 ? "invalid" : PROJECT_ID}/home-dna`);
+
+    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Gia đình" })).toHaveCount(0);
+    expect(consoleProblems).toEqual([]);
+  });
+}
+
+test("legacy Home DNA entry returns to readiness instead of a demo project", async ({
+  page,
+}) => {
+  await page.goto("/get-started/home-dna");
+  await expect(page).toHaveURL("/get-started");
 });

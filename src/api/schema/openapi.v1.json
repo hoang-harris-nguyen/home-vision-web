@@ -2270,24 +2270,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Interface exists but application logic is not implemented.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponseDto"
-                }
-              }
-            },
-            "headers": {
-              "X-Request-Id": {
-                "description": "Correlation identifier for this HTTP response.",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
           }
         },
         "security": [

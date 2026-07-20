@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { HomeDnaFlow } from "@/components/onboarding/home-dna-flow";
+import { ProjectHomeDnaLoader } from "@/components/project-flow/project-home-dna-loader";
 import { viSystemCopy } from "@/i18n/locales/vi/system";
 import { siteUrl } from "@/lib/site";
 
@@ -16,5 +16,5 @@ export default async function ProjectHomeDnaPage({
   params: Promise<{ projectId: string }>;
 }) {
   const { projectId } = await params;
-  return <HomeDnaFlow projectId={projectId} />;
+  return <ProjectHomeDnaLoader key={projectId} projectId={projectId} />;
 }

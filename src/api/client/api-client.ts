@@ -38,6 +38,10 @@ type CreateProjectIdempotencyKey =
   CreateProjectOperation["parameters"]["header"]["Idempotency-Key"];
 type ProjectFlowReadModel =
   CreateProjectOperation["responses"][201]["content"]["application/json"];
+type GetProjectOperation = operations["getProjectV1"];
+type GetProjectId = GetProjectOperation["parameters"]["path"]["projectId"];
+type GetProjectReadModel =
+  GetProjectOperation["responses"][200]["content"]["application/json"];
 type ApiErrorEnvelope = components["schemas"]["ApiErrorResponseDto"];
 type ApiErrorCode = ApiErrorEnvelope["error"]["code"];
 type ApiErrorDetails = ApiErrorEnvelope["error"]["details"];
@@ -175,7 +179,9 @@ function isSessionEnded(value: unknown): value is SessionEnded {
   return isRecord(value) && value.ended === true;
 }
 
-function isProjectFlowReadModel(value: unknown): value is ProjectFlowReadModel {
+function isProjectFlowReadModel(
+  value: unknown,
+): value is ProjectFlowReadModel & GetProjectReadModel {
   if (
     !isRecord(value) ||
     !isRecord(value.project) ||
@@ -239,6 +245,51 @@ export class ApiRequestError extends Error {
     this.requestId = context.requestId;
     this.details = context.details;
   }
+}
+
+async function readProjectResponse(
+  response: Response,
+  expectedStatus: 200 | 201,
+  sentRequestId: string,
+): Promise<ProjectFlowReadModel & GetProjectReadModel> {
+  const responseRequestId = response.headers.get("X-Request-Id");
+  const requestId = isRequestId(responseRequestId)
+    ? responseRequestId
+    : sentRequestId;
+  if (!response.ok) {
+    const envelope = await readErrorEnvelope(response);
+    throw new ApiRequestError(
+      response.status,
+      envelope?.error.message ??
+        `API request failed with status ${response.status}`,
+      {
+        requestId,
+        code: envelope?.error.code,
+        details: envelope?.error.details,
+      },
+    );
+  }
+  if (response.status !== expectedStatus) {
+    throw new ApiRequestError(
+      response.status,
+      `Unexpected API response status ${response.status}`,
+      { requestId },
+    );
+  }
+  let value: unknown;
+  try {
+    value = await response.json();
+  } catch {
+    throw new ApiRequestError(response.status, "Invalid API response body", {
+      requestId,
+    });
+  }
+  if (!isProjectFlowReadModel(value)) {
+    throw new ApiRequestError(response.status, "Invalid API response body", {
+      requestId,
+    });
+  }
+  return value;
 }
 
 export function createApiClient({
@@ -652,45 +703,29 @@ export function createApiClient({
         body: JSON.stringify(body),
         signal: options.signal,
       });
-      const responseRequestId = response.headers.get("X-Request-Id");
-      const requestId = isRequestId(responseRequestId)
-        ? responseRequestId
-        : sentRequestId;
-      if (!response.ok) {
-        if (response.status === 401) csrfToken = undefined;
-        const envelope = await readErrorEnvelope(response);
-        throw new ApiRequestError(
-          response.status,
-          envelope?.error.message ??
-            `API request failed with status ${response.status}`,
-          {
-            requestId,
-            code: envelope?.error.code,
-            details: envelope?.error.details,
+      if (response.status === 401) csrfToken = undefined;
+      return readProjectResponse(response, 201, sentRequestId);
+    },
+
+    async getProject(
+      projectId: GetProjectId,
+      options: { signal?: AbortSignal } = {},
+    ): Promise<GetProjectReadModel> {
+      const sentRequestId = createSafeRequestId(requestIdFactory);
+      const response = await fetcher(
+        `${normalizedBaseUrl}/api/v1/projects/${encodeURIComponent(projectId)}`,
+        {
+          method: "GET",
+          credentials: "include",
+          headers: {
+            Accept: "application/json",
+            "X-Request-Id": sentRequestId,
           },
-        );
-      }
-      if (response.status !== 201) {
-        throw new ApiRequestError(
-          response.status,
-          `Unexpected API response status ${response.status}`,
-          { requestId },
-        );
-      }
-      let value: unknown;
-      try {
-        value = await response.json();
-      } catch {
-        throw new ApiRequestError(response.status, "Invalid API response body", {
-          requestId,
-        });
-      }
-      if (!isProjectFlowReadModel(value)) {
-        throw new ApiRequestError(response.status, "Invalid API response body", {
-          requestId,
-        });
-      }
-      return value;
+          signal: options.signal,
+        },
+      );
+      if (response.status === 401) csrfToken = undefined;
+      return readProjectResponse(response, 200, sentRequestId);
     },
 
     async getHealth(

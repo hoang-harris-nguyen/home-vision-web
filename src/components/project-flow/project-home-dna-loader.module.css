@@ -1,0 +1,75 @@
+.stateShell {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 32px;
+}
+
+.stateShell > p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.statePanel {
+  width: min(100%, 560px);
+  border-top: 1px solid var(--line);
+  padding-top: 28px;
+}
+
+.statePanel h1 {
+  margin: 0;
+  font-family: var(--font-newsreader), serif;
+  font-size: clamp(2rem, 6vw, 3.2rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.statePanel > p {
+  margin: 20px 0 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 22px;
+  align-items: center;
+  margin-top: 28px;
+}
+
+.actions a {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-underline-offset: 5px;
+}
+
+.primaryAction {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--inverse) !important;
+  padding-inline: 20px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+@media (max-width: 480px) {
+  .stateShell {
+    padding: 24px 18px;
+  }
+
+  .actions,
+  .primaryAction {
+    width: 100%;
+  }
+}

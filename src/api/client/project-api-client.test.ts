@@ -202,3 +202,71 @@ describe('createApiClient createProject', () => {
     ).rejects.toMatchObject({ status: 201, requestId: CLIENT_REQUEST_ID });
   });
 });
+
+describe('createApiClient getProject', () => {
+  it('encodes the generated path parameter and forwards cookies, request ID, and AbortSignal', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      Response.json(projectResponse(), {
+        status: 200,
+        headers: { 'X-Request-Id': 'server-project-read' },
+      }),
+    );
+    const abortController = new AbortController();
+
+    await expect(
+      clientFor(fetcher).getProject('project/id with space', {
+        signal: abortController.signal,
+      }),
+    ).resolves.toEqual(projectResponse());
+    expect(fetcher).toHaveBeenCalledWith(
+      'http://localhost:4000/api/v1/projects/project%2Fid%20with%20space',
+      {
+        method: 'GET',
+        credentials: 'include',
+        headers: {
+          Accept: 'application/json',
+          'X-Request-Id': CLIENT_REQUEST_ID,
+        },
+        signal: abortController.signal,
+      },
+    );
+  });
+
+  it.each([
+    [401, 'AUTHENTICATION_REQUIRED'],
+    [404, 'RESOURCE_NOT_FOUND'],
+  ] as const)('parses safe project-read HTTP %i errors', async (status, code) => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      Response.json(
+        {
+          error: {
+            code,
+            message: 'Safe API message',
+            requestId: 'server-project-read',
+          },
+        },
+        {
+          status,
+          headers: { 'X-Request-Id': 'server-project-read' },
+        },
+      ),
+    );
+
+    await expect(clientFor(fetcher).getProject(PROJECT_ID)).rejects.toMatchObject({
+      status,
+      code,
+      requestId: 'server-project-read',
+    });
+  });
+
+  it('rejects malformed project-read success bodies', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      Response.json({ project: { id: PROJECT_ID } }, { status: 200 }),
+    );
+
+    await expect(clientFor(fetcher).getProject(PROJECT_ID)).rejects.toMatchObject({
+      status: 200,
+      requestId: CLIENT_REQUEST_ID,
+    });
+  });
+});

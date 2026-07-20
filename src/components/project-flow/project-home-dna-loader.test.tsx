@@ -1,0 +1,146 @@
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ApiRequestError, createApiClient } from '@/api/client/api-client';
+import { ProjectHomeDnaLoader } from './project-home-dna-loader';
+
+type ProjectClient = Pick<ReturnType<typeof createApiClient>, 'getProject'>;
+type ProjectReadModel = Awaited<ReturnType<ProjectClient['getProject']>>;
+
+function projectResponse(): ProjectReadModel {
+  return {
+    project: {
+      id: '00000000-0000-4000-8000-000000000010',
+      name: 'Nhà của An',
+      homeType: 'townhouse',
+      stage: 'HOME_DNA_DRAFT',
+      optimisticVersion: 0,
+      currentProjectVersionId: null,
+      createdAt: '2026-07-20T00:00:00.000Z',
+      updatedAt: '2026-07-20T00:00:00.000Z',
+    },
+    permissions: { canEdit: true, canGenerate: false, canInvite: false },
+    intake: {
+      draft: {},
+      completion: {
+        family: 'NOT_STARTED',
+        lifestyle: 'NOT_STARTED',
+        priorities: 'NOT_STARTED',
+        site: 'NOT_STARTED',
+        review: 'NOT_STARTED',
+      },
+      resumePosition: {
+        stage: 'family',
+        prioritySubstep: 'SELECT',
+        siteSubstep: 'MODE',
+        view: 'STAGE',
+        followupIndex: 0,
+      },
+      followups: [],
+      confirmedSnapshotId: null,
+      optimisticVersion: 0,
+      savedAt: '2026-07-20T00:00:00.000Z',
+    },
+    activeJob: null,
+    result: null,
+    activeChangeProposal: null,
+    pausedResumeTarget: null,
+    versions: [],
+    entitlement: { successfulChangesRemaining: null },
+    privateReview: null,
+  } as ProjectReadModel;
+}
+
+function clientRejecting(status: number, code: 'BAD_REQUEST' | 'AUTHENTICATION_REQUIRED' | 'RESOURCE_NOT_FOUND') {
+  return {
+    getProject: vi.fn<ProjectClient['getProject']>().mockRejectedValue(
+      new ApiRequestError(status, 'Safe API message', {
+        requestId: 'request-1',
+        code,
+      }),
+    ),
+  };
+}
+
+describe('ProjectHomeDnaLoader', () => {
+  afterEach(() => {
+    cleanup();
+    sessionStorage.clear();
+  });
+
+  it('shows loading and hydrates Home DNA only from the canonical project read', async () => {
+    let resolveProject: ((value: ProjectReadModel) => void) | undefined;
+    const client: ProjectClient = {
+      getProject: vi.fn<ProjectClient['getProject']>(
+        () =>
+          new Promise<ProjectReadModel>((resolve) => {
+            resolveProject = resolve;
+          }),
+      ),
+    };
+    render(
+      <ProjectHomeDnaLoader
+        client={client}
+        projectId="00000000-0000-4000-8000-000000000010"
+      />,
+    );
+
+    expect(screen.getByRole('status').textContent).toContain('Đang tải dự án');
+    expect(screen.queryByText('Nhà của An')).toBeNull();
+    resolveProject?.(projectResponse());
+
+    expect(await screen.findByText('Nhà của An')).toBeTruthy();
+    expect(client.getProject).toHaveBeenCalledWith(
+      '00000000-0000-4000-8000-000000000010',
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
+  });
+
+  it('renders an explicit sign-in state for anonymous or expired sessions', async () => {
+    render(
+      <ProjectHomeDnaLoader
+        client={clientRejecting(401, 'AUTHENTICATION_REQUIRED')}
+        projectId="00000000-0000-4000-8000-000000000010"
+      />,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Cần đăng nhập để mở dự án' }),
+    ).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Đăng nhập' })).toHaveProperty(
+      'pathname',
+      '/login',
+    );
+  });
+
+  it.each([
+    [404, 'RESOURCE_NOT_FOUND', 'Không tìm thấy dự án'],
+    [400, 'BAD_REQUEST', 'Đường dẫn dự án không hợp lệ'],
+  ] as const)('renders safe HTTP %i state without demo data', async (status, code, title) => {
+    render(
+      <ProjectHomeDnaLoader
+        client={clientRejecting(status, code)}
+        projectId="invalid-or-hidden"
+      />,
+    );
+
+    expect(await screen.findByRole('heading', { name: title })).toBeTruthy();
+    expect(screen.queryByText('Nhà mẫu')).toBeNull();
+  });
+
+  it('renders a retryable state for unexpected failures', async () => {
+    const client: ProjectClient = {
+      getProject: vi.fn().mockRejectedValue(new TypeError('Network unavailable')),
+    };
+    render(
+      <ProjectHomeDnaLoader
+        client={client}
+        projectId="00000000-0000-4000-8000-000000000010"
+      />,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Chưa thể mở dự án' }),
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Thử lại' })).toBeTruthy();
+  });
+});

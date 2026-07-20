@@ -8,6 +8,11 @@ import {
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { HomeDnaFlow } from "./home-dna-flow";
 
+const PROJECT_PROPS = {
+  projectId: "demo-townhouse",
+  projectName: "Nhà mẫu",
+} as const;
+
 describe("HomeDnaFlow family and lifestyle stages", () => {
   afterEach(cleanup);
 
@@ -16,12 +21,12 @@ describe("HomeDnaFlow family and lifestyle stages", () => {
   });
 
   it("uses the shared project shell and exposes a calm editable reflection", () => {
-    render(<HomeDnaFlow projectId="demo-townhouse" />);
+    render(<HomeDnaFlow projectId="demo-townhouse" projectName="Nhà mẫu" />);
 
     expect(
       screen.getByRole("navigation", { name: "Tiến trình Home DNA" }),
     ).toBeTruthy();
-    expect(screen.getByText("Nhà phố của gia đình")).toBeTruthy();
+    expect(screen.getByText("Nhà mẫu")).toBeTruthy();
     expect(screen.getByText("Bản nháp tạm trong phiên")).toBeTruthy();
     expect(
       screen.getByRole("region", { name: "Home Vision đang hiểu" }),
@@ -32,7 +37,7 @@ describe("HomeDnaFlow family and lifestyle stages", () => {
   });
 
   it("associates missing family guidance with the household field group", () => {
-    render(<HomeDnaFlow />);
+    render(<HomeDnaFlow {...PROJECT_PROPS} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
 
@@ -45,7 +50,7 @@ describe("HomeDnaFlow family and lifestyle stages", () => {
   });
 
   it("keeps the no-special-need choice exclusive and preserves optional roles", () => {
-    render(<HomeDnaFlow />);
+    render(<HomeDnaFlow {...PROJECT_PROPS} />);
 
     fireEvent.click(screen.getByRole("radio", { name: "3–4 người" }));
     fireEvent.click(screen.getByRole("checkbox", { name: /Có người lớn tuổi/ }));
@@ -74,7 +79,7 @@ describe("HomeDnaFlow family and lifestyle stages", () => {
   });
 
   it("moves focus to lifestyle and reflects one to five selected routines", async () => {
-    render(<HomeDnaFlow />);
+    render(<HomeDnaFlow {...PROJECT_PROPS} />);
 
     fireEvent.click(screen.getByRole("radio", { name: "3–4 người" }));
     fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
@@ -102,10 +107,12 @@ describe("HomeDnaFlow family and lifestyle stages", () => {
         answers: { householdSize: "three_to_four" },
       }),
     );
-    const { rerender } = render(<HomeDnaFlow projectId="project-a" />);
+    const { rerender } = render(
+      <HomeDnaFlow projectId="project-a" projectName="Dự án A" />,
+    );
     expect(await screen.findByRole("heading", { name: "Cách sống" })).toBeTruthy();
 
-    rerender(<HomeDnaFlow projectId="project-b" />);
+    rerender(<HomeDnaFlow projectId="project-b" projectName="Dự án B" />);
     expect(await screen.findByRole("heading", { name: "Gia đình" })).toBeTruthy();
     fireEvent.click(screen.getByRole("radio", { name: "1–2 người" }));
     await waitFor(() =>
@@ -114,7 +121,7 @@ describe("HomeDnaFlow family and lifestyle stages", () => {
       ),
     );
 
-    rerender(<HomeDnaFlow projectId="project-a" />);
+    rerender(<HomeDnaFlow projectId="project-a" projectName="Dự án A" />);
     expect(await screen.findByRole("heading", { name: "Cách sống" })).toBeTruthy();
     expect(sessionStorage.getItem("home-vision:home-dna:v2:project-a")).toContain(
       '"householdSize":"three_to_four"',
@@ -130,7 +137,7 @@ describe("HomeDnaFlow priority stage", () => {
   });
 
   async function reachPriorities() {
-    render(<HomeDnaFlow />);
+    render(<HomeDnaFlow {...PROJECT_PROPS} />);
     fireEvent.click(screen.getByRole("radio", { name: "3–4 người" }));
     fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
     fireEvent.click(screen.getByRole("checkbox", { name: /Nấu ăn thường xuyên/ }));
@@ -227,7 +234,7 @@ describe("HomeDnaFlow site stage", () => {
   });
 
   async function reachSite() {
-    render(<HomeDnaFlow />);
+    render(<HomeDnaFlow {...PROJECT_PROPS} />);
     fireEvent.click(screen.getByRole("radio", { name: "3–4 người" }));
     fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
     fireEvent.click(screen.getByRole("checkbox", { name: /Nấu ăn thường xuyên/ }));
@@ -338,7 +345,7 @@ describe("HomeDnaFlow review and conditional handoff", () => {
   });
 
   async function reachReviewWithUnknowns() {
-    render(<HomeDnaFlow projectId="demo-townhouse" />);
+    render(<HomeDnaFlow projectId="demo-townhouse" projectName="Nhà mẫu" />);
     fireEvent.click(screen.getByRole("radio", { name: "3–4 người" }));
     fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
     fireEvent.click(screen.getByRole("checkbox", { name: /Nấu ăn thường xuyên/ }));
