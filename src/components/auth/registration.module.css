@@ -117,7 +117,7 @@
   padding: 12px 14px;
 }
 
-.formPanel button {
+.formPanel form > button[type="submit"] {
   min-height: 52px;
   border: 1px solid var(--ink);
   border-radius: 2px;
@@ -131,11 +131,11 @@
   transition: opacity 160ms ease;
 }
 
-.formPanel button:hover:not(:disabled) {
+.formPanel form > button[type="submit"]:hover:not(:disabled) {
   opacity: 0.82;
 }
 
-.formPanel button:disabled {
+.formPanel form > button[type="submit"]:disabled {
   cursor: wait;
   opacity: 0.55;
 }
