@@ -1,8 +1,10 @@
 import { viRuntimeCopy } from "@/i18n/locales/vi/runtime";
-import Image from "next/image";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { ProjectReflectionPanel } from "./project-reflection-panel";
+import { AuthSessionControls } from "@/components/auth/auth-session-controls";
+import Image from "next/image";
+import Link from "next/link";
+import { AppearanceControls } from "@/components/ui/appearance-controls";
 import { ProjectStageRail, type ProjectFlowStage } from "./project-stage-rail";
 import styles from "./project-flow-shell.module.css";
 type ProjectFlowShellProps = {
@@ -41,19 +43,8 @@ export function ProjectFlowShell({
         {viRuntimeCopy["components_projectFlow_projectFlowShell.copy001"]}
       </a>
       <header className={styles.header}>
-        <Link
-          className={styles.logoLink}
-          href={homeHref}
-          aria-label={homeLabel}
-        >
-          <Image
-            className={styles.logo}
-            src="/brand/home-vision-logo-horizontal.svg"
-            alt="Home Vision"
-            width={300}
-            height={94}
-            priority
-          />
+        <Link className={styles.logoLink} href={homeHref} aria-label={homeLabel}>
+          <Image className={styles.logo} src="/brand/home-vision-logo-horizontal.svg" alt="Home Vision" width={300} height={94} priority />
         </Link>
         <div className={styles.headerContext}>
           {projectName ? <strong>{projectName}</strong> : null}
@@ -64,6 +55,8 @@ export function ProjectFlowShell({
           ) : null}
           {continueLater}
           {headerActions}
+          <AppearanceControls locale={lang === "en" ? "en" : "vi"} />
+          <AuthSessionControls locale={lang === "en" ? "en" : "vi"} />
         </div>
       </header>
       <main className={styles.flowGrid} id="project-flow-main">

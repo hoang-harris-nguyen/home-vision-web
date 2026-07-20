@@ -7,6 +7,7 @@ const activeSession = {
   account: {
     id: "1",
     email: "person@example.com",
+    displayName: "Test Person",
     status: "ACTIVE" as const,
   },
   expiresAt: "2026-07-24T00:00:00Z",
@@ -20,7 +21,7 @@ describe("EmailVerification", () => {
   });
 
   it("should remove the fragment before verifying and render success without token leakage", async () => {
-    window.history.pushState(null, "", "/auth/verify-email#token=secret-token");
+    window.history.pushState(null, "", "/verify-email#token=secret-token");
     const client = {
       verifyEmail: vi.fn(async () => activeSession),
       getSession: vi.fn(async () => activeSession),
@@ -34,7 +35,7 @@ describe("EmailVerification", () => {
   });
 
   it("should restore the verified state from the server session after refresh", async () => {
-    window.history.pushState(null, "", "/auth/verify-email");
+    window.history.pushState(null, "", "/verify-email");
     const client = {
       verifyEmail: vi.fn(async () => activeSession),
       getSession: vi.fn(async () => activeSession),
@@ -48,7 +49,7 @@ describe("EmailVerification", () => {
   });
 
   it("should show the generic invalid state when no live session exists", async () => {
-    window.history.pushState(null, "", "/auth/verify-email");
+    window.history.pushState(null, "", "/verify-email");
     const client = {
       verifyEmail: vi.fn(async () => activeSession),
       getSession: vi.fn(async () => {
@@ -65,7 +66,7 @@ describe("EmailVerification", () => {
   });
 
   it("should show the rate-limit state for a 429 verification response", async () => {
-    window.history.pushState(null, "", "/auth/verify-email#token=limited");
+    window.history.pushState(null, "", "/verify-email#token=limited");
     const client = {
       verifyEmail: vi.fn(async () => {
         throw new ApiRequestError(429, "Rate limited", {

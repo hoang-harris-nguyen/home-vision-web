@@ -5,7 +5,8 @@ const verificationToken = "e2e-verification-secret";
 const sessionBody = {
   account: {
     id: "00000000-0000-4000-8000-000000000001",
-    email: "person@example.com",
+  email: "person@example.com",
+  displayName: "Nguyễn Văn A",
     status: "ACTIVE",
   },
   expiresAt: "2026-07-24T00:00:00.000Z",
@@ -86,11 +87,11 @@ test.describe("email verification", () => {
       await route.abort();
     });
 
-    await page.goto(`/auth/verify-email#token=${verificationToken}`);
+    await page.goto(`/verify-email#token=${verificationToken}`);
     await expect(page.getByRole("status")).toContainText("Email đã được xác minh");
-    await expect(page).toHaveURL("http://localhost:3000/auth/verify-email");
+    await expect(page).toHaveURL("http://localhost:3000/verify-email");
     expect(pageUrlWhenVerificationStarted).toBe(
-      "http://localhost:3000/auth/verify-email",
+      "http://localhost:3000/verify-email",
     );
     expect(verificationCount).toBe(1);
 
@@ -133,12 +134,12 @@ test.describe("email verification", () => {
       });
     });
 
-    await page.goto("/auth/verify-email#token=invalid-token");
+    await page.goto("/verify-email#token=invalid-token");
 
     await expect(page.locator('p[role="alert"]')).toContainText(
       "không hợp lệ hoặc đã hết hạn",
     );
-    await expect(page).toHaveURL("http://localhost:3000/auth/verify-email");
+    await expect(page).toHaveURL("http://localhost:3000/verify-email");
     expect(consoleProblems).toEqual([]);
     await expectNoHorizontalOverflow(page);
   });
@@ -161,11 +162,49 @@ test.describe("email verification", () => {
       });
     });
 
-    await page.goto("/auth/verify-email#token=rate-limited-token");
+    await page.goto("/verify-email#token=rate-limited-token");
 
     await expect(page.locator('p[role="alert"]')).toContainText("quá nhiều lần");
-    await expect(page).toHaveURL("http://localhost:3000/auth/verify-email");
+    await expect(page).toHaveURL("http://localhost:3000/verify-email");
     expect(consoleProblems).toEqual([]);
     await expectNoHorizontalOverflow(page);
+  });
+
+  test("resends verification without revealing whether an account exists", async ({ page }) => {
+    let resendCount = 0;
+    await page.route(apiPattern, async (route) => {
+      if (await fulfillCorsPreflight(route)) return;
+      if (route.request().url().endsWith("/email-verifications")) {
+        await route.fulfill({
+          status: 422,
+          headers: corsHeaders,
+          json: {
+            error: {
+              code: "INVALID_OR_EXPIRED_AUTH_TOKEN",
+              message: "Invalid or expired authentication token",
+              requestId: "e2e-resend-request",
+            },
+          },
+        });
+        return;
+      }
+      if (route.request().url().endsWith("/email-verification-requests")) {
+        resendCount += 1;
+        await route.fulfill({
+          status: 202,
+          headers: corsHeaders,
+          json: { accepted: true },
+        });
+        return;
+      }
+      await route.abort();
+    });
+
+    await page.goto("/verify-email#token=expired-token");
+    await expect(page.locator('p[role="alert"]')).toContainText("không hợp lệ hoặc đã hết hạn");
+    await page.getByRole("textbox", { name: "Email", exact: true }).fill("owner@example.com");
+    await page.getByRole("button", { name: "Gửi lại email xác minh" }).click();
+    await expect(page.getByRole("status")).toContainText("một liên kết mới đã được gửi");
+    expect(resendCount).toBe(1);
   });
 });

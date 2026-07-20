@@ -412,6 +412,11 @@ export interface components {
         CreateRegistrationDto: {
             /** Format: email */
             email: string;
+            /** @description Name shown in the signed-in UI. */
+            displayName: string;
+            phoneNumber?: string;
+            /** @enum {string} */
+            cityCode?: "an_giang" | "bac_ninh" | "ca_mau" | "cao_bang" | "can_tho" | "da_nang" | "dak_lak" | "dien_bien" | "dong_nai" | "dong_thap" | "gia_lai" | "ha_tinh" | "ha_noi" | "hai_phong" | "hung_yen" | "khanh_hoa" | "hue" | "lai_chau" | "lang_son" | "lao_cai" | "lam_dong" | "nghe_an" | "ninh_binh" | "phu_tho" | "quang_ngai" | "quang_ninh" | "quang_tri" | "son_la" | "tay_ninh" | "thai_nguyen" | "thanh_hoa" | "tuyen_quang" | "vinh_long" | "ho_chi_minh";
             password: string;
         };
         RegistrationAcceptedDto: {
@@ -469,6 +474,7 @@ export interface components {
             readonly id: string;
             /** Format: email */
             readonly email: string;
+            readonly displayName: string;
             /** @enum {string} */
             readonly status: "ACTIVE";
         };
@@ -1326,17 +1332,6 @@ export interface operations {
                     };
                 };
             };
-            /** @description Interface exists but application logic is not implemented. */
-            501: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
         };
     };
     verifyEmailV1: {
@@ -1587,17 +1582,6 @@ export interface operations {
                     };
                 };
             };
-            /** @description Interface exists but application logic is not implemented. */
-            501: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
         };
     };
     getSessionV1: {
@@ -1703,17 +1687,6 @@ export interface operations {
                             code: "INTERNAL_ERROR";
                         };
                     };
-                };
-            };
-            /** @description Interface exists but application logic is not implemented. */
-            501: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
                 };
             };
         };
@@ -1826,17 +1799,6 @@ export interface operations {
                             code: "INTERNAL_ERROR";
                         };
                     };
-                };
-            };
-            /** @description Interface exists but application logic is not implemented. */
-            501: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
                 };
             };
         };
@@ -1962,17 +1924,6 @@ export interface operations {
                     };
                 };
             };
-            /** @description Interface exists but application logic is not implemented. */
-            501: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
         };
     };
     resetPasswordV1: {
@@ -2094,17 +2045,6 @@ export interface operations {
                             code: "INTERNAL_ERROR";
                         };
                     };
-                };
-            };
-            /** @description Interface exists but application logic is not implemented. */
-            501: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
                 };
             };
         };

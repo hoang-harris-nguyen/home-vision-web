@@ -1,0 +1,2 @@
+.header { display: flex; min-height: 72px; align-items: center; justify-content: space-between; width: min(calc(100% - 48px), 1120px); margin-inline: auto; padding-block: 8px; }
+.header img { width: 136px; height: auto; }

@@ -1,21 +1,22 @@
+"use client";
+
 import Link from "next/link";
 import styles from "./readiness.module.css";
 import type { Locale } from "@/lib/i18n";
-import { AppearanceControls } from "@/components/ui/appearance-controls";
 import { readinessPageCopy } from "@/i18n/locales/vi/readiness";
 import { ReadinessCheck } from "./readiness-check";
+import { useLocalePreference } from "@/lib/locale-preference";
 
 export function ReadinessPageView({ locale }: { locale: Locale }) {
-  const copy = readinessPageCopy[locale];
-  const homeHref = locale === "en" ? "/en" : "/";
-  const alternateHref = locale === "en" ? "/get-started" : "/en/get-started";
+  const activeLocale = useLocalePreference(locale);
+  const copy = readinessPageCopy[activeLocale];
+  const homeHref = activeLocale === "en" ? "/en" : "/";
 
   return (
     <ReadinessCheck
-      locale={locale}
+      locale={activeLocale}
       headerActions={
         <div className={styles.headerActions}>
-          <AppearanceControls locale={locale} alternateHref={alternateHref} />
           <Link href={homeHref}>{copy.backHome}</Link>
         </div>
       }

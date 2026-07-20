@@ -57,7 +57,7 @@ export default function VietnameseRootLayout({
       className={`${sans.variable} ${serif.variable}`}
       suppressHydrationWarning
     >
-      <body>
+      <body suppressHydrationWarning>
         {children}
         <Script id="theme-initializer" strategy="beforeInteractive">
           {themeInitializer}

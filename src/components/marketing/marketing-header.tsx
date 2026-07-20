@@ -14,7 +14,6 @@ export function MarketingHeader({
   copy: MarketingCopy;
 }) {
   const homeHref = locale === "en" ? "/en" : "/";
-  const alternateHref = locale === "en" ? "/" : "/en";
 
   return (
     <header className={styles.siteHeader}>
@@ -40,7 +39,7 @@ export function MarketingHeader({
           <a href="#sample-brief">{copy.nav.brief}</a>
           <a href="#questions">{copy.nav.faq}</a>
         </nav>
-        <AppearanceControls locale={locale} alternateHref={alternateHref} />
+        <AppearanceControls locale={locale} />
         <Link
           className={styles.headerCta}
           href={readinessPath(locale)}

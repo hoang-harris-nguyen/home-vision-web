@@ -11,6 +11,26 @@ type VerifyEmailBody =
   VerifyEmailOperation["requestBody"]["content"]["application/json"];
 type AuthSession =
   VerifyEmailOperation["responses"][200]["content"]["application/json"];
+type CreateSessionOperation = operations["createSessionV1"];
+type CreateSessionBody =
+  CreateSessionOperation["requestBody"]["content"]["application/json"];
+type CreateEmailVerificationRequestOperation =
+  operations["createEmailVerificationRequestV1"];
+type CreateEmailVerificationRequestBody =
+  CreateEmailVerificationRequestOperation["requestBody"]["content"]["application/json"];
+type CreatePasswordResetRequestOperation =
+  operations["createPasswordResetRequestV1"];
+type CreatePasswordResetRequestBody =
+  CreatePasswordResetRequestOperation["requestBody"]["content"]["application/json"];
+type ResetPasswordOperation = operations["resetPasswordV1"];
+type ResetPasswordBody =
+  ResetPasswordOperation["requestBody"]["content"]["application/json"];
+type AuthActionAccepted =
+  CreateEmailVerificationRequestOperation["responses"][202]["content"]["application/json"];
+type PasswordResetCompleted =
+  ResetPasswordOperation["responses"][200]["content"]["application/json"];
+type SessionEnded =
+  operations["deleteSessionV1"]["responses"][200]["content"]["application/json"];
 type ApiErrorEnvelope = components["schemas"]["ApiErrorResponseDto"];
 type ApiErrorCode = ApiErrorEnvelope["error"]["code"];
 type ApiErrorDetails = ApiErrorEnvelope["error"]["details"];
@@ -125,10 +145,27 @@ function isAuthSession(value: unknown): value is AuthSession {
     isRecord(value.account) &&
     typeof value.account.id === "string" &&
     typeof value.account.email === "string" &&
+    typeof value.account.displayName === "string" &&
     value.account.status === "ACTIVE" &&
     typeof value.expiresAt === "string" &&
     typeof value.csrfToken === "string"
   );
+}
+
+function isAuthActionAccepted(value: unknown): value is AuthActionAccepted {
+  return isRecord(value) && value.accepted === true;
+}
+
+function isPasswordResetCompleted(value: unknown): value is PasswordResetCompleted {
+  return (
+    isRecord(value) &&
+    value.completed === true &&
+    value.sessionsRevoked === true
+  );
+}
+
+function isSessionEnded(value: unknown): value is SessionEnded {
+  return isRecord(value) && value.ended === true;
 }
 
 async function readErrorEnvelope(
@@ -201,6 +238,7 @@ export function createApiClient({
       ? responseRequestId
       : sentRequestId;
     if (!response.ok) {
+      if (response.status === 401) csrfToken = undefined;
       const envelope = await readErrorEnvelope(response);
       throw new ApiRequestError(
         response.status,
@@ -235,6 +273,63 @@ export function createApiClient({
     return value;
   }
 
+  async function requestAction(
+    path: string,
+    body: object,
+    options: { signal?: AbortSignal } = {},
+  ): Promise<AuthActionAccepted> {
+    const sentRequestId = createSafeRequestId(requestIdFactory);
+    const response = await fetcher(`${normalizedBaseUrl}${path}`, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        "X-Request-Id": sentRequestId,
+      },
+      body: JSON.stringify(body),
+      signal: options.signal,
+    });
+    const responseRequestId = response.headers.get("X-Request-Id");
+    const requestId = isRequestId(responseRequestId)
+      ? responseRequestId
+      : sentRequestId;
+    if (!response.ok) {
+      const envelope = await readErrorEnvelope(response);
+      throw new ApiRequestError(
+        response.status,
+        envelope?.error.message ??
+          `API request failed with status ${response.status}`,
+        {
+          requestId,
+          code: envelope?.error.code,
+          details: envelope?.error.details,
+        },
+      );
+    }
+    if (response.status !== 202) {
+      throw new ApiRequestError(
+        response.status,
+        `Unexpected API response status ${response.status}`,
+        { requestId },
+      );
+    }
+    let value: unknown;
+    try {
+      value = await response.json();
+    } catch {
+      throw new ApiRequestError(response.status, "Invalid API response body", {
+        requestId,
+      });
+    }
+    if (!isAuthActionAccepted(value)) {
+      throw new ApiRequestError(response.status, "Invalid API response body", {
+        requestId,
+      });
+    }
+    return value;
+  }
+
   return {
     async createRegistration(
       body: CreateRegistrationBody,
@@ -257,6 +352,7 @@ export function createApiClient({
       );
 
       if (!response.ok) {
+        if (response.status === 401) csrfToken = undefined;
         const envelope = await readErrorEnvelope(response);
         const responseRequestId = response.headers.get("X-Request-Id");
         const requestId = isRequestId(responseRequestId)
@@ -327,6 +423,33 @@ export function createApiClient({
       );
     },
 
+    async requestEmailVerification(
+      body: CreateEmailVerificationRequestBody,
+      options: { signal?: AbortSignal } = {},
+    ): Promise<AuthActionAccepted> {
+      return requestAction(
+        "/api/v1/auth/email-verification-requests",
+        body,
+        options,
+      );
+    },
+
+    async createSession(
+      body: CreateSessionBody,
+      options: { signal?: AbortSignal } = {},
+    ): Promise<AuthSession> {
+      return requestSession(
+        "/api/v1/auth/sessions",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+          signal: options.signal,
+        },
+        200,
+      );
+    },
+
     async getSession(
       options: { signal?: AbortSignal } = {},
     ): Promise<AuthSession> {
@@ -339,6 +462,132 @@ export function createApiClient({
 
     getCsrfToken(): string | undefined {
       return csrfToken;
+    },
+
+    async endSession(
+      options: { signal?: AbortSignal } = {},
+    ): Promise<SessionEnded> {
+      if (!csrfToken) {
+        throw new ApiRequestError(401, "Authentication required", {
+          requestId: createSafeRequestId(requestIdFactory),
+          code: "AUTHENTICATION_REQUIRED",
+        });
+      }
+      const sentRequestId = createSafeRequestId(requestIdFactory);
+      const response = await fetcher(`${normalizedBaseUrl}/api/v1/auth/session`, {
+        method: "DELETE",
+        credentials: "include",
+        headers: {
+          Accept: "application/json",
+          "X-CSRF-Token": csrfToken,
+          "X-Request-Id": sentRequestId,
+        },
+        signal: options.signal,
+      });
+      const responseRequestId = response.headers.get("X-Request-Id");
+      const requestId = isRequestId(responseRequestId)
+        ? responseRequestId
+        : sentRequestId;
+      if (!response.ok) {
+        if (response.status === 401) csrfToken = undefined;
+        const envelope = await readErrorEnvelope(response);
+        throw new ApiRequestError(
+          response.status,
+          envelope?.error.message ??
+            `API request failed with status ${response.status}`,
+          {
+            requestId,
+            code: envelope?.error.code,
+            details: envelope?.error.details,
+          },
+        );
+      }
+      if (response.status !== 200) {
+        throw new ApiRequestError(
+          response.status,
+          `Unexpected API response status ${response.status}`,
+          { requestId },
+        );
+      }
+      let value: unknown;
+      try {
+        value = await response.json();
+      } catch {
+        throw new ApiRequestError(response.status, "Invalid API response body", {
+          requestId,
+        });
+      }
+      if (!isSessionEnded(value)) {
+        throw new ApiRequestError(response.status, "Invalid API response body", {
+          requestId,
+        });
+      }
+      csrfToken = undefined;
+      return value;
+    },
+
+    async requestPasswordReset(
+      body: CreatePasswordResetRequestBody,
+      options: { signal?: AbortSignal } = {},
+    ): Promise<AuthActionAccepted> {
+      return requestAction("/api/v1/auth/password-reset-requests", body, options);
+    },
+
+    async resetPassword(
+      body: ResetPasswordBody,
+      options: { signal?: AbortSignal } = {},
+    ): Promise<PasswordResetCompleted> {
+      const sentRequestId = createSafeRequestId(requestIdFactory);
+      const response = await fetcher(`${normalizedBaseUrl}/api/v1/auth/password-resets`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+          "X-Request-Id": sentRequestId,
+        },
+        body: JSON.stringify(body),
+        signal: options.signal,
+      });
+      const responseRequestId = response.headers.get("X-Request-Id");
+      const requestId = isRequestId(responseRequestId)
+        ? responseRequestId
+        : sentRequestId;
+      if (!response.ok) {
+        const envelope = await readErrorEnvelope(response);
+        throw new ApiRequestError(
+          response.status,
+          envelope?.error.message ??
+            `API request failed with status ${response.status}`,
+          {
+            requestId,
+            code: envelope?.error.code,
+            details: envelope?.error.details,
+          },
+        );
+      }
+      if (response.status !== 200) {
+        throw new ApiRequestError(
+          response.status,
+          `Unexpected API response status ${response.status}`,
+          { requestId },
+        );
+      }
+      let value: unknown;
+      try {
+        value = await response.json();
+      } catch {
+        throw new ApiRequestError(response.status, "Invalid API response body", {
+          requestId,
+        });
+      }
+      if (!isPasswordResetCompleted(value)) {
+        throw new ApiRequestError(response.status, "Invalid API response body", {
+          requestId,
+        });
+      }
+      csrfToken = undefined;
+      return value;
     },
 
     async getHealth(

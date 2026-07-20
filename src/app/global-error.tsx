@@ -12,7 +12,7 @@ export default function GlobalError({
 }) {
   return (
     <html lang="en">
-      <body>
+    <body suppressHydrationWarning>
         <main>
           <h1>{enSystemCopy.errorTitle}</h1>
           <p>{enSystemCopy.errorBody}</p>

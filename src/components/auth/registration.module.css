@@ -11,6 +11,8 @@
 
 .context {
   max-width: 520px;
+  min-height: 30.5rem;
+  align-self: start;
 }
 
 .eyebrow {
@@ -49,13 +51,14 @@
 
 .formPanel {
   min-width: 0;
+  align-self: start;
   border-top: 1px solid var(--ink);
   padding-top: 28px;
 }
 
 .formPanel form {
   display: grid;
-  gap: 28px;
+  gap: 18px;
 }
 
 .field {
@@ -84,8 +87,8 @@
 }
 
 .field input[aria-invalid="true"] {
-  border-color: var(--ink);
-  box-shadow: inset 4px 0 0 var(--ink);
+  border-color: var(--danger);
+  box-shadow: inset 4px 0 0 var(--danger);
 }
 
 .field small {
@@ -101,9 +104,16 @@
   line-height: 1.55;
 }
 
+.fieldError {
+  color: var(--danger);
+  font-weight: 600;
+}
+
 .alert {
-  border-left: 3px solid var(--ink);
-  background: var(--paper);
+  border-left: 3px solid var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-weight: 600;
   padding: 12px 14px;
 }
 
@@ -128,6 +138,14 @@
 .formPanel button:disabled {
   cursor: wait;
   opacity: 0.55;
+}
+
+.loginLink {
+  justify-self: center;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-underline-offset: 5px;
 }
 
 .success {
@@ -172,5 +190,9 @@
 
   .context h1 {
     font-size: clamp(2.4rem, 12vw, 3.7rem);
+  }
+
+  .context {
+    min-height: 21.5rem;
   }
 }

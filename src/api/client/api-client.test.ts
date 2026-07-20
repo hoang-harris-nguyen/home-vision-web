@@ -24,6 +24,7 @@ describe('createApiClient', () => {
     await expect(
       clientFor(fetcher).createRegistration(
         {
+          displayName: 'Owner Example',
           email: 'owner@example.com',
           password: 'Valid-password-123!',
         },
@@ -41,12 +42,144 @@ describe('createApiClient', () => {
           'X-Request-Id': clientRequestId,
         },
         body: JSON.stringify({
+          displayName: 'Owner Example',
           email: 'owner@example.com',
           password: 'Valid-password-123!',
         }),
         signal: abortController.signal,
       },
     );
+  });
+
+  it('integrates login, keeps CSRF in memory, and sends it only on logout', async () => {
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(
+        Response.json(
+          {
+            account: {
+              id: '00000000-0000-4000-8000-000000000001',
+              email: 'owner@example.com',
+              displayName: 'Nguyễn Văn A',
+              status: 'ACTIVE',
+            },
+            expiresAt: '2026-07-24T00:00:00.000Z',
+            csrfToken: 'csrf-in-memory',
+          },
+          { status: 200, headers: { 'X-Request-Id': 'login-request' } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        Response.json(
+          { ended: true },
+          { status: 200, headers: { 'X-Request-Id': 'logout-request' } },
+        ),
+      );
+    const client = clientFor(fetcher);
+
+    await expect(
+      client.createSession({
+        email: 'owner@example.com',
+        password: 'Valid-password-123!',
+      }),
+    ).resolves.toMatchObject({ account: { status: 'ACTIVE' } });
+    expect(client.getCsrfToken()).toBe('csrf-in-memory');
+    await expect(client.endSession()).resolves.toEqual({ ended: true });
+    expect(client.getCsrfToken()).toBeUndefined();
+    expect(fetcher.mock.calls[1]?.[1]).toMatchObject({
+      method: 'DELETE',
+      credentials: 'include',
+      headers: {
+        Accept: 'application/json',
+        'X-CSRF-Token': 'csrf-in-memory',
+        'X-Request-Id': clientRequestId,
+      },
+    });
+  });
+
+  it('clears the in-memory CSRF token when session bootstrap becomes unauthenticated', async () => {
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(
+        Response.json(
+          {
+            account: {
+              id: '00000000-0000-4000-8000-000000000001',
+              email: 'owner@example.com',
+              displayName: 'Owner Example',
+              status: 'ACTIVE',
+            },
+            expiresAt: '2026-07-24T00:00:00.000Z',
+            csrfToken: 'csrf-in-memory',
+          },
+          { status: 200 },
+        ),
+      )
+      .mockResolvedValueOnce(
+        Response.json(
+          {
+            error: {
+              code: 'AUTHENTICATION_REQUIRED',
+              message: 'Authentication required',
+              requestId: 'session-expired-request',
+            },
+          },
+          { status: 401 },
+        ),
+      );
+    const client = clientFor(fetcher);
+
+    await client.createSession({
+      email: 'owner@example.com',
+      password: 'Valid-password-123!',
+    });
+    expect(client.getCsrfToken()).toBe('csrf-in-memory');
+
+    await expect(client.getSession()).rejects.toMatchObject({ status: 401 });
+    expect(client.getCsrfToken()).toBeUndefined();
+  });
+
+  it('integrates verification resend and password reset request with generic accepted responses', async () => {
+    const fetcher = vi.fn(async () =>
+      Response.json(
+        { accepted: true },
+        { status: 202, headers: { 'X-Request-Id': 'action-request' } },
+      ),
+    );
+    const client = clientFor(fetcher);
+
+    await expect(
+      client.requestEmailVerification({ email: 'owner@example.com' }),
+    ).resolves.toEqual({ accepted: true });
+    await expect(
+      client.requestPasswordReset({ email: 'owner@example.com' }),
+    ).resolves.toEqual({ accepted: true });
+    expect(fetcher).toHaveBeenNthCalledWith(
+      1,
+      'http://localhost:4000/api/v1/auth/email-verification-requests',
+      expect.objectContaining({ body: JSON.stringify({ email: 'owner@example.com' }) }),
+    );
+    expect(fetcher).toHaveBeenNthCalledWith(
+      2,
+      'http://localhost:4000/api/v1/auth/password-reset-requests',
+      expect.objectContaining({ body: JSON.stringify({ email: 'owner@example.com' }) }),
+    );
+  });
+
+  it('rejects reset completion without exposing a malformed success body', async () => {
+    const fetcher = vi.fn(async () =>
+      Response.json(
+        { completed: true, sessionsRevoked: false },
+        { status: 200 },
+      ),
+    );
+
+    await expect(
+      clientFor(fetcher).resetPassword({
+        token: 'opaque-token',
+        newPassword: 'New-password-456!',
+      }),
+    ).rejects.toMatchObject({ status: 200, requestId: clientRequestId });
   });
 
   it('exposes generated rate-limit retry details to registration consumers', async () => {
@@ -69,6 +202,7 @@ describe('createApiClient', () => {
 
     await expect(
       clientFor(fetcher).createRegistration({
+        displayName: 'Owner Example',
         email: 'owner@example.com',
         password: 'Valid-password-123!',
       }),
@@ -87,6 +221,7 @@ describe('createApiClient', () => {
 
     await expect(
       clientFor(fetcher).createRegistration({
+        displayName: 'Owner Example',
         email: 'owner@example.com',
         password: 'Valid-password-123!',
       }),
