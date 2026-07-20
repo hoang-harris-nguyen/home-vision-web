@@ -3,6 +3,7 @@ import { spawn } from "node:child_process";
 import { createServer } from "node:net";
 import { resolve } from "node:path";
 import pg from "pg";
+import { assertChildrenExited } from "./project-api-runner-lifecycle.mjs";
 
 const { Client } = pg;
 const apiDirectory = resolve("../home-vision-api");
@@ -220,12 +221,16 @@ async function cleanup() {
   graceful.forEach((exited, index) => {
     if (!exited) terminateChild(ownedChildren[index], "SIGKILL");
   });
-  await Promise.all(
+  const killed = await Promise.all(
     ownedChildren.map((child, index) =>
       graceful[index] ? Promise.resolve(true) : waitForExit(child, 2_000),
     ),
   );
-  await Promise.all(databases.map(dropDatabase));
+  try {
+    assertChildrenExited(graceful, killed);
+  } finally {
+    await Promise.all(databases.map(dropDatabase));
+  }
 }
 
 function runIntegrationTests(sessionDatabaseUrl, timeoutMs = 45_000) {
