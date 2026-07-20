@@ -31,6 +31,13 @@ type PasswordResetCompleted =
   ResetPasswordOperation["responses"][200]["content"]["application/json"];
 type SessionEnded =
   operations["deleteSessionV1"]["responses"][200]["content"]["application/json"];
+type CreateProjectOperation = operations["createProjectV1"];
+type CreateProjectBody =
+  CreateProjectOperation["requestBody"]["content"]["application/json"];
+type CreateProjectIdempotencyKey =
+  CreateProjectOperation["parameters"]["header"]["Idempotency-Key"];
+type ProjectFlowReadModel =
+  CreateProjectOperation["responses"][201]["content"]["application/json"];
 type ApiErrorEnvelope = components["schemas"]["ApiErrorResponseDto"];
 type ApiErrorCode = ApiErrorEnvelope["error"]["code"];
 type ApiErrorDetails = ApiErrorEnvelope["error"]["details"];
@@ -166,6 +173,34 @@ function isPasswordResetCompleted(value: unknown): value is PasswordResetComplet
 
 function isSessionEnded(value: unknown): value is SessionEnded {
   return isRecord(value) && value.ended === true;
+}
+
+function isProjectFlowReadModel(value: unknown): value is ProjectFlowReadModel {
+  if (
+    !isRecord(value) ||
+    !isRecord(value.project) ||
+    !isRecord(value.permissions) ||
+    !isRecord(value.intake) ||
+    !isRecord(value.entitlement)
+  ) {
+    return false;
+  }
+
+  return (
+    typeof value.project.id === "string" &&
+    typeof value.project.name === "string" &&
+    typeof value.project.homeType === "string" &&
+    typeof value.project.stage === "string" &&
+    typeof value.project.optimisticVersion === "number" &&
+    typeof value.permissions.canEdit === "boolean" &&
+    typeof value.permissions.canGenerate === "boolean" &&
+    typeof value.permissions.canInvite === "boolean" &&
+    Array.isArray(value.versions) &&
+    (value.activeJob === null || isRecord(value.activeJob)) &&
+    (value.result === null || isRecord(value.result)) &&
+    (value.activeChangeProposal === null || isRecord(value.activeChangeProposal)) &&
+    (value.privateReview === null || isRecord(value.privateReview))
+  );
 }
 
 async function readErrorEnvelope(
@@ -587,6 +622,74 @@ export function createApiClient({
         });
       }
       csrfToken = undefined;
+      return value;
+    },
+
+    async createProject(
+      body: CreateProjectBody,
+      options: {
+        idempotencyKey: CreateProjectIdempotencyKey;
+        signal?: AbortSignal;
+      },
+    ): Promise<ProjectFlowReadModel> {
+      if (!csrfToken) {
+        throw new ApiRequestError(401, "Authentication required", {
+          requestId: createSafeRequestId(requestIdFactory),
+          code: "AUTHENTICATION_REQUIRED",
+        });
+      }
+      const sentRequestId = createSafeRequestId(requestIdFactory);
+      const response = await fetcher(`${normalizedBaseUrl}/api/v1/projects`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+          "Idempotency-Key": options.idempotencyKey,
+          "X-CSRF-Token": csrfToken,
+          "X-Request-Id": sentRequestId,
+        },
+        body: JSON.stringify(body),
+        signal: options.signal,
+      });
+      const responseRequestId = response.headers.get("X-Request-Id");
+      const requestId = isRequestId(responseRequestId)
+        ? responseRequestId
+        : sentRequestId;
+      if (!response.ok) {
+        if (response.status === 401) csrfToken = undefined;
+        const envelope = await readErrorEnvelope(response);
+        throw new ApiRequestError(
+          response.status,
+          envelope?.error.message ??
+            `API request failed with status ${response.status}`,
+          {
+            requestId,
+            code: envelope?.error.code,
+            details: envelope?.error.details,
+          },
+        );
+      }
+      if (response.status !== 201) {
+        throw new ApiRequestError(
+          response.status,
+          `Unexpected API response status ${response.status}`,
+          { requestId },
+        );
+      }
+      let value: unknown;
+      try {
+        value = await response.json();
+      } catch {
+        throw new ApiRequestError(response.status, "Invalid API response body", {
+          requestId,
+        });
+      }
+      if (!isProjectFlowReadModel(value)) {
+        throw new ApiRequestError(response.status, "Invalid API response body", {
+          requestId,
+        });
+      }
       return value;
     },
 

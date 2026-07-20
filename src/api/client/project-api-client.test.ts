@@ -1,0 +1,204 @@
+import { describe, expect, it, vi } from 'vitest';
+import { ApiRequestError, createApiClient } from './api-client';
+
+const CLIENT_REQUEST_ID = 'client-project-request';
+const PROJECT_ID = '00000000-0000-4000-8000-000000000010';
+const PROJECT_BODY = {
+  name: 'Family home',
+  readiness: {
+    homeType: 'townhouse',
+    stage: 'land_ready',
+    goal: 'align_needs',
+  },
+  consent: {
+    privacyAccepted: true,
+    conceptBoundaryAccepted: true,
+    policyVersion: 'privacy-v1.0',
+  },
+} as const;
+
+function sessionResponse() {
+  return Response.json({
+    account: {
+      id: '00000000-0000-4000-8000-000000000001',
+      email: 'owner@example.com',
+      displayName: 'Owner Example',
+      status: 'ACTIVE',
+    },
+    expiresAt: '2026-07-24T00:00:00.000Z',
+    csrfToken: 'csrf-project-token',
+  });
+}
+
+function projectResponse() {
+  return {
+    project: {
+      id: PROJECT_ID,
+      name: 'Family home',
+      homeType: 'townhouse',
+      stage: 'HOME_DNA_DRAFT',
+      optimisticVersion: 0,
+      currentProjectVersionId: null,
+      createdAt: '2026-07-20T00:00:00.000Z',
+      updatedAt: '2026-07-20T00:00:00.000Z',
+    },
+    permissions: { canEdit: true, canGenerate: false, canInvite: false },
+    intake: {
+      draft: {},
+      completion: {
+        family: 'NOT_STARTED',
+        lifestyle: 'NOT_STARTED',
+        priorities: 'NOT_STARTED',
+        site: 'NOT_STARTED',
+        review: 'NOT_STARTED',
+      },
+      resumePosition: {
+        stage: 'family',
+        prioritySubstep: 'SELECT',
+        siteSubstep: 'MODE',
+        view: 'STAGE',
+        followupIndex: 0,
+      },
+      followups: [],
+      confirmedSnapshotId: null,
+      optimisticVersion: 0,
+      savedAt: '2026-07-20T00:00:00.000Z',
+    },
+    activeJob: null,
+    result: null,
+    activeChangeProposal: null,
+    pausedResumeTarget: null,
+    versions: [],
+    entitlement: { successfulChangesRemaining: null },
+    privateReview: null,
+  };
+}
+
+function clientFor(fetcher: typeof fetch) {
+  return createApiClient({
+    baseUrl: 'http://localhost:4000/',
+    fetcher,
+    requestIdFactory: () => CLIENT_REQUEST_ID,
+  });
+}
+
+describe('createApiClient createProject', () => {
+  it('requires an authenticated in-memory CSRF token before making a request', async () => {
+    const fetcher = vi.fn<typeof fetch>();
+
+    await expect(
+      clientFor(fetcher).createProject(PROJECT_BODY, {
+        idempotencyKey: 'stable-attempt-1',
+      }),
+    ).rejects.toMatchObject({
+      status: 401,
+      code: 'AUTHENTICATION_REQUIRED',
+      requestId: CLIENT_REQUEST_ID,
+    });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it('posts generated create types with cookies, CSRF, idempotency, request ID, and AbortSignal', async () => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(sessionResponse())
+      .mockResolvedValueOnce(
+        Response.json(projectResponse(), {
+          status: 201,
+          headers: { 'X-Request-Id': 'server-project-request' },
+        }),
+      );
+    const client = clientFor(fetcher);
+    const abortController = new AbortController();
+    await client.getSession();
+
+    await expect(
+      client.createProject(PROJECT_BODY, {
+        idempotencyKey: 'stable-attempt-1',
+        signal: abortController.signal,
+      }),
+    ).resolves.toEqual(projectResponse());
+    expect(fetcher).toHaveBeenNthCalledWith(
+      2,
+      'http://localhost:4000/api/v1/projects',
+      {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          'Idempotency-Key': 'stable-attempt-1',
+          'X-CSRF-Token': 'csrf-project-token',
+          'X-Request-Id': CLIENT_REQUEST_ID,
+        },
+        body: JSON.stringify(PROJECT_BODY),
+        signal: abortController.signal,
+      },
+    );
+  });
+
+  it.each([
+    [400, 'BAD_REQUEST'],
+    [401, 'AUTHENTICATION_REQUIRED'],
+    [403, 'FORBIDDEN'],
+    [404, 'RESOURCE_NOT_FOUND'],
+    [409, 'IDEMPOTENCY_CONFLICT'],
+    [422, 'INTAKE_VALIDATION_FAILED'],
+    [500, 'INTERNAL_ERROR'],
+  ] as const)('parses create-project HTTP %i errors', async (status, code) => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(sessionResponse())
+      .mockResolvedValueOnce(
+        Response.json(
+          {
+            error: {
+              code,
+              message: 'Safe API message',
+              requestId: 'server-project-request',
+            },
+          },
+          {
+            status,
+            headers: { 'X-Request-Id': 'server-project-request' },
+          },
+        ),
+      );
+    const client = clientFor(fetcher);
+    await client.getSession();
+
+    await expect(
+      client.createProject(PROJECT_BODY, {
+        idempotencyKey: 'stable-attempt-1',
+      }),
+    ).rejects.toMatchObject({
+      status,
+      code,
+      requestId: 'server-project-request',
+    });
+
+    if (status === 401) {
+      await expect(
+        client.createProject(PROJECT_BODY, {
+          idempotencyKey: 'stable-attempt-1',
+        }),
+      ).rejects.toBeInstanceOf(ApiRequestError);
+      expect(fetcher).toHaveBeenCalledTimes(2);
+    }
+  });
+
+  it('rejects a malformed 201 response at the client boundary', async () => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(sessionResponse())
+      .mockResolvedValueOnce(Response.json({ project: { id: 42 } }, { status: 201 }));
+    const client = clientFor(fetcher);
+    await client.getSession();
+
+    await expect(
+      client.createProject(PROJECT_BODY, {
+        idempotencyKey: 'stable-attempt-1',
+      }),
+    ).rejects.toMatchObject({ status: 201, requestId: CLIENT_REQUEST_ID });
+  });
+});

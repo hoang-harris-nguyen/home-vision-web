@@ -1871,14 +1871,6 @@
         "operationId": "createProjectV1",
         "parameters": [
           {
-            "name": "idempotency-key",
-            "required": true,
-            "in": "header",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
             "name": "Idempotency-Key",
             "in": "header",
             "required": true,
@@ -2074,29 +2066,11 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Interface exists but application logic is not implemented.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponseDto"
-                }
-              }
-            },
-            "headers": {
-              "X-Request-Id": {
-                "description": "Correlation identifier for this HTTP response.",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
           }
         },
         "security": [
           {
-            "bearer": []
+            "sessionCookie": []
           }
         ],
         "summary": "",
@@ -2318,7 +2292,7 @@
         },
         "security": [
           {
-            "bearer": []
+            "sessionCookie": []
           }
         ],
         "summary": "",
@@ -2550,7 +2524,7 @@
         },
         "security": [
           {
-            "bearer": []
+            "sessionCookie": []
           }
         ],
         "summary": "",
@@ -2782,7 +2756,7 @@
         },
         "security": [
           {
-            "bearer": []
+            "sessionCookie": []
           }
         ],
         "summary": "",
@@ -3030,7 +3004,7 @@
         },
         "security": [
           {
-            "bearer": []
+            "sessionCookie": []
           }
         ],
         "summary": "",
@@ -3262,7 +3236,7 @@
         },
         "security": [
           {
-            "bearer": []
+            "sessionCookie": []
           }
         ],
         "summary": "",
@@ -3494,7 +3468,7 @@
         },
         "security": [
           {
-            "bearer": []
+            "sessionCookie": []
           }
         ],
         "summary": "",
@@ -3726,7 +3700,7 @@
         },
         "security": [
           {
-            "bearer": []
+            "sessionCookie": []
           }
         ],
         "summary": "",
@@ -3983,7 +3957,7 @@
         },
         "security": [
           {
-            "bearer": []
+            "sessionCookie": []
           }
         ],
         "summary": "",
@@ -4226,7 +4200,7 @@
         },
         "security": [
           {
-            "bearer": []
+            "sessionCookie": []
           }
         ],
         "summary": "",
@@ -4483,7 +4457,7 @@
         },
         "security": [
           {
-            "bearer": []
+            "sessionCookie": []
           }
         ],
         "summary": "",
@@ -4731,7 +4705,7 @@
         },
         "security": [
           {
-            "bearer": []
+            "sessionCookie": []
           }
         ],
         "summary": "",
@@ -4951,7 +4925,7 @@
         },
         "security": [
           {
-            "bearer": []
+            "sessionCookie": []
           }
         ],
         "summary": "",
@@ -5192,7 +5166,7 @@
         },
         "security": [
           {
-            "bearer": []
+            "sessionCookie": []
           }
         ],
         "summary": "",
