@@ -1,0 +1,292 @@
+import { randomBytes } from "node:crypto";
+import { spawn } from "node:child_process";
+import { createServer } from "node:net";
+import { resolve } from "node:path";
+import pg from "pg";
+
+const { Client } = pg;
+const apiDirectory = resolve("../home-vision-api");
+const frontendOrigin = "http://localhost:3000";
+const adminUrl = process.env.TEST_DATABASE_ADMIN_URL ??
+  "postgresql://postgres@localhost:5432/postgres";
+const actionTokenKey = Buffer.alloc(32, 0x31).toString("base64url");
+const csrfKey = Buffer.alloc(32, 0x32).toString("base64url");
+const modes = [
+  { name: "anonymous", port: 4111 },
+  { name: "two-session", port: 4112 },
+];
+const children = [];
+const databases = [];
+let integrationChild;
+let cleaningUp = false;
+
+function validateAdminUrl(rawUrl) {
+  const url = new URL(rawUrl);
+  const hostname = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+  const local = ["localhost", "127.0.0.1", "::1"].includes(hostname);
+  if (url.protocol !== "postgresql:" || !local || url.pathname !== "/postgres") {
+    throw new Error(
+      "TEST_DATABASE_ADMIN_URL must target the local PostgreSQL postgres database.",
+    );
+  }
+  return url;
+}
+
+async function createDatabase(mode) {
+  const validatedAdminUrl = validateAdminUrl(adminUrl);
+  const databaseName = `home_vision_web_projects_${process.pid}_${mode.name.replace("-", "_")}_${randomBytes(4).toString("hex")}`;
+  const adminClient = new Client({
+    connectionString: validatedAdminUrl.toString(),
+    application_name: "home-vision-web-project-tests",
+    connectionTimeoutMillis: 5_000,
+  });
+  await adminClient.connect();
+  try {
+    await adminClient.query(`create database "${databaseName}"`);
+  } catch (error) {
+    await adminClient.end().catch(() => undefined);
+    throw error;
+  }
+  const connectionUrl = new URL(validatedAdminUrl);
+  connectionUrl.pathname = `/${databaseName}`;
+  const database = {
+    adminClient,
+    connectionUrl: connectionUrl.toString(),
+    databaseName,
+    dropped: false,
+  };
+  databases.push(database);
+  return database;
+}
+
+function runCommand(command, args, options, timeoutMs = 30_000) {
+  return new Promise((resolveRun, reject) => {
+    const child = spawn(command, args, {
+      ...options,
+      stdio: options.stdio ?? ["ignore", "pipe", "pipe"],
+    });
+    const output = [];
+    for (const stream of [child.stdout, child.stderr]) {
+      stream?.on("data", (chunk) => output.push(chunk.toString()));
+    }
+    const timeout = setTimeout(() => {
+      child.kill("SIGKILL");
+      reject(new Error(`${command} ${args.join(" ")} exceeded ${timeoutMs}ms.`));
+    }, timeoutMs);
+    child.once("error", (error) => {
+      clearTimeout(timeout);
+      reject(error);
+    });
+    child.once("exit", (code, signal) => {
+      clearTimeout(timeout);
+      if (code === 0) resolveRun();
+      else {
+        reject(
+          new Error(
+            `${command} ${args.join(" ")} exited with ${code ?? signal}.\n${output.join("")}`,
+          ),
+        );
+      }
+    });
+  });
+}
+
+function assertPortAvailable(port) {
+  return new Promise((resolveAvailable, reject) => {
+    const server = createServer();
+    server.once("error", () => reject(new Error(`Port ${port} is already in use.`)));
+    server.listen(port, "127.0.0.1", () => {
+      server.close((error) => (error ? reject(error) : resolveAvailable()));
+    });
+  });
+}
+
+async function migrateDatabase(database) {
+  await runCommand("npm", ["run", "db:migrate"], {
+    cwd: apiDirectory,
+    env: {
+      ...process.env,
+      NODE_ENV: "test",
+      DATABASE_URL: database.connectionUrl,
+    },
+  });
+}
+
+function startApi(mode, database) {
+  const child = spawn("npm", ["run", "start:prod"], {
+    cwd: apiDirectory,
+    detached: process.platform !== "win32",
+    env: {
+      ...process.env,
+      NODE_ENV: "test",
+      APP_PORT: String(mode.port),
+      BACKEND_DOMAIN: `http://localhost:${mode.port}`,
+      FRONTEND_DOMAIN: frontendOrigin,
+      DATABASE_URL: database.connectionUrl,
+      LOCAL_TEST_PRINCIPAL_ENABLED: "false",
+      AUTH_ACTION_TOKEN_KEYRING: JSON.stringify([
+        { version: 1, key: actionTokenKey },
+      ]),
+      AUTH_ACTION_TOKEN_ACTIVE_KEY_VERSION: "1",
+      AUTH_CSRF_KEYRING: JSON.stringify([{ version: 1, key: csrfKey }]),
+      AUTH_CSRF_ACTIVE_KEY_VERSION: "1",
+      MAIL_DRIVER: "disabled",
+    },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  const output = [];
+  for (const stream of [child.stdout, child.stderr]) {
+    stream.on("data", (chunk) => {
+      output.push(chunk.toString());
+      if (output.length > 40) output.shift();
+    });
+  }
+  const record = { ...mode, child, output };
+  children.push(record);
+  return record;
+}
+
+async function waitForReadiness(record, timeoutMs = 20_000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (record.child.exitCode !== null) {
+      throw new Error(
+        `${record.name} API exited with ${record.child.exitCode}.\n${record.output.join("")}`,
+      );
+    }
+    try {
+      const response = await fetch(`http://127.0.0.1:${record.port}/api/v1/health`);
+      if (response.ok) return;
+    } catch {
+      // The owned API process is still starting.
+    }
+    await new Promise((resolveWait) => setTimeout(resolveWait, 100));
+  }
+  throw new Error(`${record.name} API did not become ready on port ${record.port}.`);
+}
+
+function terminateChild(child, signal) {
+  if (child.exitCode !== null || child.pid === undefined) return;
+  try {
+    if (process.platform === "win32") child.kill(signal);
+    else process.kill(-child.pid, signal);
+  } catch (error) {
+    if (!(error instanceof Error) || !("code" in error) || error.code !== "ESRCH") {
+      throw error;
+    }
+  }
+}
+
+function waitForExit(child, timeoutMs) {
+  if (child.exitCode !== null) return Promise.resolve(true);
+  return new Promise((resolveExit) => {
+    const timeout = setTimeout(() => {
+      child.off("exit", onExit);
+      resolveExit(false);
+    }, timeoutMs);
+    const onExit = () => {
+      clearTimeout(timeout);
+      resolveExit(true);
+    };
+    child.once("exit", onExit);
+  });
+}
+
+async function dropDatabase(database) {
+  if (database.dropped) return;
+  database.dropped = true;
+  try {
+    await database.adminClient.query(
+      "select pg_terminate_backend(pid) from pg_stat_activity where datname = $1 and pid <> pg_backend_pid()",
+      [database.databaseName],
+    );
+    await database.adminClient.query(`drop database "${database.databaseName}"`);
+  } finally {
+    await database.adminClient.end().catch(() => undefined);
+  }
+}
+
+async function cleanup() {
+  if (cleaningUp) return;
+  cleaningUp = true;
+  const ownedChildren = [
+    ...children.map((record) => record.child),
+    ...(integrationChild ? [integrationChild] : []),
+  ];
+  for (const child of ownedChildren) terminateChild(child, "SIGTERM");
+  const graceful = await Promise.all(
+    ownedChildren.map((child) => waitForExit(child, 3_000)),
+  );
+  graceful.forEach((exited, index) => {
+    if (!exited) terminateChild(ownedChildren[index], "SIGKILL");
+  });
+  await Promise.all(
+    ownedChildren.map((child, index) =>
+      graceful[index] ? Promise.resolve(true) : waitForExit(child, 2_000),
+    ),
+  );
+  await Promise.all(databases.map(dropDatabase));
+}
+
+function runIntegrationTests(sessionDatabaseUrl, timeoutMs = 45_000) {
+  return new Promise((resolveRun, reject) => {
+    const child = spawn(
+      "pnpm",
+      [
+        "exec",
+        "vitest",
+        "run",
+        "--config",
+        "vitest.projects-integration.config.mts",
+      ],
+      {
+        cwd: process.cwd(),
+        detached: process.platform !== "win32",
+        env: {
+          ...process.env,
+          API_PROJECTS_ANONYMOUS_URL: "http://127.0.0.1:4111",
+          API_PROJECTS_SESSION_URL: "http://127.0.0.1:4112",
+          API_PROJECTS_DATABASE_URL: sessionDatabaseUrl,
+          API_PROJECTS_ACTION_TOKEN_KEY: actionTokenKey,
+        },
+        stdio: "inherit",
+      },
+    );
+    integrationChild = child;
+    const timeout = setTimeout(() => {
+      terminateChild(child, "SIGKILL");
+      reject(new Error(`Project integration tests exceeded ${timeoutMs}ms.`));
+    }, timeoutMs);
+    child.once("error", (error) => {
+      clearTimeout(timeout);
+      reject(error);
+    });
+    child.once("exit", (code, signal) => {
+      clearTimeout(timeout);
+      if (code === 0) resolveRun();
+      else reject(new Error(`Project integration tests exited with ${code ?? signal}.`));
+    });
+  });
+}
+
+for (const [signal, exitCode] of [["SIGINT", 130], ["SIGTERM", 143]]) {
+  process.once(signal, async () => {
+    await cleanup();
+    process.exit(exitCode);
+  });
+}
+
+try {
+  await Promise.all(modes.map(({ port }) => assertPortAvailable(port)));
+  const ownedDatabases = await Promise.all(modes.map(createDatabase));
+  await Promise.all(ownedDatabases.map(migrateDatabase));
+  const records = modes.map((mode, index) => startApi(mode, ownedDatabases[index]));
+  await Promise.all(records.map((record) => waitForReadiness(record)));
+  await runIntegrationTests(ownedDatabases[1].connectionUrl);
+} catch (error) {
+  console.error(error instanceof Error ? error.message : error);
+  process.exitCode = 1;
+} finally {
+  await cleanup();
+  await Promise.all(modes.map(({ port }) => assertPortAvailable(port)));
+}

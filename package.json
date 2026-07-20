@@ -15,7 +15,8 @@
     "api:types": "openapi-typescript src/api/schema/openapi.v1.json -o src/api/generated/schema.ts",
     "api:generate": "node scripts/generate-api.mjs",
     "api:generate:test": "node --test scripts/generate-api.test.mjs",
-    "api:test-foundation": "node scripts/test-api-foundation.mjs"
+    "api:test-foundation": "node scripts/test-api-foundation.mjs",
+    "api:test-projects": "node scripts/test-api-projects.mjs"
   },
   "dependencies": {
     "next": "16.2.10",
@@ -27,6 +28,7 @@
     "@testing-library/dom": "10.4.1",
     "@testing-library/react": "16.3.2",
     "@types/node": "^20",
+    "@types/pg": "^8.20.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "6.0.3",
@@ -34,6 +36,7 @@
     "eslint-config-next": "16.2.10",
     "jsdom": "29.1.1",
     "openapi-typescript": "7.13.0",
+    "pg": "^8.22.0",
     "playwright": "^1.61.1",
     "tailwindcss": "^4",
     "typescript": "^5",
