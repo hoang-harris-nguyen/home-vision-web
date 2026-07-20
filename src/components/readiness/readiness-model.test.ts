@@ -9,7 +9,14 @@ describe("evaluateReadiness", () => {
         stage: "exploring",
         goal: "align_needs",
       }),
-    ).toEqual({ status: "qualified" });
+    ).toEqual({
+      status: "qualified",
+      answers: {
+        homeType: "townhouse",
+        stage: "exploring",
+        goal: "align_needs",
+      },
+    });
   });
 
   it("stops unsupported home types with a specific reason", () => {

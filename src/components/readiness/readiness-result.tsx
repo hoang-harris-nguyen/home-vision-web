@@ -1,10 +1,10 @@
-import { viRuntimeCopy } from "@/i18n/locales/vi/runtime";
 import Link from "next/link";
 import type { RefObject } from "react";
 import styles from "./readiness.module.css";
 import type { Locale } from "@/lib/i18n";
 import { getReadinessContent } from "@/i18n/locales/vi/readiness";
 import type { ReadinessResult } from "./readiness-model";
+import { ProjectCreateForm } from "./project-create-form";
 type ReadinessResultProps = {
   outcome: Exclude<
     ReadinessResult,
@@ -17,6 +17,7 @@ type ReadinessResultProps = {
   onAdjust: () => void;
   onRestart: () => void;
   answerLabels: string[];
+  onProjectCreated: (projectId: string) => void;
 };
 export function ReadinessResultView({
   outcome,
@@ -25,6 +26,7 @@ export function ReadinessResultView({
   onAdjust,
   onRestart,
   answerLabels,
+  onProjectCreated,
 }: ReadinessResultProps) {
   const { outOfScope, ui } = getReadinessContent(locale);
   const homeHref = locale === "en" ? "/en" : "/";
@@ -60,12 +62,12 @@ export function ReadinessResultView({
           ))}
         </div>
         <div className={styles.prototypeNotice}>{ui.prototype}</div>
+        <ProjectCreateForm
+          locale={locale}
+          readiness={outcome.answers}
+          onCreated={onProjectCreated}
+        />
         <div className={styles.resultActions}>
-          {locale === "vi" ? (
-            <Link className={styles.primaryAction} href="/register">
-              {viRuntimeCopy["components_readiness_readinessResult.copy001"]}
-            </Link>
-          ) : null}
           <Link
             className={
               locale === "vi" ? styles.textButton : styles.primaryAction

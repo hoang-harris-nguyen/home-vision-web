@@ -113,6 +113,12 @@ export function ReadinessCheck({
     setError("");
     setStep(0);
   }
+  function handleProjectCreated(projectId: string) {
+    sessionStorage.removeItem(sessionKey);
+    window.location.assign(
+      `/projects/${encodeURIComponent(projectId)}/home-dna`,
+    );
+  }
   const answerLabels = questions.flatMap((item) => {
     const answer = answers[item.id];
     const option = item.options.find((candidate) => candidate.value === answer);
@@ -168,6 +174,7 @@ export function ReadinessCheck({
           onAdjust={goBack}
           onRestart={restart}
           answerLabels={answerLabels}
+          onProjectCreated={handleProjectCreated}
         />
       </ProjectFlowShell>
     );

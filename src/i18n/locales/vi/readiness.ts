@@ -5,6 +5,7 @@ import type {
   ReadinessResult,
 } from "@/components/readiness/readiness-model";
 import type { Locale } from "@/lib/i18n";
+import { viRuntimeCopy } from "./runtime";
 
 type QuestionOption<T extends string> = {
   value: T;
@@ -289,6 +290,24 @@ const readinessUi = {
       "Lưu tiến trình",
       "Home DNA",
     ],
+    createProject: {
+      register: viRuntimeCopy["components_readiness_readinessResult.copy001"],
+      title: "Lưu thành dự án riêng tư",
+      body: "Đặt tên để tiếp tục sang Home DNA. Hai xác nhận dưới đây luôn cần được bạn chủ động chọn.",
+      formLabel: "Tạo dự án Home Vision",
+      nameLabel: "Tên dự án",
+      nameHint: "Dùng một tên dễ nhận ra, không cần nhập địa chỉ.",
+      privacyConsent: "Tôi đồng ý với chính sách riêng tư",
+      conceptConsent:
+        "Tôi hiểu đây là concept, không phải hồ sơ thi công",
+      validationSummary:
+        "Kiểm tra lại thông tin: nhập tên dự án và chọn cả hai xác nhận.",
+      sessionExpired: "Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại rồi thử tiếp.",
+      genericError:
+        "Chưa thể tạo dự án. Thông tin của bạn vẫn được giữ để thử lại.",
+      submit: "Tạo dự án",
+      submitting: "Đang tạo dự án…",
+    },
     summaryNames: ["Dự án", "Giai đoạn", "Điều cần trước tiên"],
     valueTitles: [
       "Mô tả cách gia đình sống",
@@ -334,6 +353,24 @@ const readinessUi = {
       "Save progress",
       "Home DNA",
     ],
+    createProject: {
+      register: "Start clarifying your needs",
+      title: "Save this as a private project",
+      body: "Name the project to continue to Home DNA. You must actively select both acknowledgements below.",
+      formLabel: "Create a Home Vision project",
+      nameLabel: "Project name",
+      nameHint: "Use a recognizable name. You do not need to enter an address.",
+      privacyConsent: "I agree to the privacy policy",
+      conceptConsent:
+        "I understand this is a concept, not construction documentation",
+      validationSummary:
+        "Check the form: enter a project name and select both acknowledgements.",
+      sessionExpired: "Your session has expired. Sign in again, then retry.",
+      genericError:
+        "The project could not be created. Your information is still here for another try.",
+      submit: "Create project",
+      submitting: "Creating project…",
+    },
     summaryNames: ["Project", "Stage", "First need"],
     valueTitles: [
       "Describe how your family lives",

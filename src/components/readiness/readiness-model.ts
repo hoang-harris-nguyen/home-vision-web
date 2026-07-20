@@ -1,6 +1,6 @@
 import type { components } from "@/api/generated/schema";
 
-type ReadinessContract = components["schemas"]["ReadinessAnswersDto"];
+export type ReadinessContract = components["schemas"]["ReadinessAnswersDto"];
 
 export type HomeType = ReadinessContract["homeType"];
 export type ProjectStage = ReadinessContract["stage"];
@@ -10,7 +10,7 @@ export type ReadinessAnswers = Partial<ReadinessContract>;
 
 export type ReadinessResult =
   | { status: "incomplete" }
-  | { status: "qualified" }
+  | { status: "qualified"; answers: ReadinessContract }
   | {
       status: "out_of_scope";
       reason:
@@ -46,5 +46,12 @@ export function evaluateReadiness(
     return { status: "incomplete" };
   }
 
-  return { status: "qualified" };
+  return {
+    status: "qualified",
+    answers: {
+      homeType: answers.homeType,
+      stage: answers.stage,
+      goal: answers.goal,
+    },
+  };
 }

@@ -346,6 +346,94 @@
   line-height: 1.7;
 }
 
+.projectCreatePanel {
+  margin-top: 28px;
+  border-top: 1px solid var(--line);
+  padding-top: 28px;
+}
+
+.projectCreatePanel h2 {
+  margin: 0;
+  font-family: var(--font-newsreader), serif;
+  font-size: clamp(1.4rem, 2vw, 1.85rem);
+  font-weight: 500;
+}
+
+.projectCreatePanel > p {
+  max-width: 58ch;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.projectCreateForm {
+  display: grid;
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.projectField {
+  display: grid;
+  gap: 7px;
+}
+
+.projectField label {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.projectField input {
+  min-height: 46px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  padding-inline: 14px;
+  font: inherit;
+}
+
+.projectField small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.consentOption {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.consentOption input {
+  width: 17px;
+  height: 17px;
+  margin: 1px 0 0;
+  accent-color: var(--ink);
+}
+
+.formSummary {
+  margin: 0;
+  border-left: 2px solid var(--ink);
+  background: var(--paper);
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.projectCreateForm .primaryAction {
+  justify-self: start;
+}
+
+.projectCreateForm :disabled {
+  cursor: wait;
+  opacity: 0.62;
+}
+
 .resultActions {
   justify-content: flex-start;
   margin-top: 32px;
@@ -551,6 +639,10 @@
   .primaryAction,
   .textButton {
     width: 100%;
+  }
+
+  .projectCreateForm .primaryAction {
+    justify-self: stretch;
   }
 
   .resultActions {
