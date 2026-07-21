@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiRequestError } from '@/api/client/api-client';
 import { ConsoleDashboard } from './console-dashboard';
 
@@ -38,6 +38,8 @@ function clientWithPages(...pages: Array<{
 }
 
 describe('ConsoleDashboard', () => {
+  afterEach(cleanup);
+
   it('shows real projects and truthful non-transactional membership options', async () => {
     const client = clientWithPages({
       items: [project('00000000-0000-4000-8000-000000000010', 'Nhà của An')],
@@ -114,5 +116,24 @@ describe('ConsoleDashboard', () => {
       { limit: 20, cursor: 'next-cursor' },
       expect.any(Object),
     );
+  });
+
+  it('keeps the console available and offers retry when logout fails', async () => {
+    const client = clientWithPages({
+      items: [],
+      pageInfo: { itemCount: 0, hasNextPage: false, nextCursor: null },
+    });
+    client.endSession.mockRejectedValue(new TypeError('Network unavailable'));
+    const onSignedOut = vi.fn();
+    render(<ConsoleDashboard client={client} onSignedOut={onSignedOut} />);
+    const logout = await screen.findByRole('button', { name: 'Đăng xuất' });
+
+    fireEvent.click(logout);
+
+    expect(
+      await screen.findByRole('alert', { name: 'Chưa thể đăng xuất' }),
+    ).toBeTruthy();
+    expect(onSignedOut).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Thử đăng xuất lại' })).toBeTruthy();
   });
 });

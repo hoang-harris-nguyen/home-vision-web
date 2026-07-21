@@ -26,6 +26,7 @@ export function AccountPage({
 }) {
   const [state, setState] = useState<AccountState>({ status: "loading" });
   const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -51,10 +52,14 @@ export function AccountPage({
 
   async function logout() {
     setLoggingOut(true);
+    setLogoutError(false);
     try {
       await client.endSession();
-    } finally {
       onSignedOut();
+    } catch {
+      setLogoutError(true);
+    } finally {
+      setLoggingOut(false);
     }
   }
 
@@ -79,6 +84,7 @@ export function AccountPage({
       activePage="account"
       account={{ displayName: account.displayName, email: account.email }}
       loggingOut={loggingOut}
+      logoutError={logoutError}
       onLogout={() => void logout()}
     >
       <header className={styles.header}>

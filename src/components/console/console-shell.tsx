@@ -6,12 +6,14 @@ export function ConsoleShell({
   activePage,
   account,
   loggingOut,
+  logoutError,
   onLogout,
   children,
 }: {
   activePage: "overview" | "account";
   account: { displayName: string; email: string };
   loggingOut: boolean;
+  logoutError?: boolean;
   onLogout: () => void;
   children: ReactNode;
 }) {
@@ -44,9 +46,16 @@ export function ConsoleShell({
         <div className={styles.account}>
           <span>{displayName}</span>
           <small>{account.email}</small>
-          <button disabled={loggingOut} onClick={onLogout} type="button">
-            {loggingOut ? "Đang đăng xuất…" : "Đăng xuất"}
-          </button>
+          {logoutError ? (
+            <div className={styles.logoutError} role="alert" aria-label="Chưa thể đăng xuất">
+              <span>Chưa thể đăng xuất.</span>
+              <button onClick={onLogout} type="button">Thử đăng xuất lại</button>
+            </div>
+          ) : (
+            <button disabled={loggingOut} onClick={onLogout} type="button">
+              {loggingOut ? "Đang đăng xuất…" : "Đăng xuất"}
+            </button>
+          )}
         </div>
       </aside>
       <main className={styles.main} id="main-content">{children}</main>

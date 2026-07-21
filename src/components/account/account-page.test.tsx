@@ -58,6 +58,24 @@ describe("AccountPage", () => {
     expect(onSignedOut).toHaveBeenCalledOnce();
   });
 
+  it("keeps the user on the page and offers retry when logout fails", async () => {
+    const onSignedOut = vi.fn();
+    const client: AccountClient = {
+      getSession: vi.fn().mockResolvedValue(session),
+      endSession: vi.fn().mockRejectedValue(new TypeError("Network unavailable")),
+    };
+    render(<AccountPage client={client} onSignedOut={onSignedOut} />);
+    const logout = await screen.findByRole("button", { name: "Đăng xuất phiên này" });
+
+    fireEvent.click(logout);
+
+    expect(
+      await screen.findByRole("alert", { name: "Chưa thể đăng xuất" }),
+    ).toBeTruthy();
+    expect(onSignedOut).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Thử đăng xuất lại" })).toBeTruthy();
+  });
+
   it("fails closed when the session expires", async () => {
     const client: AccountClient = {
       getSession: vi.fn().mockRejectedValue(

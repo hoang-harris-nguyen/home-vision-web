@@ -33,13 +33,16 @@ const homeTypeLabels: Record<ProjectSummary["homeType"], string> = {
 
 export function ConsoleDashboard({
   client = browserApiClient,
+  onSignedOut = () => window.location.assign("/"),
 }: {
   client?: ConsoleClient;
+  onSignedOut?: () => void;
 }) {
   const [state, setState] = useState<ConsoleState>({ status: "loading" });
   const [loadingMore, setLoadingMore] = useState(false);
   const [pageError, setPageError] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -89,10 +92,14 @@ export function ConsoleDashboard({
 
   async function logout() {
     setLoggingOut(true);
+    setLogoutError(false);
     try {
       await client.endSession();
+      onSignedOut();
+    } catch {
+      setLogoutError(true);
     } finally {
-      window.location.assign("/");
+      setLoggingOut(false);
     }
   }
 
@@ -122,6 +129,7 @@ export function ConsoleDashboard({
       activePage="overview"
       account={{ displayName, email: state.session.account.email }}
       loggingOut={loggingOut}
+      logoutError={logoutError}
       onLogout={() => void logout()}
     >
         <header className={styles.pageHeader}>
