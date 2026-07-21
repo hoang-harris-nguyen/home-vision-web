@@ -11,6 +11,8 @@ describe("ProjectFlowShell", () => {
       <ProjectFlowShell
         homeHref="/"
         homeLabel="Trang chủ Home Vision"
+        projectHref="/projects/project-1"
+        projectBackLabel="Tổng quan dự án"
         stages={[
           { id: "scope", label: "Loại dự án", status: "complete" },
           { id: "timing", label: "Giai đoạn", status: "current" },
@@ -30,6 +32,9 @@ describe("ProjectFlowShell", () => {
       screen.getByText("Giai đoạn").closest("li")?.getAttribute("aria-current"),
     ).toBe("step");
     expect(screen.getByRole("heading", { name: "Câu hỏi hiện tại" })).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Tổng quan dự án" }).getAttribute("href"),
+    ).toBe("/projects/project-1");
   });
 
   it("keeps reflection behind an operable disclosure", () => {

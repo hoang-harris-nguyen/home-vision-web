@@ -80,6 +80,24 @@
   content: "";
 }
 
+.projectNavigation {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-inline: max(20px, calc((100% - 1340px) / 2));
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 12px;
+}
+
+.projectNavigation a {
+  color: var(--ink);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
 .flowGrid {
   display: grid;
   width: min(calc(100% - 40px), 1340px);
@@ -288,6 +306,11 @@
   .headerContext > strong,
   .saveStatus {
     display: none;
+  }
+
+  .projectNavigation {
+    min-height: 42px;
+    padding-inline: 18px;
   }
 
   .flowGrid {

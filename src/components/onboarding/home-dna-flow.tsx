@@ -319,6 +319,9 @@ function HomeDnaFlowSession({
       boundary={<ConceptBoundary />}
       projectName={projectName}
       saveStatus={viRuntimeCopy["components_onboarding_homeDnaFlow.copy041"]}
+      projectHref={`/projects/${encodeURIComponent(projectId)}`}
+      projectBackLabel="Tổng quan dự án"
+      continueLater={<Link href="/console">Tiếp tục sau</Link>}
       lang="vi"
     >
       {view === "FOLLOWUP" && followups[followupIndex] ? (

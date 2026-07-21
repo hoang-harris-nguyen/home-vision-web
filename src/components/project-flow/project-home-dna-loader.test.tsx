@@ -89,6 +89,12 @@ describe('ProjectHomeDnaLoader', () => {
     resolveProject?.(projectResponse());
 
     expect(await screen.findByText('Nhà của An')).toBeTruthy();
+    expect(
+      screen.getByRole('link', { name: 'Tổng quan dự án' }).getAttribute('href'),
+    ).toBe('/projects/00000000-0000-4000-8000-000000000010');
+    expect(
+      screen.getByRole('link', { name: 'Tiếp tục sau' }).getAttribute('href'),
+    ).toBe('/console');
     expect(client.getProject).toHaveBeenCalledWith(
       '00000000-0000-4000-8000-000000000010',
       expect.objectContaining({ signal: expect.any(AbortSignal) }),

@@ -20,6 +20,8 @@ type ProjectFlowShellProps = {
   projectName?: string;
   saveStatus?: ReactNode;
   continueLater?: ReactNode;
+  projectHref?: string;
+  projectBackLabel?: string;
   lang?: string;
 };
 export function ProjectFlowShell({
@@ -35,6 +37,8 @@ export function ProjectFlowShell({
   projectName,
   saveStatus,
   continueLater,
+  projectHref,
+  projectBackLabel,
   lang,
 }: ProjectFlowShellProps) {
   return (
@@ -53,12 +57,20 @@ export function ProjectFlowShell({
               {saveStatus}
             </span>
           ) : null}
-          {continueLater}
+          {!projectHref ? continueLater : null}
           {headerActions}
           <AppearanceControls locale={lang === "en" ? "en" : "vi"} />
           <AuthSessionControls locale={lang === "en" ? "en" : "vi"} />
         </div>
       </header>
+      {projectHref && projectBackLabel ? (
+        <nav className={styles.projectNavigation} aria-label="Điều hướng dự án">
+          <Link href={projectHref} aria-label={projectBackLabel}>
+            ← {projectBackLabel}
+          </Link>
+          {continueLater}
+        </nav>
+      ) : null}
       <main className={styles.flowGrid} id="project-flow-main">
         <ProjectStageRail label={stageLabel} stages={stages} />
         <section className={styles.mainPanel}>{children}</section>

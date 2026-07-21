@@ -34,8 +34,10 @@ export function Flow3Shell({
       homeLabel={viRuntimeCopy["components_result_flow3Shell.copy006"]}
       projectName={state.projectName}
       saveStatus={viRuntimeCopy["components_result_flow3Shell.copy007"]}
+      projectHref={`/projects/${encodeURIComponent(projectId)}`}
+      projectBackLabel="Tổng quan dự án"
       continueLater={
-        <Link href="/">
+        <Link href="/console">
           {viRuntimeCopy["components_result_flow3Shell.copy008"]}
         </Link>
       }
