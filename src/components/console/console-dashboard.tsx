@@ -7,6 +7,7 @@ import { browserApiClient } from "@/api/client/browser-api-client";
 import {
   projectStageLabel,
 } from "@/components/project-flow/project-navigation";
+import { ConsoleShell } from "./console-shell";
 import styles from "./console-dashboard.module.css";
 
 type ConsoleClient = Pick<
@@ -117,26 +118,12 @@ export function ConsoleDashboard({
 
   const displayName = state.session.account.displayName || state.session.account.email;
   return (
-    <div className={styles.consoleShell}>
-      <aside className={styles.sidebar}>
-        <Link className={styles.brand} href="/" aria-label="Home Vision — Trang chủ">
-          <span aria-hidden="true">HV</span>
-          <strong>HOME VISION</strong>
-        </Link>
-        <nav aria-label="Điều hướng console">
-          <a className={styles.activeNav} href="#projects">Dự án</a>
-          <a href="#membership">Gói thành viên</a>
-        </nav>
-        <div className={styles.account}>
-          <span>{displayName}</span>
-          <small>{state.session.account.email}</small>
-          <button disabled={loggingOut} onClick={() => void logout()} type="button">
-            {loggingOut ? "Đang đăng xuất…" : "Đăng xuất"}
-          </button>
-        </div>
-      </aside>
-
-      <main className={styles.main} id="main-content">
+    <ConsoleShell
+      activePage="overview"
+      account={{ displayName, email: state.session.account.email }}
+      loggingOut={loggingOut}
+      onLogout={() => void logout()}
+    >
         <header className={styles.pageHeader}>
           <div>
             <p className={styles.eyebrow}>CONSOLE / TỔNG QUAN</p>
@@ -156,8 +143,7 @@ export function ConsoleDashboard({
           onLoadMore={() => void loadMore()}
         />
         <MembershipPanel />
-      </main>
-    </div>
+    </ConsoleShell>
   );
 }
 
