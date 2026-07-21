@@ -1,8 +1,9 @@
-import { expect, test } from 'playwright/test';
+import { expect, test, type Page } from 'playwright/test';
 
 const projectId = '00000000-0000-4000-8000-000000000010';
+const webOrigin = process.env.HOME_VISION_E2E_ORIGIN ?? 'http://localhost:3000';
 const corsHeaders = {
-  'access-control-allow-origin': 'http://localhost:3000',
+  'access-control-allow-origin': webOrigin,
   'access-control-allow-credentials': 'true',
   'content-type': 'application/json',
   'x-request-id': 'e2e-console-request',
@@ -49,6 +50,14 @@ const projectRead = {
   entitlement: { successfulChangesRemaining: null },
   privateReview: null,
 };
+
+async function expectNoHorizontalOverflow(page: Page) {
+  const dimensions = await page.evaluate(() => ({
+    clientWidth: document.documentElement.clientWidth,
+    scrollWidth: document.documentElement.scrollWidth,
+  }));
+  expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth);
+}
 
 test('manages real project navigation without exposing payment actions', async ({ page }) => {
   const consoleProblems: string[] = [];
@@ -122,6 +131,13 @@ test('manages real project navigation without exposing payment actions', async (
     'href',
     `/projects/${projectId}/home-dna`,
   );
+  await expectNoHorizontalOverflow(page);
+
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Nhà của An' })).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+
   await page.goto('/console/account');
   await expect(page.getByRole('heading', { name: 'Tài khoản của bạn' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Đặt lại mật khẩu' })).toHaveAttribute(
@@ -129,11 +145,12 @@ test('manages real project navigation without exposing payment actions', async (
     '/reset-password',
   );
   await expect(page.getByRole('button', { name: 'Đăng xuất phiên này' })).toBeVisible();
-  const dimensions = await page.evaluate(() => ({
-    clientWidth: document.documentElement.clientWidth,
-    scrollWidth: document.documentElement.scrollWidth,
-  }));
-  expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth);
+  await expectNoHorizontalOverflow(page);
+
+  await page.goto('/console');
+  await expect(page.getByRole('heading', { name: 'Xin chào, An' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Đăng xuất' })).toBeVisible();
+  await expectNoHorizontalOverflow(page);
   expect(paymentRequests).toEqual([]);
   expect(consoleProblems).toEqual([]);
 });
