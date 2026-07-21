@@ -2698,24 +2698,6 @@
                 }
               }
             }
-          },
-          "501": {
-            "description": "Interface exists but application logic is not implemented.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponseDto"
-                }
-              }
-            },
-            "headers": {
-              "X-Request-Id": {
-                "description": "Correlation identifier for this HTTP response.",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
           }
         },
         "security": [
@@ -7316,6 +7298,71 @@
           "savedAt"
         ]
       },
+      "ConfirmedUnderstandingDto": {
+        "type": "object",
+        "properties": {
+          "snapshotId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "schemaVersion": {
+            "type": "number",
+            "minimum": 1
+          },
+          "answers": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ConfirmedKnownSiteHomeDnaDto"
+              },
+              {
+                "$ref": "#/components/schemas/ConfirmedUnknownSiteHomeDnaDto"
+              }
+            ],
+            "discriminator": {
+              "propertyName": "siteMode",
+              "mapping": {
+                "known": "#/components/schemas/ConfirmedKnownSiteHomeDnaDto",
+                "unknown": "#/components/schemas/ConfirmedUnknownSiteHomeDnaDto"
+              }
+            }
+          },
+          "projectStage": {
+            "type": "string",
+            "enum": [
+              "READINESS",
+              "HOME_DNA_DRAFT",
+              "UNDERSTANDING_REVIEW",
+              "ANALYSIS_PENDING",
+              "ANALYSIS_RUNNING",
+              "LIGHT_RESULT_READY",
+              "OVERALL_CONFIRMED",
+              "CHANGE_DRAFT",
+              "CHANGE_PREVIEW",
+              "VERSION_GENERATING",
+              "VERSION_READY",
+              "PRIVATE_REVIEW",
+              "COMPLETED",
+              "PAUSED"
+            ]
+          },
+          "optimisticVersion": {
+            "type": "number",
+            "minimum": 0
+          },
+          "confirmedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "snapshotId",
+          "schemaVersion",
+          "answers",
+          "projectStage",
+          "optimisticVersion",
+          "confirmedAt"
+        ]
+      },
       "JobFailureDto": {
         "type": "object",
         "properties": {
@@ -8106,6 +8153,15 @@
           "intake": {
             "$ref": "#/components/schemas/HomeDnaDraftStateDto"
           },
+          "confirmedUnderstanding": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConfirmedUnderstandingDto"
+              }
+            ]
+          },
           "activeJob": {
             "nullable": true,
             "type": "object",
@@ -8165,6 +8221,7 @@
           "project",
           "permissions",
           "intake",
+          "confirmedUnderstanding",
           "activeJob",
           "result",
           "activeChangeProposal",
@@ -8282,7 +8339,7 @@
         "type": "object",
         "properties": {
           "expectedVersion": {
-            "type": "number",
+            "type": "integer",
             "minimum": 0
           },
           "draft": {
@@ -8302,77 +8359,12 @@
         "type": "object",
         "properties": {
           "expectedVersion": {
-            "type": "number",
+            "type": "integer",
             "minimum": 0
           }
         },
         "required": [
           "expectedVersion"
-        ]
-      },
-      "ConfirmedUnderstandingDto": {
-        "type": "object",
-        "properties": {
-          "snapshotId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "schemaVersion": {
-            "type": "number",
-            "minimum": 1
-          },
-          "answers": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/ConfirmedKnownSiteHomeDnaDto"
-              },
-              {
-                "$ref": "#/components/schemas/ConfirmedUnknownSiteHomeDnaDto"
-              }
-            ],
-            "discriminator": {
-              "propertyName": "siteMode",
-              "mapping": {
-                "known": "#/components/schemas/ConfirmedKnownSiteHomeDnaDto",
-                "unknown": "#/components/schemas/ConfirmedUnknownSiteHomeDnaDto"
-              }
-            }
-          },
-          "projectStage": {
-            "type": "string",
-            "enum": [
-              "READINESS",
-              "HOME_DNA_DRAFT",
-              "UNDERSTANDING_REVIEW",
-              "ANALYSIS_PENDING",
-              "ANALYSIS_RUNNING",
-              "LIGHT_RESULT_READY",
-              "OVERALL_CONFIRMED",
-              "CHANGE_DRAFT",
-              "CHANGE_PREVIEW",
-              "VERSION_GENERATING",
-              "VERSION_READY",
-              "PRIVATE_REVIEW",
-              "COMPLETED",
-              "PAUSED"
-            ]
-          },
-          "optimisticVersion": {
-            "type": "number",
-            "minimum": 0
-          },
-          "confirmedAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "snapshotId",
-          "schemaVersion",
-          "answers",
-          "projectStage",
-          "optimisticVersion",
-          "confirmedAt"
         ]
       },
       "StartAnalysisRequestDto": {

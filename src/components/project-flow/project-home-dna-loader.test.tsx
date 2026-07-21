@@ -1,9 +1,12 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiRequestError, createApiClient } from '@/api/client/api-client';
 import { ProjectHomeDnaLoader } from './project-home-dna-loader';
 
-type ProjectClient = Pick<ReturnType<typeof createApiClient>, 'getProject'>;
+type ProjectClient = Pick<
+  ReturnType<typeof createApiClient>,
+  'getSession' | 'getProject' | 'saveProjectHomeDnaDraft'
+>;
 type ProjectReadModel = Awaited<ReturnType<ProjectClient['getProject']>>;
 
 function projectResponse(): ProjectReadModel {
@@ -40,6 +43,7 @@ function projectResponse(): ProjectReadModel {
       optimisticVersion: 0,
       savedAt: '2026-07-20T00:00:00.000Z',
     },
+    confirmedUnderstanding: null,
     activeJob: null,
     result: null,
     activeChangeProposal: null,
@@ -50,15 +54,34 @@ function projectResponse(): ProjectReadModel {
   } as ProjectReadModel;
 }
 
-function clientRejecting(status: number, code: 'BAD_REQUEST' | 'AUTHENTICATION_REQUIRED' | 'RESOURCE_NOT_FOUND') {
+function clientWithGetProject(
+  getProject: ProjectClient['getProject'],
+): ProjectClient {
   return {
-    getProject: vi.fn<ProjectClient['getProject']>().mockRejectedValue(
+    getSession: vi.fn<ProjectClient['getSession']>().mockResolvedValue({
+      account: {
+        id: '00000000-0000-4000-8000-000000000001',
+        email: 'owner@example.com',
+        displayName: 'Owner',
+        status: 'ACTIVE',
+      },
+      expiresAt: '2026-07-24T00:00:00.000Z',
+      csrfToken: 'csrf-token',
+    }),
+    getProject,
+    saveProjectHomeDnaDraft: vi.fn<ProjectClient['saveProjectHomeDnaDraft']>(),
+  };
+}
+
+function clientRejecting(status: number, code: 'BAD_REQUEST' | 'AUTHENTICATION_REQUIRED' | 'RESOURCE_NOT_FOUND') {
+  return clientWithGetProject(
+    vi.fn<ProjectClient['getProject']>().mockRejectedValue(
       new ApiRequestError(status, 'Safe API message', {
         requestId: 'request-1',
         code,
       }),
     ),
-  };
+  );
 }
 
 describe('ProjectHomeDnaLoader', () => {
@@ -69,14 +92,14 @@ describe('ProjectHomeDnaLoader', () => {
 
   it('shows loading and hydrates Home DNA only from the canonical project read', async () => {
     let resolveProject: ((value: ProjectReadModel) => void) | undefined;
-    const client: ProjectClient = {
-      getProject: vi.fn<ProjectClient['getProject']>(
+    const client = clientWithGetProject(
+      vi.fn<ProjectClient['getProject']>(
         () =>
           new Promise<ProjectReadModel>((resolve) => {
             resolveProject = resolve;
           }),
       ),
-    };
+    );
     render(
       <ProjectHomeDnaLoader
         client={client}
@@ -86,6 +109,7 @@ describe('ProjectHomeDnaLoader', () => {
 
     expect(screen.getByRole('status').textContent).toContain('Đang tải dự án');
     expect(screen.queryByText('Nhà của An')).toBeNull();
+    await waitFor(() => expect(client.getProject).toHaveBeenCalledOnce());
     resolveProject?.(projectResponse());
 
     expect(await screen.findByText('Nhà của An')).toBeTruthy();
@@ -97,6 +121,9 @@ describe('ProjectHomeDnaLoader', () => {
     ).toBe('/console');
     expect(client.getProject).toHaveBeenCalledWith(
       '00000000-0000-4000-8000-000000000010',
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
+    expect(client.getSession).toHaveBeenCalledWith(
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
     );
   });
@@ -134,9 +161,9 @@ describe('ProjectHomeDnaLoader', () => {
   });
 
   it('renders a retryable state for unexpected failures', async () => {
-    const client: ProjectClient = {
-      getProject: vi.fn().mockRejectedValue(new TypeError('Network unavailable')),
-    };
+    const client = clientWithGetProject(
+      vi.fn().mockRejectedValue(new TypeError('Network unavailable')),
+    );
     render(
       <ProjectHomeDnaLoader
         client={client}

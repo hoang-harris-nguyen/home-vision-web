@@ -42,6 +42,14 @@ type GetProjectOperation = operations["getProjectV1"];
 type GetProjectId = GetProjectOperation["parameters"]["path"]["projectId"];
 type GetProjectReadModel =
   GetProjectOperation["responses"][200]["content"]["application/json"];
+type SaveProjectHomeDnaDraftOperation =
+  operations["saveProjectHomeDnaDraftV1"];
+type SaveProjectHomeDnaDraftId =
+  SaveProjectHomeDnaDraftOperation["parameters"]["path"]["projectId"];
+type SaveProjectHomeDnaDraftBody =
+  SaveProjectHomeDnaDraftOperation["requestBody"]["content"]["application/json"];
+type HomeDnaDraftState =
+  SaveProjectHomeDnaDraftOperation["responses"][200]["content"]["application/json"];
 type ListProjectsOperation = operations["listProjectsV1"];
 type ListProjectsQuery = ListProjectsOperation["parameters"]["query"];
 type ProjectPage =
@@ -190,7 +198,7 @@ function isProjectFlowReadModel(
     !isRecord(value) ||
     !isRecord(value.project) ||
     !isRecord(value.permissions) ||
-    !isRecord(value.intake) ||
+    !isHomeDnaDraftState(value.intake) ||
     !isRecord(value.entitlement)
   ) {
     return false;
@@ -210,6 +218,56 @@ function isProjectFlowReadModel(
     (value.result === null || isRecord(value.result)) &&
     (value.activeChangeProposal === null || isRecord(value.activeChangeProposal)) &&
     (value.privateReview === null || isRecord(value.privateReview))
+  );
+}
+
+function isHomeDnaDraftState(value: unknown): value is HomeDnaDraftState {
+  if (
+    !isRecord(value) ||
+    !isRecord(value.draft) ||
+    !isRecord(value.completion) ||
+    !isRecord(value.resumePosition) ||
+    !Array.isArray(value.followups)
+  ) {
+    return false;
+  }
+  const completionValues = new Set([
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "COMPLETE",
+  ]);
+  const completion = value.completion;
+  const completionKeys = [
+    "family",
+    "lifestyle",
+    "priorities",
+    "site",
+    "review",
+  ];
+  const resume = value.resumePosition;
+
+  return (
+    completionKeys.every((key) => {
+      const status = completion[key];
+      return typeof status === "string" && completionValues.has(status);
+    }) &&
+    typeof resume.stage === "string" &&
+    typeof resume.prioritySubstep === "string" &&
+    typeof resume.siteSubstep === "string" &&
+    typeof resume.view === "string" &&
+    Number.isInteger(resume.followupIndex) &&
+    value.followups.every(
+      (followup) =>
+        isRecord(followup) &&
+        typeof followup.id === "string" &&
+        typeof followup.title === "string" &&
+        typeof followup.reason === "string",
+    ) &&
+    (value.confirmedSnapshotId === null ||
+      typeof value.confirmedSnapshotId === "string") &&
+    Number.isInteger(value.optimisticVersion) &&
+    typeof value.savedAt === "string" &&
+    Number.isFinite(Date.parse(value.savedAt))
   );
 }
 
@@ -384,6 +442,50 @@ async function readProjectPageResponse(
     });
   }
   if (!isProjectPage(value)) {
+    throw new ApiRequestError(response.status, "Invalid API response body", {
+      requestId,
+    });
+  }
+  return value;
+}
+
+async function readHomeDnaDraftStateResponse(
+  response: Response,
+  sentRequestId: string,
+): Promise<HomeDnaDraftState> {
+  const responseRequestId = response.headers.get("X-Request-Id");
+  const requestId = isRequestId(responseRequestId)
+    ? responseRequestId
+    : sentRequestId;
+  if (!response.ok) {
+    const envelope = await readErrorEnvelope(response);
+    throw new ApiRequestError(
+      response.status,
+      envelope?.error.message ??
+        `API request failed with status ${response.status}`,
+      {
+        requestId,
+        code: envelope?.error.code,
+        details: envelope?.error.details,
+      },
+    );
+  }
+  if (response.status !== 200) {
+    throw new ApiRequestError(
+      response.status,
+      `Unexpected API response status ${response.status}`,
+      { requestId },
+    );
+  }
+  let value: unknown;
+  try {
+    value = await response.json();
+  } catch {
+    throw new ApiRequestError(response.status, "Invalid API response body", {
+      requestId,
+    });
+  }
+  if (!isHomeDnaDraftState(value)) {
     throw new ApiRequestError(response.status, "Invalid API response body", {
       requestId,
     });
@@ -825,6 +927,37 @@ export function createApiClient({
       );
       if (response.status === 401) csrfToken = undefined;
       return readProjectResponse(response, 200, sentRequestId);
+    },
+
+    async saveProjectHomeDnaDraft(
+      projectId: SaveProjectHomeDnaDraftId,
+      body: SaveProjectHomeDnaDraftBody,
+      options: { signal?: AbortSignal } = {},
+    ): Promise<HomeDnaDraftState> {
+      if (!csrfToken) {
+        throw new ApiRequestError(401, "Authentication required", {
+          requestId: createSafeRequestId(requestIdFactory),
+          code: "AUTHENTICATION_REQUIRED",
+        });
+      }
+      const sentRequestId = createSafeRequestId(requestIdFactory);
+      const response = await fetcher(
+        `${normalizedBaseUrl}/api/v1/projects/${encodeURIComponent(projectId)}/intake`,
+        {
+          method: "PATCH",
+          credentials: "include",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+            "X-CSRF-Token": csrfToken,
+            "X-Request-Id": sentRequestId,
+          },
+          body: JSON.stringify(body),
+          signal: options.signal,
+        },
+      );
+      if (response.status === 401) csrfToken = undefined;
+      return readHomeDnaDraftStateResponse(response, sentRequestId);
     },
 
     async listProjects(

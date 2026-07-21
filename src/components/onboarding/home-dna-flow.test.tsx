@@ -5,13 +5,41 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ApiRequestError, createApiClient } from "@/api/client/api-client";
+import type { components } from "@/api/generated/schema";
 import { HomeDnaFlow } from "./home-dna-flow";
 
 const PROJECT_PROPS = {
   projectId: "demo-townhouse",
   projectName: "Nhà mẫu",
 } as const;
+type SaveClient = Pick<
+  ReturnType<typeof createApiClient>,
+  "saveProjectHomeDnaDraft"
+>;
+
+const EMPTY_INTAKE: components["schemas"]["HomeDnaDraftStateDto"] = {
+  draft: {},
+  completion: {
+    family: "NOT_STARTED",
+    lifestyle: "NOT_STARTED",
+    priorities: "NOT_STARTED",
+    site: "NOT_STARTED",
+    review: "NOT_STARTED",
+  },
+  resumePosition: {
+    stage: "family",
+    prioritySubstep: "SELECT",
+    siteSubstep: "MODE",
+    view: "STAGE",
+    followupIndex: 0,
+  },
+  followups: [],
+  confirmedSnapshotId: null,
+  optimisticVersion: 0,
+  savedAt: "2026-07-21T00:00:00.000Z",
+};
 
 describe("HomeDnaFlow family and lifestyle stages", () => {
   afterEach(cleanup);
@@ -27,7 +55,7 @@ describe("HomeDnaFlow family and lifestyle stages", () => {
       screen.getByRole("navigation", { name: "Tiến trình Home DNA" }),
     ).toBeTruthy();
     expect(screen.getByText("Nhà mẫu")).toBeTruthy();
-    expect(screen.getByText("Bản nháp tạm trong phiên")).toBeTruthy();
+    expect(screen.getByText("Đã lưu vào dự án")).toBeTruthy();
     expect(
       screen.getByRole("region", { name: "Home Vision đang hiểu" }),
     ).toBeTruthy();
@@ -94,38 +122,136 @@ describe("HomeDnaFlow family and lifestyle stages", () => {
     ).toBeTruthy();
   });
 
-  it("isolates session state by project and resets hydration when project changes", async () => {
-    sessionStorage.setItem(
-      "home-vision:home-dna:v2:project-a",
-      JSON.stringify({
-        schemaVersion: 2,
-        step: 1,
+  it("hydrates only the server-owned intake for the current project", async () => {
+    const savedIntake: components["schemas"]["HomeDnaDraftStateDto"] = {
+      draft: { householdSize: "three_to_four" },
+      completion: {
+        family: "COMPLETE",
+        lifestyle: "NOT_STARTED",
+        priorities: "NOT_STARTED",
+        site: "NOT_STARTED",
+        review: "NOT_STARTED",
+      },
+      resumePosition: {
+        stage: "lifestyle",
         prioritySubstep: "SELECT",
         siteSubstep: "MODE",
         view: "STAGE",
         followupIndex: 0,
-        answers: { householdSize: "three_to_four" },
-      }),
-    );
+      },
+      followups: [],
+      confirmedSnapshotId: null,
+      optimisticVersion: 1,
+      savedAt: "2026-07-21T00:00:00.000Z",
+    };
     const { rerender } = render(
-      <HomeDnaFlow projectId="project-a" projectName="Dự án A" />,
+      <HomeDnaFlow
+        initialIntake={savedIntake}
+        projectId="project-a"
+        projectName="Dự án A"
+      />,
     );
     expect(await screen.findByRole("heading", { name: "Cách sống" })).toBeTruthy();
 
     rerender(<HomeDnaFlow projectId="project-b" projectName="Dự án B" />);
     expect(await screen.findByRole("heading", { name: "Gia đình" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("radio", { name: "1–2 người" }));
-    await waitFor(() =>
-      expect(sessionStorage.getItem("home-vision:home-dna:v2:project-b")).toContain(
-        '"householdSize":"one_to_two"',
+
+    rerender(
+      <HomeDnaFlow
+        initialIntake={savedIntake}
+        projectId="project-a"
+        projectName="Dự án A"
+      />,
+    );
+    expect(await screen.findByRole("heading", { name: "Cách sống" })).toBeTruthy();
+    expect(sessionStorage.length).toBe(0);
+  });
+
+  it("waits for a durable checkpoint before moving forward", async () => {
+    let resolveSave:
+      | ((value: Awaited<ReturnType<SaveClient["saveProjectHomeDnaDraft"]>>) => void)
+      | undefined;
+    const client: SaveClient = {
+      saveProjectHomeDnaDraft: vi.fn<SaveClient["saveProjectHomeDnaDraft"]>(
+        () =>
+          new Promise<
+            Awaited<ReturnType<SaveClient["saveProjectHomeDnaDraft"]>>
+          >((resolve) => {
+            resolveSave = resolve;
+          }),
       ),
+    };
+    render(
+      <HomeDnaFlow
+        {...PROJECT_PROPS}
+        client={client}
+        initialIntake={EMPTY_INTAKE}
+      />,
     );
 
-    rerender(<HomeDnaFlow projectId="project-a" projectName="Dự án A" />);
-    expect(await screen.findByRole("heading", { name: "Cách sống" })).toBeTruthy();
-    expect(sessionStorage.getItem("home-vision:home-dna:v2:project-a")).toContain(
-      '"householdSize":"three_to_four"',
+    fireEvent.click(screen.getByRole("radio", { name: "3–4 người" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
+
+    expect(await screen.findByText("Đang lưu…")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Tiếp tục" })).toHaveProperty(
+      "disabled",
+      true,
     );
+    expect(client.saveProjectHomeDnaDraft).toHaveBeenCalledWith(
+      "demo-townhouse",
+      expect.objectContaining({
+        expectedVersion: 0,
+        draft: expect.objectContaining({ householdSize: "three_to_four" }),
+        resumePosition: expect.objectContaining({ stage: "lifestyle" }),
+      }),
+    );
+
+    resolveSave?.({
+      ...EMPTY_INTAKE,
+      draft: { householdSize: "three_to_four" },
+      completion: { ...EMPTY_INTAKE.completion, family: "COMPLETE" },
+      resumePosition: { ...EMPTY_INTAKE.resumePosition, stage: "lifestyle" },
+      optimisticVersion: 1,
+      savedAt: "2026-07-21T01:00:00.000Z",
+    });
+
+    expect(
+      await screen.findByRole("heading", { name: "Cách sống" }),
+    ).toBeTruthy();
+    expect(screen.getByText("Đã lưu vào dự án")).toBeTruthy();
+  });
+
+  it("keeps edits visible and offers server reload after a stale save", async () => {
+    const client: SaveClient = {
+      saveProjectHomeDnaDraft: vi.fn().mockRejectedValue(
+        new ApiRequestError(409, "Stale project", {
+          requestId: "save-conflict",
+          code: "PROJECT_VERSION_CONFLICT",
+        }),
+      ),
+    };
+    render(
+      <HomeDnaFlow
+        {...PROJECT_PROPS}
+        client={client}
+        initialIntake={EMPTY_INTAKE}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("radio", { name: "3–4 người" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
+
+    expect(
+      await screen.findByText("Dự án đã thay đổi ở nơi khác — hãy tải lại"),
+    ).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Gia đình" })).toBeTruthy();
+    expect(
+      (screen.getByRole("radio", { name: "3–4 người" }) as HTMLInputElement)
+        .checked,
+    ).toBe(true);
+    expect(
+      screen.getByRole("button", { name: "Tải lại trạng thái đã lưu" }),
+    ).toBeTruthy();
   });
 });
 

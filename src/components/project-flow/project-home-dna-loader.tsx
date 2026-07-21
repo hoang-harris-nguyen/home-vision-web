@@ -8,7 +8,10 @@ import { HomeDnaFlow } from "@/components/onboarding/home-dna-flow";
 import { viProjectCopy } from "@/i18n/locales/vi/project";
 import styles from "./project-home-dna-loader.module.css";
 
-type ProjectClient = Pick<ReturnType<typeof createApiClient>, "getProject">;
+type ProjectClient = Pick<
+  ReturnType<typeof createApiClient>,
+  "getSession" | "getProject" | "saveProjectHomeDnaDraft"
+>;
 type ProjectReadModel = Awaited<ReturnType<ProjectClient["getProject"]>>;
 type LoadState =
   | { kind: "loading" }
@@ -32,7 +35,10 @@ export function ProjectHomeDnaLoader({
     const abortController = new AbortController();
     let isActive = true;
     client
-      .getProject(projectId, { signal: abortController.signal })
+      .getSession({ signal: abortController.signal })
+      .then(() =>
+        client.getProject(projectId, { signal: abortController.signal }),
+      )
       .then((project) => {
         if (!isActive) return;
         setState(
@@ -63,6 +69,8 @@ export function ProjectHomeDnaLoader({
       <HomeDnaFlow
         projectId={state.project.project.id}
         projectName={state.project.project.name}
+        initialIntake={state.project.intake}
+        client={client}
       />
     );
   }

@@ -16,6 +16,17 @@ const PROJECT_BODY = {
     policyVersion: 'privacy-v1.0',
   },
 } as const;
+const HOME_DNA_SAVE_BODY = {
+  expectedVersion: 0,
+  draft: { householdSize: 'three_to_four' },
+  resumePosition: {
+    stage: 'family',
+    prioritySubstep: 'SELECT',
+    siteSubstep: 'MODE',
+    view: 'STAGE',
+    followupIndex: 0,
+  },
+} as const;
 
 function sessionResponse() {
   return Response.json({
@@ -64,6 +75,7 @@ function projectResponse() {
       optimisticVersion: 0,
       savedAt: '2026-07-20T00:00:00.000Z',
     },
+    confirmedUnderstanding: null,
     activeJob: null,
     result: null,
     activeChangeProposal: null,
@@ -279,6 +291,71 @@ describe('createApiClient getProject', () => {
       status: 200,
       requestId: CLIENT_REQUEST_ID,
     });
+  });
+});
+
+describe('createApiClient saveProjectHomeDnaDraft', () => {
+  it('requires an authenticated in-memory CSRF token before saving', async () => {
+    const fetcher = vi.fn<typeof fetch>();
+
+    await expect(
+      clientFor(fetcher).saveProjectHomeDnaDraft(
+        PROJECT_ID,
+        HOME_DNA_SAVE_BODY,
+      ),
+    ).rejects.toMatchObject({
+      status: 401,
+      code: 'AUTHENTICATION_REQUIRED',
+      requestId: CLIENT_REQUEST_ID,
+    });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it('patches generated save types with cookies, CSRF, request ID, and AbortSignal', async () => {
+    const savedState = {
+      ...projectResponse().intake,
+      draft: HOME_DNA_SAVE_BODY.draft,
+      completion: {
+        ...projectResponse().intake.completion,
+        family: 'COMPLETE',
+      },
+      optimisticVersion: 1,
+      savedAt: '2026-07-21T00:00:00.000Z',
+    } as const;
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(sessionResponse())
+      .mockResolvedValueOnce(
+        Response.json(savedState, {
+          status: 200,
+          headers: { 'X-Request-Id': 'server-home-dna-save' },
+        }),
+      );
+    const client = clientFor(fetcher);
+    const abortController = new AbortController();
+    await client.getSession();
+
+    await expect(
+      client.saveProjectHomeDnaDraft(PROJECT_ID, HOME_DNA_SAVE_BODY, {
+        signal: abortController.signal,
+      }),
+    ).resolves.toEqual(savedState);
+    expect(fetcher).toHaveBeenNthCalledWith(
+      2,
+      `http://localhost:4000/api/v1/projects/${PROJECT_ID}/intake`,
+      {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': 'csrf-project-token',
+          'X-Request-Id': CLIENT_REQUEST_ID,
+        },
+        body: JSON.stringify(HOME_DNA_SAVE_BODY),
+        signal: abortController.signal,
+      },
+    );
   });
 });
 

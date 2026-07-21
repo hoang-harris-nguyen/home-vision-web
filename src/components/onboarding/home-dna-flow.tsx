@@ -1,11 +1,18 @@
 "use client";
 import { viRuntimeCopy } from "@/i18n/locales/vi/runtime";
 import Link from "next/link";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import {
+  type FormEvent,
+  type MouseEvent,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { ApiRequestError, createApiClient } from "@/api/client/api-client";
 import type { components } from "@/api/generated/schema";
 import { ConceptBoundary } from "@/components/project-flow/concept-boundary";
 import { ProjectFlowShell } from "@/components/project-flow/project-flow-shell";
-import { stageNames } from "@/i18n/locales/vi/home-dna";
+import { homeDnaSaveCopy, stageNames } from "@/i18n/locales/vi/home-dna";
 import {
   HomeDnaConfirmedView,
   HomeDnaFollowupView,
@@ -27,7 +34,6 @@ import {
   type PrioritySubstep,
 } from "./home-dna-model";
 import { HomeDnaSummaryView } from "./home-dna-summary";
-import { parseStoredHomeDna } from "./home-dna-storage";
 import styles from "./home-dna.module.css";
 const stages: HomeDnaStage[] = [
   "family",
@@ -36,8 +42,6 @@ const stages: HomeDnaStage[] = [
   "site",
   "review",
 ];
-const sessionKey = (projectId: string) =>
-  `home-vision:home-dna:v2:${encodeURIComponent(projectId)}`;
 const stageCopy: Record<
   HomeDnaStage,
   {
@@ -75,43 +79,72 @@ const stageCopy: Record<
 type HomeDnaFlowProps = {
   projectId: string;
   projectName: string;
+  initialIntake?: components["schemas"]["HomeDnaDraftStateDto"];
+  client?: Pick<
+    ReturnType<typeof createApiClient>,
+    "saveProjectHomeDnaDraft"
+  >;
 };
 type FlowView = components["schemas"]["HomeDnaResumePositionDto"]["view"];
 export function HomeDnaFlow({
   projectId,
   projectName,
+  initialIntake,
+  client,
 }: HomeDnaFlowProps) {
   return (
     <HomeDnaFlowSession
       key={projectId}
       projectId={projectId}
       projectName={projectName}
+      initialIntake={initialIntake}
+      client={client}
     />
   );
 }
 function HomeDnaFlowSession({
   projectId,
   projectName,
+  initialIntake,
+  client,
 }: {
   projectId: string;
   projectName: string;
+  initialIntake?: components["schemas"]["HomeDnaDraftStateDto"];
+  client?: Pick<
+    ReturnType<typeof createApiClient>,
+    "saveProjectHomeDnaDraft"
+  >;
 }) {
-  const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState<HomeDnaAnswers>({});
+  const initialResume = initialIntake?.resumePosition;
+  const [step, setStep] = useState(() =>
+    Math.max(0, stages.indexOf(initialResume?.stage ?? "family")),
+  );
+  const [answers, setAnswers] = useState<HomeDnaAnswers>(
+    () => initialIntake?.draft ?? {},
+  );
   const [error, setError] = useState<Extract<
     HomeDnaValidation,
     {
       valid: false;
     }
   > | null>(null);
-  const [hydratedProjectId, setHydratedProjectId] = useState<string | null>(
-    null,
-  );
   const [prioritySubstep, setPrioritySubstep] =
-    useState<PrioritySubstep>("SELECT");
-  const [siteSubstep, setSiteSubstep] = useState<SiteSubstep>("MODE");
-  const [view, setView] = useState<FlowView>("STAGE");
-  const [followupIndex, setFollowupIndex] = useState(0);
+    useState<PrioritySubstep>(initialResume?.prioritySubstep ?? "SELECT");
+  const [siteSubstep, setSiteSubstep] = useState<SiteSubstep>(
+    initialResume?.siteSubstep ?? "MODE",
+  );
+  const [view, setView] = useState<FlowView>(initialResume?.view ?? "STAGE");
+  const [followupIndex, setFollowupIndex] = useState(
+    initialResume?.followupIndex ?? 0,
+  );
+  const [optimisticVersion, setOptimisticVersion] = useState(
+    initialIntake?.optimisticVersion ?? 0,
+  );
+  const [saveState, setSaveState] = useState<
+    "SAVED" | "SAVING" | "ERROR" | "CONFLICT"
+  >("SAVED");
+  const saveInFlightRef = useRef(false);
   const [confirmedSnapshot, setConfirmedSnapshot] =
     useState<ConfirmedHomeDnaSnapshot | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -136,50 +169,6 @@ function HomeDnaFlowSession({
   const summary = buildHomeDnaSummary(answers);
   const followups = buildConditionalFollowups(answers);
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const stored = parseStoredHomeDna(
-        sessionStorage.getItem(sessionKey(projectId)),
-      );
-      if (stored) {
-        setStep(stored.step);
-        setAnswers(stored.answers);
-        setPrioritySubstep(stored.prioritySubstep);
-        setSiteSubstep(stored.siteSubstep);
-        setView(stored.view);
-        setFollowupIndex(stored.followupIndex);
-        if (stored.view !== "STAGE") {
-          setConfirmedSnapshot(createConfirmedHomeDnaSnapshot(stored.answers));
-        }
-      }
-      setHydratedProjectId(projectId);
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, [projectId]);
-  useEffect(() => {
-    if (hydratedProjectId !== projectId) return;
-    sessionStorage.setItem(
-      sessionKey(projectId),
-      JSON.stringify({
-        schemaVersion: 2,
-        step,
-        prioritySubstep,
-        siteSubstep,
-        view,
-        followupIndex,
-        answers,
-      }),
-    );
-  }, [
-    answers,
-    followupIndex,
-    hydratedProjectId,
-    prioritySubstep,
-    projectId,
-    siteSubstep,
-    step,
-    view,
-  ]);
-  useEffect(() => {
     if (view !== "STAGE") headingRef.current?.focus();
   }, [followupIndex, view]);
   function setAnswer<K extends keyof HomeDnaAnswers>(
@@ -194,7 +183,36 @@ function HomeDnaFlowSession({
     setError(null);
     window.setTimeout(() => headingRef.current?.focus(), 0);
   }
-  function handleNext(event: FormEvent<HTMLFormElement>) {
+  async function persistCheckpoint(
+    resumePosition: components["schemas"]["HomeDnaResumePositionDto"],
+  ): Promise<boolean> {
+    if (!client) return true;
+    if (saveInFlightRef.current) return false;
+    saveInFlightRef.current = true;
+    setSaveState("SAVING");
+    try {
+      const saved = await client.saveProjectHomeDnaDraft(projectId, {
+        expectedVersion: optimisticVersion,
+        draft: answers,
+        resumePosition,
+      });
+      setAnswers(saved.draft);
+      setOptimisticVersion(saved.optimisticVersion);
+      setSaveState("SAVED");
+      return true;
+    } catch (value) {
+      setSaveState(
+        value instanceof ApiRequestError &&
+          value.code === "PROJECT_VERSION_CONFLICT"
+          ? "CONFLICT"
+          : "ERROR",
+      );
+      return false;
+    } finally {
+      saveInFlightRef.current = false;
+    }
+  }
+  async function handleNext(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (currentStage === "site" && siteSubstep === "MODE") {
       if (!answers.siteMode) {
@@ -205,6 +223,17 @@ function HomeDnaFlowSession({
         });
         return;
       }
+      if (
+        client &&
+        !(await persistCheckpoint({
+          stage: "site",
+          prioritySubstep,
+          siteSubstep: "DETAILS",
+          view: "STAGE",
+          followupIndex: 0,
+        }))
+      )
+        return;
       setSiteSubstep("DETAILS");
       setError(null);
       window.setTimeout(() => headingRef.current?.focus(), 0);
@@ -220,6 +249,17 @@ function HomeDnaFlowSession({
       return;
     }
     if (currentStage === "priorities" && prioritySubstep === "SELECT") {
+      if (
+        client &&
+        !(await persistCheckpoint({
+          stage: "priorities",
+          prioritySubstep: "CLASSIFY",
+          siteSubstep,
+          view: "STAGE",
+          followupIndex: 0,
+        }))
+      )
+        return;
       setPrioritySubstep("CLASSIFY");
       setError(null);
       window.setTimeout(() => headingRef.current?.focus(), 0);
@@ -231,7 +271,41 @@ function HomeDnaFlowSession({
       setView(followups.length ? "FOLLOWUP" : "CONFIRMED");
       return;
     }
-    moveTo(Math.min(step + 1, stages.length - 1));
+    const nextStep = Math.min(step + 1, stages.length - 1);
+    if (
+      client &&
+      !(await persistCheckpoint({
+        stage: stages[nextStep],
+        prioritySubstep:
+          stages[nextStep] === "priorities" ? "SELECT" : prioritySubstep,
+        siteSubstep: stages[nextStep] === "site" ? "MODE" : siteSubstep,
+        view: "STAGE",
+        followupIndex: 0,
+      }))
+    )
+      return;
+    moveTo(nextStep);
+  }
+  async function handleContinueLater(event: MouseEvent<HTMLAnchorElement>) {
+    if (!client) return;
+    event.preventDefault();
+    const validation = validateHomeDnaStage(
+      currentStage,
+      answers,
+      currentStage === "priorities" ? prioritySubstep : undefined,
+    );
+    if (!validation.valid) {
+      setError(validation);
+      return;
+    }
+    const saved = await persistCheckpoint({
+      stage: currentStage,
+      prioritySubstep,
+      siteSubstep,
+      view,
+      followupIndex,
+    });
+    if (saved) window.location.assign("/console");
   }
   const shellStages = stageNames.map((label, index) => ({
     id: stages[index],
@@ -318,10 +392,22 @@ function HomeDnaFlowSession({
       }
       boundary={<ConceptBoundary />}
       projectName={projectName}
-      saveStatus={viRuntimeCopy["components_onboarding_homeDnaFlow.copy041"]}
+      saveStatus={
+        saveState === "SAVING"
+          ? homeDnaSaveCopy.saving
+          : saveState === "ERROR"
+            ? homeDnaSaveCopy.error
+            : saveState === "CONFLICT"
+              ? homeDnaSaveCopy.conflict
+              : homeDnaSaveCopy.saved
+      }
       projectHref={`/projects/${encodeURIComponent(projectId)}`}
-      projectBackLabel="Tổng quan dự án"
-      continueLater={<Link href="/console">Tiếp tục sau</Link>}
+      projectBackLabel={homeDnaSaveCopy.projectOverview}
+      continueLater={
+        <Link href="/console" onClick={handleContinueLater}>
+          {homeDnaSaveCopy.continueLater}
+        </Link>
+      }
       lang="vi"
     >
       {view === "FOLLOWUP" && followups[followupIndex] ? (
@@ -393,7 +479,11 @@ function HomeDnaFlowSession({
               {error?.message}
             </p>
             <div className={styles.actions}>
-              <button className={styles.primaryAction} type="submit">
+              <button
+                className={styles.primaryAction}
+                type="submit"
+                disabled={saveState === "SAVING"}
+              >
                 {currentStage === "priorities" && prioritySubstep === "SELECT"
                   ? viRuntimeCopy["components_onboarding_homeDnaFlow.copy042"]
                   : currentStage === "site" && siteSubstep === "MODE"
@@ -441,8 +531,14 @@ function HomeDnaFlowSession({
             </div>
           </form>
           <p className={styles.saveNote} role="status">
-            {viRuntimeCopy["components_onboarding_homeDnaFlow.copy049"]}
-            {projectId}.
+            {homeDnaSaveCopy.notePrefix}
+            {projectId}
+            {homeDnaSaveCopy.noteSuffix}
+            {saveState === "CONFLICT" ? (
+              <button type="button" onClick={() => window.location.reload()}>
+                {homeDnaSaveCopy.reload}
+              </button>
+            ) : null}
           </p>
         </section>
       )}

@@ -680,6 +680,17 @@ export interface components {
             /** Format: date-time */
             savedAt: string;
         };
+        ConfirmedUnderstandingDto: {
+            /** Format: uuid */
+            snapshotId: string;
+            schemaVersion: number;
+            answers: components["schemas"]["ConfirmedKnownSiteHomeDnaDto"] | components["schemas"]["ConfirmedUnknownSiteHomeDnaDto"];
+            /** @enum {string} */
+            projectStage: "READINESS" | "HOME_DNA_DRAFT" | "UNDERSTANDING_REVIEW" | "ANALYSIS_PENDING" | "ANALYSIS_RUNNING" | "LIGHT_RESULT_READY" | "OVERALL_CONFIRMED" | "CHANGE_DRAFT" | "CHANGE_PREVIEW" | "VERSION_GENERATING" | "VERSION_READY" | "PRIVATE_REVIEW" | "COMPLETED" | "PAUSED";
+            optimisticVersion: number;
+            /** Format: date-time */
+            confirmedAt: string;
+        };
         JobFailureDto: {
             /** @enum {string} */
             code: "ANALYSIS_INPUT_UNSUPPORTED" | "ANALYSIS_FAILED_RETRYABLE" | "CONSTRAINT_RETENTION_FAILED" | "JOB_CANCELLED";
@@ -882,6 +893,7 @@ export interface components {
             project: components["schemas"]["ProjectIdentityDto"];
             permissions: components["schemas"]["ProjectPermissionsDto"];
             intake: components["schemas"]["HomeDnaDraftStateDto"];
+            confirmedUnderstanding: components["schemas"]["ConfirmedUnderstandingDto"] | null;
             activeJob: components["schemas"]["JobDto"] | null;
             result: components["schemas"]["LightResultDto"] | null;
             activeChangeProposal: components["schemas"]["ChangeProposalDto"] | null;
@@ -924,17 +936,6 @@ export interface components {
         };
         ConfirmUnderstandingRequestDto: {
             expectedVersion: number;
-        };
-        ConfirmedUnderstandingDto: {
-            /** Format: uuid */
-            snapshotId: string;
-            schemaVersion: number;
-            answers: components["schemas"]["ConfirmedKnownSiteHomeDnaDto"] | components["schemas"]["ConfirmedUnknownSiteHomeDnaDto"];
-            /** @enum {string} */
-            projectStage: "READINESS" | "HOME_DNA_DRAFT" | "UNDERSTANDING_REVIEW" | "ANALYSIS_PENDING" | "ANALYSIS_RUNNING" | "LIGHT_RESULT_READY" | "OVERALL_CONFIRMED" | "CHANGE_DRAFT" | "CHANGE_PREVIEW" | "VERSION_GENERATING" | "VERSION_READY" | "PRIVATE_REVIEW" | "COMPLETED" | "PAUSED";
-            optimisticVersion: number;
-            /** Format: date-time */
-            confirmedAt: string;
         };
         StartAnalysisRequestDto: {
             expectedVersion: number;
@@ -2509,17 +2510,6 @@ export interface operations {
                             code: "INTERNAL_ERROR";
                         };
                     };
-                };
-            };
-            /** @description Interface exists but application logic is not implemented. */
-            501: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
                 };
             };
         };

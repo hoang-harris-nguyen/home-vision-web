@@ -40,6 +40,7 @@ function projectResponse(): ProjectReadModel {
       optimisticVersion: 0,
       savedAt: "2026-07-21T00:00:00.000Z",
     },
+    confirmedUnderstanding: null,
     activeJob: null,
     result: null,
     activeChangeProposal: null,

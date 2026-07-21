@@ -115,3 +115,15 @@ export const stageNames = [
   "Khu đất",
   "Kiểm tra lại",
 ] as const;
+
+export const homeDnaSaveCopy = {
+  saving: "Đang lưu…",
+  saved: "Đã lưu vào dự án",
+  error: "Chưa lưu được — hãy thử lại",
+  conflict: "Dự án đã thay đổi ở nơi khác — hãy tải lại",
+  reload: "Tải lại trạng thái đã lưu",
+  notePrefix: "Tiến trình hợp lệ được lưu an toàn vào dự án ",
+  noteSuffix: ".",
+  projectOverview: "Tổng quan dự án",
+  continueLater: "Tiếp tục sau",
+} as const;
