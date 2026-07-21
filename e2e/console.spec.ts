@@ -8,6 +8,48 @@ const corsHeaders = {
   'x-request-id': 'e2e-console-request',
 };
 
+const projectRead = {
+  project: {
+    id: projectId,
+    name: 'Nhà của An',
+    homeType: 'townhouse',
+    stage: 'HOME_DNA_DRAFT',
+    optimisticVersion: 0,
+    currentProjectVersionId: null,
+    createdAt: '2026-07-20T10:00:00.000Z',
+    updatedAt: '2026-07-21T10:00:00.000Z',
+  },
+  permissions: { canEdit: true, canGenerate: false, canInvite: false },
+  intake: {
+    draft: {},
+    completion: {
+      family: 'IN_PROGRESS',
+      lifestyle: 'NOT_STARTED',
+      priorities: 'NOT_STARTED',
+      site: 'NOT_STARTED',
+      review: 'NOT_STARTED',
+    },
+    resumePosition: {
+      stage: 'family',
+      prioritySubstep: 'SELECT',
+      siteSubstep: 'MODE',
+      view: 'STAGE',
+      followupIndex: 0,
+    },
+    followups: [],
+    confirmedSnapshotId: null,
+    optimisticVersion: 0,
+    savedAt: '2026-07-21T10:00:00.000Z',
+  },
+  activeJob: null,
+  result: null,
+  activeChangeProposal: null,
+  pausedResumeTarget: null,
+  versions: [],
+  entitlement: { successfulChangesRemaining: null },
+  privateReview: null,
+};
+
 test('manages real project navigation without exposing payment actions', async ({ page }) => {
   const consoleProblems: string[] = [];
   const paymentRequests: string[] = [];
@@ -18,8 +60,8 @@ test('manages real project navigation without exposing payment actions', async (
     if (/billing|checkout|payment|payos/i.test(request.url())) paymentRequests.push(request.url());
   });
   await page.route('**/api/v1/**', async (route) => {
-    const url = route.request().url();
-    if (url.endsWith('/auth/session')) {
+    const pathname = new URL(route.request().url()).pathname;
+    if (pathname.endsWith('/auth/session')) {
       await route.fulfill({
         status: 200,
         headers: corsHeaders,
@@ -36,7 +78,11 @@ test('manages real project navigation without exposing payment actions', async (
       });
       return;
     }
-    if (url.includes('/api/v1/projects')) {
+    if (pathname.endsWith(`/api/v1/projects/${projectId}`)) {
+      await route.fulfill({ status: 200, headers: corsHeaders, json: projectRead });
+      return;
+    }
+    if (pathname.endsWith('/api/v1/projects')) {
       await route.fulfill({
         status: 200,
         headers: corsHeaders,
@@ -68,8 +114,21 @@ test('manages real project navigation without exposing payment actions', async (
   await expect(page.getByRole('button', { name: 'Sắp mở' })).toBeDisabled();
   await expect(page.getByRole('link', { name: 'Tiếp tục Nhà của An' })).toHaveAttribute(
     'href',
+    `/projects/${projectId}`,
+  );
+  await page.getByRole('link', { name: 'Tiếp tục Nhà của An' }).click();
+  await expect(page.getByRole('heading', { name: 'Nhà của An' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Tiếp tục Home DNA' })).toHaveAttribute(
+    'href',
     `/projects/${projectId}/home-dna`,
   );
+  await page.goto('/console/account');
+  await expect(page.getByRole('heading', { name: 'Tài khoản của bạn' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Đặt lại mật khẩu' })).toHaveAttribute(
+    'href',
+    '/reset-password',
+  );
+  await expect(page.getByRole('button', { name: 'Đăng xuất phiên này' })).toBeVisible();
   const dimensions = await page.evaluate(() => ({
     clientWidth: document.documentElement.clientWidth,
     scrollWidth: document.documentElement.scrollWidth,

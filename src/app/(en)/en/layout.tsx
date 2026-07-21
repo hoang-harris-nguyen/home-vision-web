@@ -54,6 +54,7 @@ export default function EnglishRootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${sans.variable} ${serif.variable}`}
       suppressHydrationWarning
     >
