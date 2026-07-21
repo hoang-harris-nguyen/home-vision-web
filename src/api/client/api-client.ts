@@ -42,6 +42,10 @@ type GetProjectOperation = operations["getProjectV1"];
 type GetProjectId = GetProjectOperation["parameters"]["path"]["projectId"];
 type GetProjectReadModel =
   GetProjectOperation["responses"][200]["content"]["application/json"];
+type ListProjectsOperation = operations["listProjectsV1"];
+type ListProjectsQuery = ListProjectsOperation["parameters"]["query"];
+type ProjectPage =
+  ListProjectsOperation["responses"][200]["content"]["application/json"];
 type ApiErrorEnvelope = components["schemas"]["ApiErrorResponseDto"];
 type ApiErrorCode = ApiErrorEnvelope["error"]["code"];
 type ApiErrorDetails = ApiErrorEnvelope["error"]["details"];
@@ -209,6 +213,58 @@ function isProjectFlowReadModel(
   );
 }
 
+function isProjectPage(value: unknown): value is ProjectPage {
+  if (!isRecord(value) || !Array.isArray(value.items) || !isRecord(value.pageInfo)) {
+    return false;
+  }
+  const projectStages = new Set([
+    "READINESS",
+    "HOME_DNA_DRAFT",
+    "UNDERSTANDING_REVIEW",
+    "ANALYSIS_PENDING",
+    "ANALYSIS_RUNNING",
+    "LIGHT_RESULT_READY",
+    "OVERALL_CONFIRMED",
+    "CHANGE_DRAFT",
+    "CHANGE_PREVIEW",
+    "VERSION_GENERATING",
+    "VERSION_READY",
+    "PRIVATE_REVIEW",
+    "COMPLETED",
+    "PAUSED",
+  ]);
+  const homeTypes = new Set([
+    "townhouse",
+    "villa",
+    "apartment",
+    "renovation",
+    "other",
+  ]);
+  const validItems = value.items.every(
+    (item) =>
+      isRecord(item) &&
+      typeof item.id === "string" &&
+      typeof item.name === "string" &&
+      typeof item.homeType === "string" &&
+      homeTypes.has(item.homeType) &&
+      typeof item.stage === "string" &&
+      projectStages.has(item.stage) &&
+      Number.isInteger(item.optimisticVersion) &&
+      typeof item.createdAt === "string" &&
+      Number.isFinite(Date.parse(item.createdAt)) &&
+      typeof item.updatedAt === "string" &&
+      Number.isFinite(Date.parse(item.updatedAt)),
+  );
+  const { itemCount, hasNextPage, nextCursor } = value.pageInfo;
+  return (
+    validItems &&
+    Number.isInteger(itemCount) &&
+    itemCount === value.items.length &&
+    typeof hasNextPage === "boolean" &&
+    (nextCursor === null || typeof nextCursor === "string")
+  );
+}
+
 async function readErrorEnvelope(
   response: Response,
 ): Promise<ApiErrorEnvelope | undefined> {
@@ -285,6 +341,49 @@ async function readProjectResponse(
     });
   }
   if (!isProjectFlowReadModel(value)) {
+    throw new ApiRequestError(response.status, "Invalid API response body", {
+      requestId,
+    });
+  }
+  return value;
+}
+
+async function readProjectPageResponse(
+  response: Response,
+  sentRequestId: string,
+): Promise<ProjectPage> {
+  const responseRequestId = response.headers.get("X-Request-Id");
+  const requestId = isRequestId(responseRequestId)
+    ? responseRequestId
+    : sentRequestId;
+  if (!response.ok) {
+    const envelope = await readErrorEnvelope(response);
+    throw new ApiRequestError(
+      response.status,
+      envelope?.error.message ?? `API request failed with status ${response.status}`,
+      {
+        requestId,
+        code: envelope?.error.code,
+        details: envelope?.error.details,
+      },
+    );
+  }
+  if (response.status !== 200) {
+    throw new ApiRequestError(
+      response.status,
+      `Unexpected API response status ${response.status}`,
+      { requestId },
+    );
+  }
+  let value: unknown;
+  try {
+    value = await response.json();
+  } catch {
+    throw new ApiRequestError(response.status, "Invalid API response body", {
+      requestId,
+    });
+  }
+  if (!isProjectPage(value)) {
     throw new ApiRequestError(response.status, "Invalid API response body", {
       requestId,
     });
@@ -726,6 +825,31 @@ export function createApiClient({
       );
       if (response.status === 401) csrfToken = undefined;
       return readProjectResponse(response, 200, sentRequestId);
+    },
+
+    async listProjects(
+      query: ListProjectsQuery = {},
+      options: { signal?: AbortSignal } = {},
+    ): Promise<ProjectPage> {
+      const sentRequestId = createSafeRequestId(requestIdFactory);
+      const search = new URLSearchParams();
+      if (query.limit !== undefined) search.set("limit", String(query.limit));
+      if (query.cursor !== undefined) search.set("cursor", query.cursor);
+      const suffix = search.size > 0 ? `?${search.toString()}` : "";
+      const response = await fetcher(
+        `${normalizedBaseUrl}/api/v1/projects${suffix}`,
+        {
+          method: "GET",
+          credentials: "include",
+          headers: {
+            Accept: "application/json",
+            "X-Request-Id": sentRequestId,
+          },
+          signal: options.signal,
+        },
+      );
+      if (response.status === 401) csrfToken = undefined;
+      return readProjectPageResponse(response, sentRequestId);
     },
 
     async getHealth(

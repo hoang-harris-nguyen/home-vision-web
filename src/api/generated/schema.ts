@@ -139,7 +139,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["listProjectsV1"];
         put?: never;
         post: operations["createProjectV1"];
         delete?: never;
@@ -891,6 +891,32 @@ export interface components {
             entitlement: components["schemas"]["ProjectEntitlementSummaryDto"];
             privateReview: components["schemas"]["ProjectReviewStateDto"] | null;
         };
+        ProjectSummaryDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            homeType: "townhouse" | "villa" | "apartment" | "renovation" | "other";
+            /** @enum {string} */
+            stage: "READINESS" | "HOME_DNA_DRAFT" | "UNDERSTANDING_REVIEW" | "ANALYSIS_PENDING" | "ANALYSIS_RUNNING" | "LIGHT_RESULT_READY" | "OVERALL_CONFIRMED" | "CHANGE_DRAFT" | "CHANGE_PREVIEW" | "VERSION_GENERATING" | "VERSION_READY" | "PRIVATE_REVIEW" | "COMPLETED" | "PAUSED";
+            optimisticVersion: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        CursorPageInfoDto: {
+            /** @example 20 */
+            itemCount: number;
+            /** @example true */
+            hasNextPage: boolean;
+            /** @example eyJpZCI6IjEyMyJ9 */
+            nextCursor: string | null;
+        };
+        ProjectPageDto: {
+            items: components["schemas"]["ProjectSummaryDto"][];
+            pageInfo: components["schemas"]["CursorPageInfoDto"];
+        };
         SaveHomeDnaDraftRequestDto: {
             expectedVersion: number;
             draft: components["schemas"]["HomeDnaDraftDto"];
@@ -968,14 +994,6 @@ export interface components {
             projectId: string;
             result: components["schemas"]["LightResultDto"];
             schemaVersion: number;
-        };
-        CursorPageInfoDto: {
-            /** @example 20 */
-            itemCount: number;
-            /** @example true */
-            hasNextPage: boolean;
-            /** @example eyJpZCI6IjEyMyJ9 */
-            nextCursor: string | null;
         };
         ProjectVersionPageDto: {
             data: components["schemas"]["ProjectVersionDto"][];
@@ -2013,6 +2031,117 @@ export interface operations {
                 };
             };
             429: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            /** @description An unexpected internal error occurred and uses INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "INTERNAL_ERROR",
+                     *         "message": "Đã xảy ra lỗi hệ thống.",
+                     *         "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponseDto"] & {
+                        error: {
+                            /** @enum {string} */
+                            code: "INTERNAL_ERROR";
+                        };
+                    };
+                };
+            };
+        };
+    };
+    listProjectsV1: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor returned by the previous page. */
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectPageDto"];
+                };
+            };
+            /** @description Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST. */
+            400: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            422: {
                 headers: {
                     /** @description Correlation identifier for this HTTP response. */
                     "X-Request-Id"?: string;

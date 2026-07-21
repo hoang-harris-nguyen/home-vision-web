@@ -74,6 +74,17 @@ function projectResponse() {
   };
 }
 
+function projectPageResponse() {
+  return {
+    items: [projectResponse().project],
+    pageInfo: {
+      itemCount: 1,
+      hasNextPage: true,
+      nextCursor: 'next-project-cursor',
+    },
+  };
+}
+
 function clientFor(fetcher: typeof fetch) {
   return createApiClient({
     baseUrl: 'http://localhost:4000/',
@@ -265,6 +276,48 @@ describe('createApiClient getProject', () => {
     );
 
     await expect(clientFor(fetcher).getProject(PROJECT_ID)).rejects.toMatchObject({
+      status: 200,
+      requestId: CLIENT_REQUEST_ID,
+    });
+  });
+});
+
+describe('createApiClient listProjects', () => {
+  it('uses generated query parameters, cookies, request ID, and AbortSignal', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      Response.json(projectPageResponse(), {
+        status: 200,
+        headers: { 'X-Request-Id': 'server-project-list' },
+      }),
+    );
+    const abortController = new AbortController();
+
+    await expect(
+      clientFor(fetcher).listProjects(
+        { limit: 12, cursor: 'cursor / with space' },
+        { signal: abortController.signal },
+      ),
+    ).resolves.toEqual(projectPageResponse());
+    expect(fetcher).toHaveBeenCalledWith(
+      'http://localhost:4000/api/v1/projects?limit=12&cursor=cursor+%2F+with+space',
+      {
+        method: 'GET',
+        credentials: 'include',
+        headers: {
+          Accept: 'application/json',
+          'X-Request-Id': CLIENT_REQUEST_ID,
+        },
+        signal: abortController.signal,
+      },
+    );
+  });
+
+  it('rejects malformed project-page success bodies', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      Response.json({ items: [{ id: 42 }], pageInfo: {} }, { status: 200 }),
+    );
+
+    await expect(clientFor(fetcher).listProjects()).rejects.toMatchObject({
       status: 200,
       requestId: CLIENT_REQUEST_ID,
     });

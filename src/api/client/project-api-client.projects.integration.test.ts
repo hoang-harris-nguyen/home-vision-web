@@ -177,6 +177,14 @@ describe.sequential('Phase 2 real project API', () => {
       status: 404,
       code: 'RESOURCE_NOT_FOUND',
     } satisfies Partial<ApiRequestError>);
+    await expect(ownerClient.listProjects()).resolves.toMatchObject({
+      items: [{ id: projectId, name: 'Nhà phố của gia đình An' }],
+      pageInfo: { itemCount: 1, hasNextPage: false, nextCursor: null },
+    });
+    await expect(otherOwnerClient.listProjects()).resolves.toMatchObject({
+      items: [],
+      pageInfo: { itemCount: 0, hasNextPage: false, nextCursor: null },
+    });
   });
 
   it('keeps anonymous access fail-closed with correlated request IDs', async () => {
@@ -200,6 +208,12 @@ describe.sequential('Phase 2 real project API', () => {
     });
     await expect(
       createApiClient({ baseUrl: anonymousBaseUrl }).getProject(projectId),
+    ).rejects.toMatchObject({
+      status: 401,
+      code: 'AUTHENTICATION_REQUIRED',
+    } satisfies Partial<ApiRequestError>);
+    await expect(
+      createApiClient({ baseUrl: anonymousBaseUrl }).listProjects(),
     ).rejects.toMatchObject({
       status: 401,
       code: 'AUTHENTICATION_REQUIRED',

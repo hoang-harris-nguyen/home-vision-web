@@ -2077,6 +2077,220 @@
         "tags": [
           "Projects"
         ]
+      },
+      "get": {
+        "operationId": "listProjectsV1",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor returned by the previous page.",
+            "schema": {
+              "maxLength": 512,
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectPageDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected internal error occurred and uses INTERNAL_ERROR.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "required": [
+                            "code"
+                          ],
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "INTERNAL_ERROR"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Đã xảy ra lỗi hệ thống.",
+                    "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Projects"
+        ]
       }
     },
     "/api/v1/projects/{projectId}": {
@@ -7960,6 +8174,110 @@
           "privateReview"
         ]
       },
+      "ProjectSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "homeType": {
+            "type": "string",
+            "enum": [
+              "townhouse",
+              "villa",
+              "apartment",
+              "renovation",
+              "other"
+            ]
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "READINESS",
+              "HOME_DNA_DRAFT",
+              "UNDERSTANDING_REVIEW",
+              "ANALYSIS_PENDING",
+              "ANALYSIS_RUNNING",
+              "LIGHT_RESULT_READY",
+              "OVERALL_CONFIRMED",
+              "CHANGE_DRAFT",
+              "CHANGE_PREVIEW",
+              "VERSION_GENERATING",
+              "VERSION_READY",
+              "PRIVATE_REVIEW",
+              "COMPLETED",
+              "PAUSED"
+            ]
+          },
+          "optimisticVersion": {
+            "type": "number",
+            "minimum": 0
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "homeType",
+          "stage",
+          "optimisticVersion",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CursorPageInfoDto": {
+        "type": "object",
+        "properties": {
+          "itemCount": {
+            "type": "number",
+            "minimum": 0,
+            "example": 20
+          },
+          "hasNextPage": {
+            "type": "boolean",
+            "example": true
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": "eyJpZCI6IjEyMyJ9"
+          }
+        },
+        "required": [
+          "itemCount",
+          "hasNextPage",
+          "nextCursor"
+        ]
+      },
+      "ProjectPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectSummaryDto"
+            }
+          },
+          "pageInfo": {
+            "$ref": "#/components/schemas/CursorPageInfoDto"
+          }
+        },
+        "required": [
+          "items",
+          "pageInfo"
+        ]
+      },
       "SaveHomeDnaDraftRequestDto": {
         "type": "object",
         "properties": {
@@ -8287,30 +8605,6 @@
           "projectId",
           "result",
           "schemaVersion"
-        ]
-      },
-      "CursorPageInfoDto": {
-        "type": "object",
-        "properties": {
-          "itemCount": {
-            "type": "number",
-            "minimum": 0,
-            "example": 20
-          },
-          "hasNextPage": {
-            "type": "boolean",
-            "example": true
-          },
-          "nextCursor": {
-            "type": "string",
-            "nullable": true,
-            "example": "eyJpZCI6IjEyMyJ9"
-          }
-        },
-        "required": [
-          "itemCount",
-          "hasNextPage",
-          "nextCursor"
         ]
       },
       "ProjectVersionPageDto": {
