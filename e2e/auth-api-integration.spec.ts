@@ -59,14 +59,36 @@ test.describe("auth API integration", () => {
         });
         return;
       }
+      if (
+        route.request().url().endsWith("/session") &&
+        route.request().method() === "GET"
+      ) {
+        await routeJson(route, 200, {
+          account: {
+            id: "00000000-0000-4000-8000-000000000001",
+            email: "owner@example.com",
+            displayName: "Nguyễn Văn A",
+            status: "ACTIVE",
+          },
+          expiresAt: "2026-07-24T00:00:00.000Z",
+          csrfToken: "csrf-only-in-memory",
+        });
+        return;
+      }
       await route.abort();
+    });
+    await page.route("**/api/v1/projects**", async (route) => {
+      await routeJson(route, 200, {
+        items: [],
+        pageInfo: { itemCount: 0, hasNextPage: false, nextCursor: null },
+      });
     });
 
     await page.goto("/login");
     await page.getByLabel("Email").fill("owner@example.com");
     await page.getByLabel("Mật khẩu").fill("Valid-password-123!");
     await page.getByRole("button", { name: "Đăng nhập" }).click();
-    await expect(page).toHaveURL(/\/get-started$/);
+    await expect(page).toHaveURL(/\/console$/);
     expect(requestBody).toEqual({
       email: "owner@example.com",
       password: "Valid-password-123!",

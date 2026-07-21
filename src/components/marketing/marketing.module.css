@@ -97,6 +97,18 @@
   padding-inline: 18px;
 }
 
+.consoleLink {
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.consoleLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
 .headerCta:hover,
 .primaryButton:hover {
   background: var(--canvas);
@@ -252,6 +264,11 @@
     margin-left: auto;
     min-height: 40px;
     padding-inline: 12px;
+    font-size: 11px;
+  }
+
+  .consoleLink {
+    margin-left: auto;
     font-size: 11px;
   }
 

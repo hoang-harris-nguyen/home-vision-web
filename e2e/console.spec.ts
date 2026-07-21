@@ -1,0 +1,101 @@
+import { expect, test } from 'playwright/test';
+
+const projectId = '00000000-0000-4000-8000-000000000010';
+const corsHeaders = {
+  'access-control-allow-origin': 'http://localhost:3000',
+  'access-control-allow-credentials': 'true',
+  'content-type': 'application/json',
+  'x-request-id': 'e2e-console-request',
+};
+
+test('manages real project navigation without exposing payment actions', async ({ page }) => {
+  const consoleProblems: string[] = [];
+  const paymentRequests: string[] = [];
+  page.on('console', (message) => {
+    if (['error', 'warning'].includes(message.type())) consoleProblems.push(message.text());
+  });
+  page.on('request', (request) => {
+    if (/billing|checkout|payment|payos/i.test(request.url())) paymentRequests.push(request.url());
+  });
+  await page.route('**/api/v1/**', async (route) => {
+    const url = route.request().url();
+    if (url.endsWith('/auth/session')) {
+      await route.fulfill({
+        status: 200,
+        headers: corsHeaders,
+        json: {
+          account: {
+            id: '00000000-0000-4000-8000-000000000001',
+            email: 'an@example.com',
+            displayName: 'An',
+            status: 'ACTIVE',
+          },
+          expiresAt: '2026-07-24T00:00:00.000Z',
+          csrfToken: 'csrf-console',
+        },
+      });
+      return;
+    }
+    if (url.includes('/api/v1/projects')) {
+      await route.fulfill({
+        status: 200,
+        headers: corsHeaders,
+        json: {
+          items: [
+            {
+              id: projectId,
+              name: 'Nhà của An',
+              homeType: 'townhouse',
+              stage: 'HOME_DNA_DRAFT',
+              optimisticVersion: 0,
+              createdAt: '2026-07-20T10:00:00.000Z',
+              updatedAt: '2026-07-21T10:00:00.000Z',
+            },
+          ],
+          pageInfo: { itemCount: 1, hasNextPage: false, nextCursor: null },
+        },
+      });
+      return;
+    }
+    await route.abort();
+  });
+
+  await page.goto('/console');
+
+  await expect(page.getByRole('heading', { name: 'Xin chào, An' })).toBeVisible();
+  await expect(page.getByText('Nhà của An')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Đăng xuất' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sắp mở' })).toBeDisabled();
+  await expect(page.getByRole('link', { name: 'Tiếp tục Nhà của An' })).toHaveAttribute(
+    'href',
+    `/projects/${projectId}/home-dna`,
+  );
+  const dimensions = await page.evaluate(() => ({
+    clientWidth: document.documentElement.clientWidth,
+    scrollWidth: document.documentElement.scrollWidth,
+  }));
+  expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth);
+  expect(paymentRequests).toEqual([]);
+  expect(consoleProblems).toEqual([]);
+});
+
+test('shows the safe login path when the session expires', async ({ page }) => {
+  await page.route('**/api/v1/auth/session', async (route) => {
+    await route.fulfill({
+      status: 401,
+      headers: corsHeaders,
+      json: {
+        error: {
+          code: 'AUTHENTICATION_REQUIRED',
+          message: 'Authentication required',
+          requestId: 'e2e-console-request',
+        },
+      },
+    });
+  });
+
+  await page.goto('/console');
+
+  await expect(page.getByRole('heading', { name: 'Phiên đăng nhập đã hết hạn' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Đăng nhập lại' })).toHaveAttribute('href', '/login');
+});

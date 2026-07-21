@@ -11,7 +11,13 @@ import { validateRegistrationField } from "./registration-validation";
 
 type LoginClient = Pick<ReturnType<typeof createApiClient>, "createSession">;
 
-export function LoginForm({ client = browserApiClient }: { client?: LoginClient }) {
+export function LoginForm({
+  client = browserApiClient,
+  onAuthenticated = () => window.location.assign("/console"),
+}: {
+  client?: LoginClient;
+  onAuthenticated?: () => void;
+}) {
   const copy = getAuthCopy(useLocalePreference("vi"));
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -46,7 +52,7 @@ export function LoginForm({ client = browserApiClient }: { client?: LoginClient 
     setPending(true);
     try {
       await client.createSession({ email: normalizedEmail, password });
-      window.location.assign("/get-started");
+      onAuthenticated();
     } catch (value: unknown) {
       if (value instanceof ApiRequestError && value.status === 429) {
         setError(copy.loginRateLimited);

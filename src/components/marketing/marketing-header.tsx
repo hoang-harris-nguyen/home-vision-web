@@ -40,6 +40,9 @@ export function MarketingHeader({
           <a href="#questions">{copy.nav.faq}</a>
         </nav>
         <AppearanceControls locale={locale} />
+        <Link className={styles.consoleLink} href="/console" prefetch={false}>
+          {locale === "en" ? "Open console" : "Mở console"}
+        </Link>
         <Link
           className={styles.headerCta}
           href={readinessPath(locale)}

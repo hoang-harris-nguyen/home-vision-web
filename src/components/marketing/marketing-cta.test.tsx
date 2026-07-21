@@ -25,6 +25,9 @@ describe("landing primary CTA", () => {
     for (const cta of ctas) {
       expect(cta.getAttribute("href")).toBe("/get-started");
     }
+    expect(screen.getByRole("link", { name: "Mở console" }).getAttribute("href")).toBe(
+      "/console",
+    );
   });
 
   it("links English calls to action to the English readiness check", () => {
