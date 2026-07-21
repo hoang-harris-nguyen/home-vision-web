@@ -50,6 +50,14 @@ type SaveProjectHomeDnaDraftBody =
   SaveProjectHomeDnaDraftOperation["requestBody"]["content"]["application/json"];
 type HomeDnaDraftState =
   SaveProjectHomeDnaDraftOperation["responses"][200]["content"]["application/json"];
+type ConfirmProjectUnderstandingOperation =
+  operations["confirmProjectUnderstandingV1"];
+type ConfirmProjectUnderstandingId =
+  ConfirmProjectUnderstandingOperation["parameters"]["path"]["projectId"];
+type ConfirmProjectUnderstandingBody =
+  ConfirmProjectUnderstandingOperation["requestBody"]["content"]["application/json"];
+type ConfirmedUnderstanding =
+  ConfirmProjectUnderstandingOperation["responses"][201]["content"]["application/json"];
 type ListProjectsOperation = operations["listProjectsV1"];
 type ListProjectsQuery = ListProjectsOperation["parameters"]["query"];
 type ProjectPage =
@@ -271,6 +279,21 @@ function isHomeDnaDraftState(value: unknown): value is HomeDnaDraftState {
   );
 }
 
+function isConfirmedUnderstanding(
+  value: unknown,
+): value is ConfirmedUnderstanding {
+  return (
+    isRecord(value) &&
+    typeof value.snapshotId === "string" &&
+    Number.isInteger(value.schemaVersion) &&
+    isRecord(value.answers) &&
+    value.projectStage === "UNDERSTANDING_REVIEW" &&
+    Number.isInteger(value.optimisticVersion) &&
+    typeof value.confirmedAt === "string" &&
+    Number.isFinite(Date.parse(value.confirmedAt))
+  );
+}
+
 function isProjectPage(value: unknown): value is ProjectPage {
   if (!isRecord(value) || !Array.isArray(value.items) || !isRecord(value.pageInfo)) {
     return false;
@@ -486,6 +509,50 @@ async function readHomeDnaDraftStateResponse(
     });
   }
   if (!isHomeDnaDraftState(value)) {
+    throw new ApiRequestError(response.status, "Invalid API response body", {
+      requestId,
+    });
+  }
+  return value;
+}
+
+async function readConfirmedUnderstandingResponse(
+  response: Response,
+  sentRequestId: string,
+): Promise<ConfirmedUnderstanding> {
+  const responseRequestId = response.headers.get("X-Request-Id");
+  const requestId = isRequestId(responseRequestId)
+    ? responseRequestId
+    : sentRequestId;
+  if (!response.ok) {
+    const envelope = await readErrorEnvelope(response);
+    throw new ApiRequestError(
+      response.status,
+      envelope?.error.message ??
+        `API request failed with status ${response.status}`,
+      {
+        requestId,
+        code: envelope?.error.code,
+        details: envelope?.error.details,
+      },
+    );
+  }
+  if (response.status !== 201) {
+    throw new ApiRequestError(
+      response.status,
+      `Unexpected API response status ${response.status}`,
+      { requestId },
+    );
+  }
+  let value: unknown;
+  try {
+    value = await response.json();
+  } catch {
+    throw new ApiRequestError(response.status, "Invalid API response body", {
+      requestId,
+    });
+  }
+  if (!isConfirmedUnderstanding(value)) {
     throw new ApiRequestError(response.status, "Invalid API response body", {
       requestId,
     });
@@ -958,6 +1025,37 @@ export function createApiClient({
       );
       if (response.status === 401) csrfToken = undefined;
       return readHomeDnaDraftStateResponse(response, sentRequestId);
+    },
+
+    async confirmProjectUnderstanding(
+      projectId: ConfirmProjectUnderstandingId,
+      body: ConfirmProjectUnderstandingBody,
+      options: { signal?: AbortSignal } = {},
+    ): Promise<ConfirmedUnderstanding> {
+      if (!csrfToken) {
+        throw new ApiRequestError(401, "Authentication required", {
+          requestId: createSafeRequestId(requestIdFactory),
+          code: "AUTHENTICATION_REQUIRED",
+        });
+      }
+      const sentRequestId = createSafeRequestId(requestIdFactory);
+      const response = await fetcher(
+        `${normalizedBaseUrl}/api/v1/projects/${encodeURIComponent(projectId)}/confirm-understanding`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+            "X-CSRF-Token": csrfToken,
+            "X-Request-Id": sentRequestId,
+          },
+          body: JSON.stringify(body),
+          signal: options.signal,
+        },
+      );
+      if (response.status === 401) csrfToken = undefined;
+      return readConfirmedUnderstandingResponse(response, sentRequestId);
     },
 
     async listProjects(

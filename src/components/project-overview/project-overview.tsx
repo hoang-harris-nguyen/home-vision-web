@@ -10,6 +10,7 @@ import {
   projectStageLabel,
   type ProjectStage,
 } from "@/components/project-flow/project-navigation";
+import { homeDnaConfirmationCopy } from "@/i18n/locales/vi/home-dna";
 import styles from "./project-overview.module.css";
 
 type ProjectClient = Pick<ReturnType<typeof createApiClient>, "getProject">;
@@ -168,6 +169,9 @@ function statusLabel(status: "complete" | "current" | "upcoming") {
 
 function nextActionLabel(stage: ProjectStage): string {
   if (stage === "READINESS" || stage === "HOME_DNA_DRAFT") return "Tiếp tục Home DNA";
+  if (stage === "UNDERSTANDING_REVIEW") {
+    return homeDnaConfirmationCopy.reopenConfirmed;
+  }
   if (stage === "ANALYSIS_PENDING" || stage === "ANALYSIS_RUNNING") return "Xem tiến trình phân tích";
   if (stage === "LIGHT_RESULT_READY" || stage === "COMPLETED") return "Xem kết quả";
   if (stage === "CHANGE_DRAFT" || stage === "CHANGE_PREVIEW") return "Tiếp tục thay đổi";

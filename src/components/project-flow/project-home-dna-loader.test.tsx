@@ -5,7 +5,10 @@ import { ProjectHomeDnaLoader } from './project-home-dna-loader';
 
 type ProjectClient = Pick<
   ReturnType<typeof createApiClient>,
-  'getSession' | 'getProject' | 'saveProjectHomeDnaDraft'
+  | 'getSession'
+  | 'getProject'
+  | 'saveProjectHomeDnaDraft'
+  | 'confirmProjectUnderstanding'
 >;
 type ProjectReadModel = Awaited<ReturnType<ProjectClient['getProject']>>;
 
@@ -70,6 +73,9 @@ function clientWithGetProject(
     }),
     getProject,
     saveProjectHomeDnaDraft: vi.fn<ProjectClient['saveProjectHomeDnaDraft']>(),
+    confirmProjectUnderstanding: vi.fn<
+      ProjectClient['confirmProjectUnderstanding']
+    >(),
   };
 }
 
@@ -143,6 +149,85 @@ describe('ProjectHomeDnaLoader', () => {
       'pathname',
       '/login',
     );
+  });
+
+  it('should reload the canonical confirmed snapshot without confirming again', async () => {
+    const confirmedProject = projectResponse();
+    confirmedProject.project.stage = 'UNDERSTANDING_REVIEW';
+    confirmedProject.project.optimisticVersion = 2;
+    confirmedProject.intake = {
+      ...confirmedProject.intake,
+      draft: {
+        householdSize: 'three_to_four',
+        routines: ['cook'],
+        priorities: ['shared_space', 'privacy', 'daylight'],
+        topPriorities: ['shared_space', 'privacy', 'daylight'],
+        priorityStatus: {
+          shared_space: 'MUST_KEEP',
+          privacy: 'FLEXIBLE',
+          daylight: 'UNKNOWN',
+        },
+        siteMode: 'unknown',
+        broadArea: 'Thành phố Thủ Đức',
+        floors: 'unknown',
+        budgetBand: 'unknown',
+      },
+      completion: {
+        family: 'COMPLETE',
+        lifestyle: 'COMPLETE',
+        priorities: 'COMPLETE',
+        site: 'COMPLETE',
+        review: 'COMPLETE',
+      },
+      resumePosition: {
+        stage: 'review',
+        prioritySubstep: 'CLASSIFY',
+        siteSubstep: 'DETAILS',
+        view: 'STAGE',
+        followupIndex: 0,
+      },
+      confirmedSnapshotId: '20000000-0000-4000-8000-000000000001',
+      optimisticVersion: 2,
+    };
+    confirmedProject.confirmedUnderstanding = {
+      snapshotId: '20000000-0000-4000-8000-000000000001',
+      schemaVersion: 1,
+      answers: {
+        householdSize: 'three_to_four',
+        spaceNeeds: [],
+        decisionMakers: [],
+        routines: ['cook'],
+        priorities: ['shared_space', 'privacy', 'daylight'],
+        topPriorities: ['shared_space', 'privacy', 'daylight'],
+        priorityStatus: {
+          shared_space: 'MUST_KEEP',
+          privacy: 'FLEXIBLE',
+          daylight: 'UNKNOWN',
+        },
+        siteMode: 'unknown',
+        broadArea: 'Thành phố Thủ Đức',
+        floors: 'unknown',
+        budgetBand: 'unknown',
+      },
+      projectStage: 'UNDERSTANDING_REVIEW',
+      optimisticVersion: 2,
+      confirmedAt: '2026-07-21T02:00:00.000Z',
+    };
+    const client = clientWithGetProject(
+      vi.fn().mockResolvedValue(confirmedProject),
+    );
+
+    render(
+      <ProjectHomeDnaLoader
+        client={client}
+        projectId="00000000-0000-4000-8000-000000000010"
+      />,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Home DNA đã được xác nhận' }),
+    ).toBeTruthy();
+    expect(client.confirmProjectUnderstanding).not.toHaveBeenCalled();
   });
 
   it.each([

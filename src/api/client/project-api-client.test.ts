@@ -359,6 +359,71 @@ describe('createApiClient saveProjectHomeDnaDraft', () => {
   });
 });
 
+describe('createApiClient confirmProjectUnderstanding', () => {
+  it('posts only the generated expected version with CSRF protection', async () => {
+    const confirmed = {
+      snapshotId: '20000000-0000-4000-8000-000000000001',
+      schemaVersion: 1,
+      answers: {
+        householdSize: 'three_to_four',
+        spaceNeeds: [],
+        decisionMakers: [],
+        routines: ['cook'],
+        priorities: ['shared_space', 'privacy', 'daylight'],
+        topPriorities: ['shared_space', 'privacy', 'daylight'],
+        priorityStatus: {
+          shared_space: 'MUST_KEEP',
+          privacy: 'FLEXIBLE',
+          daylight: 'UNKNOWN',
+        },
+        siteMode: 'unknown',
+        broadArea: 'Thành phố Thủ Đức',
+        floors: 'unknown',
+        budgetBand: 'unknown',
+      },
+      projectStage: 'UNDERSTANDING_REVIEW',
+      optimisticVersion: 2,
+      confirmedAt: '2026-07-21T02:00:00.000Z',
+    } as const;
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(sessionResponse())
+      .mockResolvedValueOnce(
+        Response.json(confirmed, {
+          status: 201,
+          headers: { 'X-Request-Id': 'server-home-dna-confirm' },
+        }),
+      );
+    const client = clientFor(fetcher);
+    const abortController = new AbortController();
+    await client.getSession();
+
+    await expect(
+      client.confirmProjectUnderstanding(
+        PROJECT_ID,
+        { expectedVersion: 1 },
+        { signal: abortController.signal },
+      ),
+    ).resolves.toEqual(confirmed);
+    expect(fetcher).toHaveBeenNthCalledWith(
+      2,
+      `http://localhost:4000/api/v1/projects/${PROJECT_ID}/confirm-understanding`,
+      {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': 'csrf-project-token',
+          'X-Request-Id': CLIENT_REQUEST_ID,
+        },
+        body: JSON.stringify({ expectedVersion: 1 }),
+        signal: abortController.signal,
+      },
+    );
+  });
+});
+
 describe('createApiClient listProjects', () => {
   it('uses generated query parameters, cookies, request ID, and AbortSignal', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(

@@ -10,7 +10,10 @@ import styles from "./project-home-dna-loader.module.css";
 
 type ProjectClient = Pick<
   ReturnType<typeof createApiClient>,
-  "getSession" | "getProject" | "saveProjectHomeDnaDraft"
+  | "getSession"
+  | "getProject"
+  | "saveProjectHomeDnaDraft"
+  | "confirmProjectUnderstanding"
 >;
 type ProjectReadModel = Awaited<ReturnType<ProjectClient["getProject"]>>;
 type LoadState =
@@ -42,7 +45,8 @@ export function ProjectHomeDnaLoader({
       .then((project) => {
         if (!isActive) return;
         setState(
-          project.project.stage === "HOME_DNA_DRAFT"
+          project.project.stage === "HOME_DNA_DRAFT" ||
+            project.project.stage === "UNDERSTANDING_REVIEW"
             ? { kind: "ready", project }
             : { kind: "error" },
         );
@@ -70,6 +74,7 @@ export function ProjectHomeDnaLoader({
         projectId={state.project.project.id}
         projectName={state.project.project.name}
         initialIntake={state.project.intake}
+        initialConfirmedUnderstanding={state.project.confirmedUnderstanding}
         client={client}
       />
     );

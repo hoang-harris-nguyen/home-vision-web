@@ -6,6 +6,8 @@ import { ApiRequestError, createApiClient } from './api-client';
 
 type CreateProjectBody =
   operations['createProjectV1']['requestBody']['content']['application/json'];
+type SaveHomeDnaBody =
+  operations['saveProjectHomeDnaDraftV1']['requestBody']['content']['application/json'];
 
 const { Client } = pg;
 const anonymousBaseUrl =
@@ -29,6 +31,21 @@ const projectInput: CreateProjectBody = {
     conceptBoundaryAccepted: true,
     policyVersion: 'privacy-v1.0',
   },
+};
+const completeHomeDnaDraft: SaveHomeDnaBody['draft'] = {
+  householdSize: 'three_to_four',
+  routines: ['cook'],
+  priorities: ['shared_space', 'privacy', 'daylight'],
+  topPriorities: ['shared_space', 'privacy', 'daylight'],
+  priorityStatus: {
+    shared_space: 'FLEXIBLE',
+    privacy: 'FLEXIBLE',
+    daylight: 'FLEXIBLE',
+  },
+  siteMode: 'known',
+  siteDimensions: 'unknown',
+  floors: 'unknown',
+  budgetBand: 'unknown',
 };
 
 function decodeUuid(value: string): Buffer {
@@ -185,6 +202,84 @@ describe.sequential('Phase 2 real project API', () => {
       items: [],
       pageInfo: { itemCount: 0, hasNextPage: false, nextCursor: null },
     });
+  });
+
+  it('persists, protects, and confirms one immutable Home DNA snapshot', async () => {
+    const saved = await ownerClient.saveProjectHomeDnaDraft(projectId, {
+      expectedVersion: 0,
+      draft: completeHomeDnaDraft,
+      resumePosition: {
+        stage: 'review',
+        prioritySubstep: 'CLASSIFY',
+        siteSubstep: 'DETAILS',
+        view: 'STAGE',
+        followupIndex: 0,
+      },
+    });
+    expect(saved).toMatchObject({
+      draft: completeHomeDnaDraft,
+      optimisticVersion: 1,
+      confirmedSnapshotId: null,
+    });
+
+    await expect(
+      ownerClient.saveProjectHomeDnaDraft(projectId, {
+        expectedVersion: 0,
+        draft: completeHomeDnaDraft,
+        resumePosition: saved.resumePosition,
+      }),
+    ).rejects.toMatchObject({
+      status: 409,
+      code: 'PROJECT_VERSION_CONFLICT',
+    } satisfies Partial<ApiRequestError>);
+    await expect(
+      otherOwnerClient.saveProjectHomeDnaDraft(projectId, {
+        expectedVersion: 0,
+        draft: completeHomeDnaDraft,
+        resumePosition: saved.resumePosition,
+      }),
+    ).rejects.toMatchObject({
+      status: 404,
+      code: 'RESOURCE_NOT_FOUND',
+    } satisfies Partial<ApiRequestError>);
+
+    const confirmed = await ownerClient.confirmProjectUnderstanding(projectId, {
+      expectedVersion: 1,
+    });
+    const replayed = await ownerClient.confirmProjectUnderstanding(projectId, {
+      expectedVersion: 1,
+    });
+    expect(replayed).toEqual(confirmed);
+    expect(confirmed).toMatchObject({
+      answers: completeHomeDnaDraft,
+      projectStage: 'UNDERSTANDING_REVIEW',
+      optimisticVersion: 2,
+      schemaVersion: 1,
+    });
+    await expect(
+      otherOwnerClient.confirmProjectUnderstanding(projectId, {
+        expectedVersion: 1,
+      }),
+    ).rejects.toMatchObject({
+      status: 404,
+      code: 'RESOURCE_NOT_FOUND',
+    } satisfies Partial<ApiRequestError>);
+
+    const reloaded = await ownerClient.getProject(projectId);
+    expect(reloaded).toMatchObject({
+      project: {
+        id: projectId,
+        stage: 'UNDERSTANDING_REVIEW',
+        optimisticVersion: 2,
+      },
+      intake: { confirmedSnapshotId: confirmed.snapshotId },
+      confirmedUnderstanding: confirmed,
+    });
+    const snapshotCount = await database.query<{ count: string }>(
+      'select count(*)::text as count from project_confirmed_understandings where project_id = $1',
+      [projectId],
+    );
+    expect(snapshotCount.rows[0].count).toBe('1');
   });
 
   it('keeps anonymous access fail-closed with correlated request IDs', async () => {

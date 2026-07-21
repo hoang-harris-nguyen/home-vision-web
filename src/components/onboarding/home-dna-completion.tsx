@@ -1,4 +1,4 @@
-import { viRuntimeCopy } from "@/i18n/locales/vi/runtime";
+import { homeDnaConfirmationCopy } from "@/i18n/locales/vi/home-dna";
 import Link from "next/link";
 import type { Ref } from "react";
 import type {
@@ -25,27 +25,27 @@ export function HomeDnaFollowupView({
   return (
     <section className={styles.followup}>
       <p className={styles.eyebrow}>
-        {viRuntimeCopy["components_onboarding_homeDnaCompletion.copy001"]}
+        {homeDnaConfirmationCopy.followupLabel}
         {index + 1}/{total}
       </p>
       <h1 id="home-dna-stage-title" ref={headingRef} tabIndex={-1}>
         {question.title}
       </h1>
       <p className={styles.followupReason}>
-        {viRuntimeCopy["components_onboarding_homeDnaCompletion.copy002"]}
+        {homeDnaConfirmationCopy.followupReason}
         {question.reason}
       </p>
       <p className={styles.followupNote}>
-        {viRuntimeCopy["components_onboarding_homeDnaCompletion.copy003"]}
+        {homeDnaConfirmationCopy.followupNote}
       </p>
       <div className={styles.actions}>
         <button className={styles.primaryAction} type="button" onClick={onNext}>
           {isLast
-            ? viRuntimeCopy["components_onboarding_homeDnaCompletion.copy004"]
-            : viRuntimeCopy["components_onboarding_homeDnaCompletion.copy005"]}
+            ? homeDnaConfirmationCopy.finishFollowups
+            : homeDnaConfirmationCopy.nextFollowup}
         </button>
         <button className={styles.textButton} type="button" onClick={onBack}>
-          {viRuntimeCopy["components_onboarding_homeDnaCompletion.copy006"]}
+          {homeDnaConfirmationCopy.backToReview}
         </button>
       </div>
     </section>
@@ -63,14 +63,14 @@ export function HomeDnaConfirmedView({
   return (
     <section className={styles.handoff} aria-labelledby="home-dna-stage-title">
       <p className={styles.eyebrow}>
-        {viRuntimeCopy["components_onboarding_homeDnaCompletion.copy007"]}
+        {homeDnaConfirmationCopy.confirmedEyebrow}
       </p>
       <h1 id="home-dna-stage-title" ref={headingRef} tabIndex={-1}>
-        {viRuntimeCopy["components_onboarding_homeDnaCompletion.copy008"]}
+        {homeDnaConfirmationCopy.confirmedTitle}
       </h1>
-      <p>{viRuntimeCopy["components_onboarding_homeDnaCompletion.copy009"]}</p>
+      <p>{homeDnaConfirmationCopy.confirmedBody}</p>
       <p className={styles.snapshotMeta}>
-        {viRuntimeCopy["components_onboarding_homeDnaCompletion.copy010"]}
+        {homeDnaConfirmationCopy.schemaLabel}
         {snapshot.schemaVersion}
       </p>
       <button
@@ -78,7 +78,7 @@ export function HomeDnaConfirmedView({
         type="button"
         onClick={onContinue}
       >
-        {viRuntimeCopy["components_onboarding_homeDnaCompletion.copy011"]}
+        {homeDnaConfirmationCopy.continueToBoundary}
       </button>
     </section>
   );
@@ -93,17 +93,17 @@ export function HomeDnaHandoff({
   return (
     <section className={styles.handoff} aria-labelledby="home-dna-stage-title">
       <p className={styles.eyebrow}>
-        {viRuntimeCopy["components_onboarding_homeDnaCompletion.copy012"]}
+        {homeDnaConfirmationCopy.boundaryEyebrow}
       </p>
       <h1 id="home-dna-stage-title" ref={headingRef} tabIndex={-1}>
-        {viRuntimeCopy["components_onboarding_homeDnaCompletion.copy013"]}
+        {homeDnaConfirmationCopy.boundaryTitle}
       </h1>
-      <p>{viRuntimeCopy["components_onboarding_homeDnaCompletion.copy014"]}</p>
+      <p>{homeDnaConfirmationCopy.boundaryBody}</p>
       <Link
         className={styles.primaryAction}
-        href={`/projects/${projectId}/analysis`}
+        href={`/projects/${projectId}`}
       >
-        {viRuntimeCopy["components_onboarding_homeDnaCompletion.copy015"]}
+        {homeDnaConfirmationCopy.projectOverview}
       </Link>
     </section>
   );

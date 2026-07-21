@@ -16,7 +16,7 @@ const PROJECT_PROPS = {
 } as const;
 type SaveClient = Pick<
   ReturnType<typeof createApiClient>,
-  "saveProjectHomeDnaDraft"
+  "saveProjectHomeDnaDraft" | "confirmProjectUnderstanding"
 >;
 
 const EMPTY_INTAKE: components["schemas"]["HomeDnaDraftStateDto"] = {
@@ -180,6 +180,7 @@ describe("HomeDnaFlow family and lifestyle stages", () => {
             resolveSave = resolve;
           }),
       ),
+      confirmProjectUnderstanding: vi.fn(),
     };
     render(
       <HomeDnaFlow
@@ -229,6 +230,7 @@ describe("HomeDnaFlow family and lifestyle stages", () => {
           code: "PROJECT_VERSION_CONFLICT",
         }),
       ),
+      confirmProjectUnderstanding: vi.fn(),
     };
     render(
       <HomeDnaFlow
@@ -534,14 +536,90 @@ describe("HomeDnaFlow review and conditional handoff", () => {
   });
 
   it("asks at most three reasoned follow-ups before the Flow 3 handoff", async () => {
-    await reachReviewWithUnknowns();
+    const answers: components["schemas"]["HomeDnaDraftDto"] = {
+      householdSize: "three_to_four",
+      routines: ["cook"],
+      priorities: ["shared_space", "privacy", "daylight"],
+      topPriorities: ["shared_space", "privacy", "daylight"],
+      priorityStatus: {
+        shared_space: "FLEXIBLE",
+        privacy: "FLEXIBLE",
+        daylight: "FLEXIBLE",
+      },
+      siteMode: "known",
+      siteDimensions: "unknown",
+      floors: "unknown",
+      budgetBand: "unknown",
+    };
+    const reviewIntake: components["schemas"]["HomeDnaDraftStateDto"] = {
+      draft: answers,
+      completion: {
+        family: "COMPLETE",
+        lifestyle: "COMPLETE",
+        priorities: "COMPLETE",
+        site: "COMPLETE",
+        review: "IN_PROGRESS",
+      },
+      resumePosition: {
+        stage: "review",
+        prioritySubstep: "CLASSIFY",
+        siteSubstep: "DETAILS",
+        view: "STAGE",
+        followupIndex: 0,
+      },
+      followups: [],
+      confirmedSnapshotId: null,
+      optimisticVersion: 1,
+      savedAt: "2026-07-21T01:00:00.000Z",
+    };
+    const snapshot: components["schemas"]["ConfirmedUnderstandingDto"] = {
+      snapshotId: "20000000-0000-4000-8000-000000000001",
+      schemaVersion: 1,
+      answers: {
+        householdSize: "three_to_four",
+        spaceNeeds: [],
+        decisionMakers: [],
+        routines: ["cook"],
+        priorities: ["shared_space", "privacy", "daylight"],
+        topPriorities: ["shared_space", "privacy", "daylight"],
+        priorityStatus: {
+          shared_space: "FLEXIBLE",
+          privacy: "FLEXIBLE",
+          daylight: "FLEXIBLE",
+        },
+        siteMode: "known",
+        siteDimensions: "unknown",
+        siteWidthM: null,
+        siteDepthM: null,
+        floors: "unknown",
+        budgetBand: "unknown",
+      },
+      projectStage: "UNDERSTANDING_REVIEW",
+      optimisticVersion: 2,
+      confirmedAt: "2026-07-21T02:00:00.000Z",
+    };
+    const client: SaveClient = {
+      saveProjectHomeDnaDraft: vi.fn(),
+      confirmProjectUnderstanding: vi.fn().mockResolvedValue(snapshot),
+    };
+    render(
+      <HomeDnaFlow
+        {...PROJECT_PROPS}
+        client={client}
+        initialIntake={reviewIntake}
+      />,
+    );
     fireEvent.click(
       screen.getByRole("button", {
-        name: "Đúng, dùng thông tin này để phân tích",
+        name: "Đúng, xác nhận thông tin này",
       }),
     );
 
-    expect(screen.getByText("Câu hỏi bổ sung · 1/3")).toBeTruthy();
+    expect(await screen.findByText("Câu hỏi bổ sung · 1/3")).toBeTruthy();
+    expect(client.confirmProjectUnderstanding).toHaveBeenCalledWith(
+      "demo-townhouse",
+      { expectedVersion: 1 },
+    );
     expect(screen.getByText(/^Vì sao hỏi:/)).toBeTruthy();
     await waitFor(() =>
       expect(document.activeElement).toBe(
@@ -555,25 +633,23 @@ describe("HomeDnaFlow review and conditional handoff", () => {
     fireEvent.click(screen.getByRole("button", { name: "Câu tiếp theo" }));
     expect(screen.getByText("Câu hỏi bổ sung · 3/3")).toBeTruthy();
     fireEvent.click(
-      screen.getByRole("button", { name: "Sẵn sàng phân tích" }),
+      screen.getByRole("button", { name: "Hoàn tất kiểm tra" }),
     );
 
     const confirmedHeading = screen.getByRole("heading", {
-      name: "Bản xác nhận demo trong phiên đã sẵn sàng",
+      name: "Home DNA đã được xác nhận",
     });
     await waitFor(() => expect(document.activeElement).toBe(confirmedHeading));
-    expect(screen.getByText(/cục bộ và xác định/)).toBeTruthy();
-    expect(screen.getByText(/không phải xác nhận từ máy chủ/)).toBeTruthy();
     fireEvent.click(
-      screen.getByRole("button", { name: "Chuyển sang bước bàn giao" }),
+      screen.getByRole("button", { name: "Xem bước tiếp theo" }),
     );
 
     const handoffHeading = screen.getByRole("heading", {
-      name: "Sẵn sàng chuyển sang phân tích",
+      name: "Thông tin đã sẵn sàng cho Phase 4",
     });
     await waitFor(() => expect(document.activeElement).toBe(handoffHeading));
     expect(
-      screen.getByRole("link", { name: "Tiếp tục Flow 3" }).getAttribute("href"),
-    ).toBe("/projects/demo-townhouse/analysis");
+      screen.getByRole("link", { name: "Về tổng quan dự án" }).getAttribute("href"),
+    ).toBe("/projects/demo-townhouse");
   });
 });

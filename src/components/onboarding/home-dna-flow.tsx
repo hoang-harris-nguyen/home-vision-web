@@ -12,7 +12,11 @@ import { ApiRequestError, createApiClient } from "@/api/client/api-client";
 import type { components } from "@/api/generated/schema";
 import { ConceptBoundary } from "@/components/project-flow/concept-boundary";
 import { ProjectFlowShell } from "@/components/project-flow/project-flow-shell";
-import { homeDnaSaveCopy, stageNames } from "@/i18n/locales/vi/home-dna";
+import {
+  homeDnaConfirmationCopy,
+  homeDnaSaveCopy,
+  stageNames,
+} from "@/i18n/locales/vi/home-dna";
 import {
   HomeDnaConfirmedView,
   HomeDnaFollowupView,
@@ -24,7 +28,6 @@ import { HomeDnaSiteStage, type SiteSubstep } from "./home-dna-site-stage";
 import {
   buildHomeDnaSummary,
   buildConditionalFollowups,
-  createConfirmedHomeDnaSnapshot,
   validateHomeDnaStage,
   type HomeDnaAnswers,
   type ConfirmedHomeDnaSnapshot,
@@ -80,9 +83,10 @@ type HomeDnaFlowProps = {
   projectId: string;
   projectName: string;
   initialIntake?: components["schemas"]["HomeDnaDraftStateDto"];
+  initialConfirmedUnderstanding?: components["schemas"]["ConfirmedUnderstandingDto"] | null;
   client?: Pick<
     ReturnType<typeof createApiClient>,
-    "saveProjectHomeDnaDraft"
+    "saveProjectHomeDnaDraft" | "confirmProjectUnderstanding"
   >;
 };
 type FlowView = components["schemas"]["HomeDnaResumePositionDto"]["view"];
@@ -90,6 +94,7 @@ export function HomeDnaFlow({
   projectId,
   projectName,
   initialIntake,
+  initialConfirmedUnderstanding,
   client,
 }: HomeDnaFlowProps) {
   return (
@@ -98,6 +103,7 @@ export function HomeDnaFlow({
       projectId={projectId}
       projectName={projectName}
       initialIntake={initialIntake}
+      initialConfirmedUnderstanding={initialConfirmedUnderstanding}
       client={client}
     />
   );
@@ -106,14 +112,16 @@ function HomeDnaFlowSession({
   projectId,
   projectName,
   initialIntake,
+  initialConfirmedUnderstanding,
   client,
 }: {
   projectId: string;
   projectName: string;
   initialIntake?: components["schemas"]["HomeDnaDraftStateDto"];
+  initialConfirmedUnderstanding?: components["schemas"]["ConfirmedUnderstandingDto"] | null;
   client?: Pick<
     ReturnType<typeof createApiClient>,
-    "saveProjectHomeDnaDraft"
+    "saveProjectHomeDnaDraft" | "confirmProjectUnderstanding"
   >;
 }) {
   const initialResume = initialIntake?.resumePosition;
@@ -134,7 +142,9 @@ function HomeDnaFlowSession({
   const [siteSubstep, setSiteSubstep] = useState<SiteSubstep>(
     initialResume?.siteSubstep ?? "MODE",
   );
-  const [view, setView] = useState<FlowView>(initialResume?.view ?? "STAGE");
+  const [view, setView] = useState<FlowView>(
+    initialConfirmedUnderstanding ? "CONFIRMED" : (initialResume?.view ?? "STAGE"),
+  );
   const [followupIndex, setFollowupIndex] = useState(
     initialResume?.followupIndex ?? 0,
   );
@@ -146,7 +156,9 @@ function HomeDnaFlowSession({
   >("SAVED");
   const saveInFlightRef = useRef(false);
   const [confirmedSnapshot, setConfirmedSnapshot] =
-    useState<ConfirmedHomeDnaSnapshot | null>(null);
+    useState<ConfirmedHomeDnaSnapshot | null>(
+      initialConfirmedUnderstanding ?? null,
+    );
   const headingRef = useRef<HTMLHeadingElement>(null);
   const currentStage = stages[step];
   const copy =
@@ -266,9 +278,28 @@ function HomeDnaFlowSession({
       return;
     }
     if (currentStage === "review") {
-      setConfirmedSnapshot(createConfirmedHomeDnaSnapshot(answers));
-      setFollowupIndex(0);
-      setView(followups.length ? "FOLLOWUP" : "CONFIRMED");
+      if (!client || saveInFlightRef.current) return;
+      saveInFlightRef.current = true;
+      setSaveState("SAVING");
+      try {
+        const snapshot = await client.confirmProjectUnderstanding(projectId, {
+          expectedVersion: optimisticVersion,
+        });
+        setConfirmedSnapshot(snapshot);
+        setOptimisticVersion(snapshot.optimisticVersion);
+        setFollowupIndex(0);
+        setView(followups.length ? "FOLLOWUP" : "CONFIRMED");
+        setSaveState("SAVED");
+      } catch (value) {
+        setSaveState(
+          value instanceof ApiRequestError &&
+            value.code === "PROJECT_VERSION_CONFLICT"
+            ? "CONFLICT"
+            : "ERROR",
+        );
+      } finally {
+        saveInFlightRef.current = false;
+      }
       return;
     }
     const nextStep = Math.min(step + 1, stages.length - 1);
@@ -493,9 +524,7 @@ function HomeDnaFlowSession({
                           "components_onboarding_homeDnaFlow.copy044"
                         ]
                       : currentStage === "review"
-                        ? viRuntimeCopy[
-                            "components_onboarding_homeDnaFlow.copy045"
-                          ]
+                        ? homeDnaConfirmationCopy.confirmUnderstanding
                         : viRuntimeCopy[
                             "components_onboarding_homeDnaFlow.copy046"
                           ]}

@@ -24,7 +24,7 @@ const stageLabels: Record<ProjectStage, string> = {
 const resumeSegments: Record<ProjectStage, string> = {
   READINESS: "home-dna",
   HOME_DNA_DRAFT: "home-dna",
-  UNDERSTANDING_REVIEW: "review",
+  UNDERSTANDING_REVIEW: "home-dna",
   ANALYSIS_PENDING: "analysis",
   ANALYSIS_RUNNING: "analysis",
   LIGHT_RESULT_READY: "results",

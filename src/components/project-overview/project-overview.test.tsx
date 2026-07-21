@@ -100,6 +100,39 @@ describe("ProjectOverview", () => {
     );
   });
 
+  it("should reopen the confirmed Home DNA without exposing Phase 4 navigation", async () => {
+    const confirmed = projectResponse();
+    confirmed.project.stage = "UNDERSTANDING_REVIEW";
+    confirmed.project.optimisticVersion = 2;
+    confirmed.intake.completion = {
+      family: "COMPLETE",
+      lifestyle: "COMPLETE",
+      priorities: "COMPLETE",
+      site: "COMPLETE",
+      review: "COMPLETE",
+    };
+    confirmed.intake.optimisticVersion = 2;
+    const client: ProjectClient = {
+      getProject: vi.fn().mockResolvedValue(confirmed),
+    };
+
+    render(
+      <ProjectOverview
+        client={client}
+        projectId="00000000-0000-4000-8000-000000000010"
+      />,
+    );
+
+    expect(
+      await screen.findByRole("link", { name: "Xem Home DNA đã xác nhận" }),
+    ).toHaveProperty(
+      "pathname",
+      "/projects/00000000-0000-4000-8000-000000000010/home-dna",
+    );
+    expect(screen.getByText("5/5 phần đã bắt đầu")).toBeTruthy();
+    expect(screen.queryByRole("link", { name: /phân tích/i })).toBeNull();
+  });
+
   it("uses the same safe state for missing and cross-owner projects", async () => {
     render(<ProjectOverview client={rejectingClient(404)} projectId="hidden-id" />);
 

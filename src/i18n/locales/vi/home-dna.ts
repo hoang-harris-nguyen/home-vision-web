@@ -127,3 +127,26 @@ export const homeDnaSaveCopy = {
   projectOverview: "Tổng quan dự án",
   continueLater: "Tiếp tục sau",
 } as const;
+
+export const homeDnaConfirmationCopy = {
+  confirmUnderstanding: "Đúng, xác nhận thông tin này",
+  followupLabel: "Câu hỏi bổ sung · ",
+  followupReason: "Vì sao hỏi: ",
+  followupNote:
+    "Điểm này được giữ là “Chưa biết” trong bản xác nhận; hệ thống không tự suy đoán.",
+  finishFollowups: "Hoàn tất kiểm tra",
+  nextFollowup: "Câu tiếp theo",
+  backToReview: "Quay lại kiểm tra",
+  confirmedEyebrow: "Home DNA · Đã xác nhận",
+  confirmedTitle: "Home DNA đã được xác nhận",
+  confirmedBody:
+    "Bản xác nhận này đã được lưu vào dự án và sẽ là đầu vào bất biến cho bước tiếp theo.",
+  schemaLabel: "Schema ",
+  continueToBoundary: "Xem bước tiếp theo",
+  boundaryEyebrow: "Phase 3 · Hoàn tất",
+  boundaryTitle: "Thông tin đã sẵn sàng cho Phase 4",
+  boundaryBody:
+    "Phân tích chưa được bắt đầu. Bạn có thể quay lại tổng quan dự án; Phase 4 sẽ được triển khai riêng.",
+  projectOverview: "Về tổng quan dự án",
+  reopenConfirmed: "Xem Home DNA đã xác nhận",
+} as const;

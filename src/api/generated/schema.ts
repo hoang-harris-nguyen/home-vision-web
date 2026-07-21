@@ -2625,17 +2625,6 @@ export interface operations {
                     };
                 };
             };
-            /** @description Interface exists but application logic is not implemented. */
-            501: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
         };
     };
     startProjectAnalysisV1: {

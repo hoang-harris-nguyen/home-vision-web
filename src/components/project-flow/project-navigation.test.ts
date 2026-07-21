@@ -10,7 +10,7 @@ describe("project navigation", () => {
   const cases = [
     ["READINESS", "home-dna", 0, "Đang xác định mức phù hợp"],
     ["HOME_DNA_DRAFT", "home-dna", 0, "Đang làm Home DNA"],
-    ["UNDERSTANDING_REVIEW", "review", 1, "Đang xem lại cách hiểu"],
+    ["UNDERSTANDING_REVIEW", "home-dna", 1, "Đang xem lại cách hiểu"],
     ["ANALYSIS_PENDING", "analysis", 2, "Chờ phân tích"],
     ["ANALYSIS_RUNNING", "analysis", 2, "Đang phân tích"],
     ["LIGHT_RESULT_READY", "results", 2, "Có kết quả đầu tiên"],
