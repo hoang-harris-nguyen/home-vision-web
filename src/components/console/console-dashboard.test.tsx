@@ -1,10 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { ApiRequestError } from '@/api/client/api-client';
-import {
-  ConsoleDashboard,
-  projectResumePath,
-} from './console-dashboard';
+import { ConsoleDashboard } from './console-dashboard';
 
 const session = {
   account: {
@@ -117,17 +114,5 @@ describe('ConsoleDashboard', () => {
       { limit: 20, cursor: 'next-cursor' },
       expect.any(Object),
     );
-  });
-});
-
-describe('projectResumePath', () => {
-  it.each([
-    ['HOME_DNA_DRAFT', 'home-dna'],
-    ['ANALYSIS_RUNNING', 'analysis'],
-    ['LIGHT_RESULT_READY', 'results'],
-    ['CHANGE_PREVIEW', 'changes'],
-    ['PAUSED', 'review'],
-  ] as const)('maps %s to its canonical console destination', (stage, segment) => {
-    expect(projectResumePath('project-id', stage)).toBe(`/projects/project-id/${segment}`);
   });
 });

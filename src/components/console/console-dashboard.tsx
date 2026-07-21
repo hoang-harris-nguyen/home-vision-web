@@ -4,6 +4,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ApiRequestError, createApiClient } from "@/api/client/api-client";
 import { browserApiClient } from "@/api/client/browser-api-client";
+import {
+  projectResumePath,
+  projectStageLabel,
+} from "@/components/project-flow/project-navigation";
 import styles from "./console-dashboard.module.css";
 
 type ConsoleClient = Pick<
@@ -13,29 +17,11 @@ type ConsoleClient = Pick<
 type Session = Awaited<ReturnType<ConsoleClient["getSession"]>>;
 type ProjectPage = Awaited<ReturnType<ConsoleClient["listProjects"]>>;
 type ProjectSummary = ProjectPage["items"][number];
-type ProjectStage = ProjectSummary["stage"];
 type ConsoleState =
   | { status: "loading" }
   | { status: "anonymous" }
   | { status: "error" }
   | { status: "ready"; session: Session; page: ProjectPage };
-
-const stageLabels: Record<ProjectStage, string> = {
-  READINESS: "Đang xác định mức phù hợp",
-  HOME_DNA_DRAFT: "Đang làm Home DNA",
-  UNDERSTANDING_REVIEW: "Đang xem lại cách hiểu",
-  ANALYSIS_PENDING: "Chờ phân tích",
-  ANALYSIS_RUNNING: "Đang phân tích",
-  LIGHT_RESULT_READY: "Có kết quả đầu tiên",
-  OVERALL_CONFIRMED: "Đã xác nhận phương án",
-  CHANGE_DRAFT: "Đang mô tả thay đổi",
-  CHANGE_PREVIEW: "Có thay đổi chờ duyệt",
-  VERSION_GENERATING: "Đang tạo phiên bản mới",
-  VERSION_READY: "Có phiên bản mới",
-  PRIVATE_REVIEW: "Đang nhận góp ý riêng",
-  COMPLETED: "Đã hoàn thành",
-  PAUSED: "Đang tạm dừng",
-};
 
 const homeTypeLabels: Record<ProjectSummary["homeType"], string> = {
   townhouse: "Nhà phố",
@@ -44,27 +30,6 @@ const homeTypeLabels: Record<ProjectSummary["homeType"], string> = {
   renovation: "Cải tạo",
   other: "Loại nhà khác",
 };
-
-const resumeSegments: Record<ProjectStage, string> = {
-  READINESS: "home-dna",
-  HOME_DNA_DRAFT: "home-dna",
-  UNDERSTANDING_REVIEW: "review",
-  ANALYSIS_PENDING: "analysis",
-  ANALYSIS_RUNNING: "analysis",
-  LIGHT_RESULT_READY: "results",
-  OVERALL_CONFIRMED: "review",
-  CHANGE_DRAFT: "changes",
-  CHANGE_PREVIEW: "changes",
-  VERSION_GENERATING: "versions",
-  VERSION_READY: "versions",
-  PRIVATE_REVIEW: "review",
-  COMPLETED: "results",
-  PAUSED: "review",
-};
-
-export function projectResumePath(projectId: string, stage: ProjectStage): string {
-  return `/projects/${encodeURIComponent(projectId)}/${resumeSegments[stage]}`;
-}
 
 export function ConsoleDashboard({
   client = browserApiClient,
@@ -237,7 +202,7 @@ function ProjectList({
                 <h3>{project.name}</h3>
               </div>
               <div className={styles.projectMeta}>
-                <span>{stageLabels[project.stage]}</span>
+                <span>{projectStageLabel(project.stage)}</span>
                 <small>Cập nhật {formatDate(project.updatedAt)}</small>
               </div>
               <Link
