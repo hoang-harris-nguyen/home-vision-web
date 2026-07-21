@@ -1,0 +1,127 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ApiRequestError, createApiClient } from "@/api/client/api-client";
+import { ProjectOverview } from "./project-overview";
+
+type ProjectClient = Pick<ReturnType<typeof createApiClient>, "getProject">;
+type ProjectReadModel = Awaited<ReturnType<ProjectClient["getProject"]>>;
+
+function projectResponse(): ProjectReadModel {
+  return {
+    project: {
+      id: "00000000-0000-4000-8000-000000000010",
+      name: "Nhà của An",
+      homeType: "townhouse",
+      stage: "HOME_DNA_DRAFT",
+      optimisticVersion: 0,
+      currentProjectVersionId: null,
+      createdAt: "2026-07-20T00:00:00.000Z",
+      updatedAt: "2026-07-21T00:00:00.000Z",
+    },
+    permissions: { canEdit: true, canGenerate: false, canInvite: false },
+    intake: {
+      draft: {},
+      completion: {
+        family: "IN_PROGRESS",
+        lifestyle: "NOT_STARTED",
+        priorities: "NOT_STARTED",
+        site: "NOT_STARTED",
+        review: "NOT_STARTED",
+      },
+      resumePosition: {
+        stage: "family",
+        prioritySubstep: "SELECT",
+        siteSubstep: "MODE",
+        view: "STAGE",
+        followupIndex: 0,
+      },
+      followups: [],
+      confirmedSnapshotId: null,
+      optimisticVersion: 0,
+      savedAt: "2026-07-21T00:00:00.000Z",
+    },
+    activeJob: null,
+    result: null,
+    activeChangeProposal: null,
+    pausedResumeTarget: null,
+    versions: [],
+    entitlement: { successfulChangesRemaining: null },
+    privateReview: null,
+  } as ProjectReadModel;
+}
+
+function rejectingClient(status: number): ProjectClient {
+  return {
+    getProject: vi.fn().mockRejectedValue(
+      new ApiRequestError(status, "Safe error", {
+        requestId: "overview-request",
+      }),
+    ),
+  };
+}
+
+describe("ProjectOverview", () => {
+  afterEach(cleanup);
+
+  it("shows canonical progress and exactly one safe next action", async () => {
+    const client: ProjectClient = {
+      getProject: vi.fn().mockResolvedValue(projectResponse()),
+    };
+
+    render(
+      <ProjectOverview
+        client={client}
+        projectId="00000000-0000-4000-8000-000000000010"
+      />,
+    );
+
+    expect(
+      await screen.findByRole("heading", { name: "Nhà của An" }),
+    ).toBeTruthy();
+    expect(screen.getByText("Đang làm Home DNA")).toBeTruthy();
+    expect(screen.getByText("1/5 phần đã bắt đầu")).toBeTruthy();
+    expect(screen.getByText("Chưa có phiên bản")).toBeTruthy();
+    expect(screen.getByText("Chưa mở review")).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Tiếp tục Home DNA" }).getAttribute("href"),
+    ).toBe("/projects/00000000-0000-4000-8000-000000000010/home-dna");
+    expect(screen.getAllByText("Chưa đến bước này").length).toBeGreaterThan(0);
+  });
+
+  it("fails closed for an expired session", async () => {
+    render(<ProjectOverview client={rejectingClient(401)} projectId="project-id" />);
+
+    expect(
+      await screen.findByRole("heading", { name: "Cần đăng nhập để mở dự án" }),
+    ).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Đăng nhập" }).getAttribute("href")).toBe(
+      "/login",
+    );
+  });
+
+  it("uses the same safe state for missing and cross-owner projects", async () => {
+    render(<ProjectOverview client={rejectingClient(404)} projectId="hidden-id" />);
+
+    expect(
+      await screen.findByRole("heading", { name: "Không tìm thấy dự án" }),
+    ).toBeTruthy();
+    expect(screen.queryByText("Nhà của An")).toBeNull();
+  });
+
+  it("retries unexpected failures without replacing the project identity", async () => {
+    const client: ProjectClient = {
+      getProject: vi
+        .fn()
+        .mockRejectedValueOnce(new TypeError("Network unavailable"))
+        .mockResolvedValueOnce(projectResponse()),
+    };
+    render(<ProjectOverview client={client} projectId="project-id" />);
+    const retry = await screen.findByRole("button", { name: "Thử lại" });
+
+    fireEvent.click(retry);
+
+    expect(
+      await screen.findByRole("heading", { name: "Nhà của An" }),
+    ).toBeTruthy();
+  });
+});

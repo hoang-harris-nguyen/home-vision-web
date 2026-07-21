@@ -49,7 +49,7 @@ describe('ConsoleDashboard', () => {
     expect(await screen.findByRole('heading', { name: 'Xin chào, An' })).toBeTruthy();
     expect(screen.getByText('Nhà của An')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Tiếp tục Nhà của An' }).getAttribute('href')).toBe(
-      '/projects/00000000-0000-4000-8000-000000000010/home-dna',
+      '/projects/00000000-0000-4000-8000-000000000010',
     );
     expect(screen.getByText('Free Explorer')).toBeTruthy();
     expect(screen.getByText('Clarity')).toBeTruthy();

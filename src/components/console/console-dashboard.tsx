@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { ApiRequestError, createApiClient } from "@/api/client/api-client";
 import { browserApiClient } from "@/api/client/browser-api-client";
 import {
-  projectResumePath,
   projectStageLabel,
 } from "@/components/project-flow/project-navigation";
 import styles from "./console-dashboard.module.css";
@@ -206,7 +205,7 @@ function ProjectList({
                 <small>Cập nhật {formatDate(project.updatedAt)}</small>
               </div>
               <Link
-                href={projectResumePath(project.id, project.stage)}
+                href={`/projects/${encodeURIComponent(project.id)}`}
                 aria-label={`Tiếp tục ${project.name}`}
               >
                 Tiếp tục <span aria-hidden="true">↗</span>
