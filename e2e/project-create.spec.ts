@@ -30,7 +30,28 @@ function projectReadModel() {
       updatedAt: "2026-07-20T00:00:00.000Z",
     },
     permissions: { canEdit: true, canGenerate: false, canInvite: false },
-    intake: {},
+    intake: {
+      draft: {},
+      completion: {
+        family: "NOT_STARTED",
+        lifestyle: "NOT_STARTED",
+        priorities: "NOT_STARTED",
+        site: "NOT_STARTED",
+        review: "NOT_STARTED",
+      },
+      resumePosition: {
+        stage: "family",
+        prioritySubstep: "SELECT",
+        siteSubstep: "MODE",
+        view: "STAGE",
+        followupIndex: 0,
+      },
+      followups: [],
+      confirmedSnapshotId: null,
+      optimisticVersion: 0,
+      savedAt: "2026-07-20T00:00:00.000Z",
+    },
+    confirmedUnderstanding: null,
     activeJob: null,
     result: null,
     activeChangeProposal: null,
@@ -156,8 +177,39 @@ for (const [scenario, status, code, title] of [
         consoleProblems.push(message.text());
       }
     });
-    await page.route("**/api/v1/projects/**", async (route) => {
+    await page.route("**/api/v1/**", async (route) => {
       if (await fulfillPreflight(route)) return;
+      if (route.request().url().endsWith("/auth/session")) {
+        if (status === 401) {
+          await route.fulfill({
+            status,
+            headers: corsHeaders,
+            json: {
+              error: {
+                code,
+                message: "Safe API message",
+                requestId: "e2e-project-request",
+              },
+            },
+          });
+          return;
+        }
+        await route.fulfill({
+          status: 200,
+          headers: corsHeaders,
+          json: {
+            account: {
+              id: "00000000-0000-4000-8000-000000000001",
+              email: "owner@example.com",
+              displayName: "Owner Example",
+              status: "ACTIVE",
+            },
+            expiresAt: "2026-07-24T00:00:00.000Z",
+            csrfToken: "csrf-project-token",
+          },
+        });
+        return;
+      }
       await route.fulfill({
         status,
         headers: corsHeaders,
