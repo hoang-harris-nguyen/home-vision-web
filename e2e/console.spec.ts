@@ -115,9 +115,14 @@ test('manages real project navigation without exposing payment actions', async (
     await route.abort();
   });
 
-  await page.goto('/console');
+  await page.goto('/');
 
   await expect(page.getByRole('heading', { name: 'Xin chào, An' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Home Vision' })).toHaveAttribute(
+    'src',
+    /home-vision-logo-horizontal\.svg/,
+  );
+  await expect(page.getByRole('link', { name: 'Tổng quan' })).toHaveAttribute('href', '/');
   await expect(page.getByText('Nhà của An')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Đăng xuất' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Sắp mở' })).toBeDisabled();
@@ -149,13 +154,14 @@ test('manages real project navigation without exposing payment actions', async (
 
   await page.goto('/console');
   await expect(page.getByRole('heading', { name: 'Xin chào, An' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Home Vision' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Đăng xuất' })).toBeVisible();
   await expectNoHorizontalOverflow(page);
   expect(paymentRequests).toEqual([]);
   expect(consoleProblems).toEqual([]);
 });
 
-test('shows the safe login path when the session expires', async ({ page }) => {
+test('routes guests from landing to console and defers login until an authorized action', async ({ page }) => {
   await page.route('**/api/v1/auth/session', async (route) => {
     await route.fulfill({
       status: 401,
@@ -170,8 +176,17 @@ test('shows the safe login path when the session expires', async ({ page }) => {
     });
   });
 
-  await page.goto('/console');
+  await page.goto('/');
 
-  await expect(page.getByRole('heading', { name: 'Phiên đăng nhập đã hết hạn' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Đăng nhập lại' })).toHaveAttribute('href', '/login');
+  const start = page.getByRole('link', { name: /Bắt đầu/ }).first();
+  await expect(start).toHaveAttribute('href', '/console');
+  await start.click();
+  await expect(page).toHaveURL('/console');
+  await expect(page.getByRole('heading', { name: 'Console dự án' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Tạo dự án mới' })).toHaveAttribute(
+    'href',
+    '/login',
+  );
+  await expect(page.getByRole('link', { name: 'Đăng nhập' })).toHaveAttribute('href', '/login');
+  await expectNoHorizontalOverflow(page);
 });

@@ -9,9 +9,11 @@ import { AppearanceControls } from "@/components/ui/appearance-controls";
 export function MarketingHeader({
   locale,
   copy,
+  entryHref,
 }: {
   locale: Locale;
   copy: MarketingCopy;
+  entryHref?: string;
 }) {
   const homeHref = locale === "en" ? "/en" : "/";
 
@@ -45,7 +47,7 @@ export function MarketingHeader({
         </Link>
         <Link
           className={styles.headerCta}
-          href={readinessPath(locale)}
+          href={entryHref ?? readinessPath(locale)}
           prefetch={false}
         >
           {copy.nav.cta}

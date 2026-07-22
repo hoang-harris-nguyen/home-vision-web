@@ -47,7 +47,7 @@ async function revealForm(client: ProjectClient) {
 describe('ProjectCreateForm', () => {
   afterEach(cleanup);
 
-  it('keeps the registration handoff when no authenticated session exists', async () => {
+  it('sends project creation to login when no authenticated session exists', async () => {
     const client: ProjectClient = {
       getSession: vi.fn().mockRejectedValue(
         new ApiRequestError(401, 'Authentication required', {
@@ -69,7 +69,7 @@ describe('ProjectCreateForm', () => {
 
     expect(
       screen.getByRole('link', { name: 'Bắt đầu làm rõ nhu cầu' }),
-    ).toHaveProperty('pathname', '/register');
+    ).toHaveProperty('pathname', '/login');
     await waitFor(() => expect(client.getSession).toHaveBeenCalledOnce());
   });
 

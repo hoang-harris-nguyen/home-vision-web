@@ -116,7 +116,7 @@ export function ProjectCreateForm({
 
   if (sessionState !== "authenticated") {
     return (
-      <Link className={styles.primaryAction} href="/register">
+      <Link className={styles.primaryAction} href="/login">
         {copy.register}
       </Link>
     );

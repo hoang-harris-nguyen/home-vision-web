@@ -8,9 +8,11 @@ import { readinessPath } from "@/lib/i18n";
 export function HeroSection({
   locale,
   copy,
+  entryHref,
 }: {
   locale: Locale;
   copy: MarketingCopy;
+  entryHref?: string;
 }) {
   return (
     <section className={styles.hero} aria-labelledby="hero-title">
@@ -22,7 +24,7 @@ export function HeroSection({
           <div className={styles.heroActions}>
             <Link
               className={styles.primaryButton}
-              href={readinessPath(locale)}
+              href={entryHref ?? readinessPath(locale)}
               prefetch={false}
             >
               {copy.nav.cta}

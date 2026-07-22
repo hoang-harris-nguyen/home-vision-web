@@ -7,6 +7,7 @@ import { browserApiClient } from "@/api/client/browser-api-client";
 import {
   projectStageLabel,
 } from "@/components/project-flow/project-navigation";
+import { ConsoleBrand } from "./console-brand";
 import { ConsoleShell } from "./console-shell";
 import styles from "./console-dashboard.module.css";
 
@@ -34,9 +35,13 @@ const homeTypeLabels: Record<ProjectSummary["homeType"], string> = {
 export function ConsoleDashboard({
   client = browserApiClient,
   onSignedOut = () => window.location.assign("/"),
+  anonymousFallback,
+  allowGuest = false,
 }: {
   client?: ConsoleClient;
   onSignedOut?: () => void;
+  anonymousFallback?: React.ReactNode;
+  allowGuest?: boolean;
 }) {
   const [state, setState] = useState<ConsoleState>({ status: "loading" });
   const [loadingMore, setLoadingMore] = useState(false);
@@ -105,6 +110,8 @@ export function ConsoleDashboard({
 
   if (state.status === "loading") return <ConsoleLoading />;
   if (state.status === "anonymous") {
+    if (anonymousFallback) return anonymousFallback;
+    if (allowGuest) return <GuestConsole />;
     return (
       <ConsoleMessage
         title="Phiên đăng nhập đã hết hạn"
@@ -161,12 +168,14 @@ function ProjectList({
   loadingMore,
   pageError,
   onLoadMore,
+  createHref = "/get-started",
 }: {
   projects: ProjectSummary[];
   hasNextPage: boolean;
   loadingMore: boolean;
   pageError: boolean;
   onLoadMore: () => void;
+  createHref?: string;
 }) {
   return (
     <section className={styles.section} id="projects" aria-labelledby="projects-title">
@@ -182,7 +191,7 @@ function ProjectList({
           <p className={styles.emptyMark} aria-hidden="true">⌂</p>
           <h3>Chưa có dự án nào</h3>
           <p>Bắt đầu bằng vài câu hỏi ngắn để xác định dự án có phù hợp hay không.</p>
-          <Link className={styles.secondaryAction} href="/get-started">
+          <Link className={styles.secondaryAction} href={createHref}>
             Bắt đầu dự án đầu tiên
           </Link>
         </div>
@@ -215,6 +224,32 @@ function ProjectList({
         </button>
       ) : null}
     </section>
+  );
+}
+
+function GuestConsole() {
+  return (
+    <ConsoleShell activePage="overview">
+      <header className={styles.pageHeader}>
+        <div>
+          <p className={styles.eyebrow}>CONSOLE / TỔNG QUAN</p>
+          <h1>Console dự án</h1>
+          <p>Khám phá không gian làm việc. Đăng nhập khi bạn muốn tạo và lưu dự án.</p>
+        </div>
+        <Link className={styles.primaryAction} href="/login">
+          Tạo dự án mới
+        </Link>
+      </header>
+      <ProjectList
+        projects={[]}
+        hasNextPage={false}
+        loadingMore={false}
+        pageError={false}
+        onLoadMore={() => undefined}
+        createHref="/login"
+      />
+      <MembershipPanel />
+    </ConsoleShell>
   );
 }
 
@@ -269,7 +304,7 @@ function ConsoleLoading() {
 function ConsoleMessage({ title, body, action }: { title: string; body: string; action: React.ReactNode }) {
   return (
     <main className={styles.message}>
-      <Link className={styles.brand} href="/"><span aria-hidden="true">HV</span><strong>HOME VISION</strong></Link>
+      <ConsoleBrand />
       <p className={styles.eyebrow}>CONSOLE</p>
       <h1>{title}</h1>
       <p>{body}</p>

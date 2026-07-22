@@ -19,22 +19,13 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
   width: fit-content;
   text-decoration: none;
-  letter-spacing: 0.08em;
-  font-size: 0.78rem;
 }
 
-.brand span {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  aspect-ratio: 1;
-  border: 1px solid var(--ink);
-  font-family: var(--font-newsreader), serif;
-  font-size: 1rem;
-  letter-spacing: -0.04em;
+.brandLogo {
+  width: 9rem;
+  height: auto;
 }
 
 .sidebar nav {
@@ -76,6 +67,13 @@
   color: var(--muted);
   text-decoration: underline;
   cursor: pointer;
+}
+
+.loginAction {
+  width: fit-content;
+  margin-top: 0.75rem;
+  color: var(--muted);
+  text-decoration: underline;
 }
 
 .logoutError {
@@ -277,6 +275,7 @@
   }
   .account span { display: none; }
   .account button { margin-top: 0; }
+  .loginAction { justify-self: end; margin-top: 0; }
   .logoutError { justify-items: end; }
   .main { padding: 2rem 1rem 4rem; }
   .pageHeader { display: grid; padding-bottom: 2rem; }

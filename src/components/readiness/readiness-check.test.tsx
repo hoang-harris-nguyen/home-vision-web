@@ -59,7 +59,7 @@ describe("ReadinessCheck", () => {
     ).toHaveProperty("pathname", "/");
     expect(
       screen.getByRole("link", { name: "Bắt đầu làm rõ nhu cầu" }),
-    ).toHaveProperty("pathname", "/register");
+    ).toHaveProperty("pathname", "/login");
     const resultSummary = screen.getByText("Dự án").closest("dl")?.textContent;
     expect(resultSummary?.includes("Nhà phố")).toBe(true);
     expect(resultSummary?.includes("Đang tìm hiểu về ngôi nhà")).toBe(true);

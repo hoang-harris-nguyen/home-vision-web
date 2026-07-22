@@ -8,9 +8,11 @@ import { readinessPath } from "@/lib/i18n";
 export function FinalCtaSection({
   locale,
   copy,
+  entryHref,
 }: {
   locale: Locale;
   copy: MarketingCopy;
+  entryHref?: string;
 }) {
   const homeHref = locale === "en" ? "/en" : "/";
 
@@ -23,7 +25,7 @@ export function FinalCtaSection({
             <div>
               <Link
                 className={styles.closingButton}
-                href={readinessPath(locale)}
+                href={entryHref ?? readinessPath(locale)}
                 prefetch={false}
               >
                 {copy.nav.cta}

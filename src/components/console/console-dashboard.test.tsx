@@ -49,6 +49,11 @@ describe('ConsoleDashboard', () => {
     render(<ConsoleDashboard client={client} />);
 
     expect(await screen.findByRole('heading', { name: 'Xin chào, An' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Home Vision' }).getAttribute('src')).toContain(
+      '/brand/home-vision-logo-horizontal.svg',
+    );
+    expect(screen.getByRole('link', { name: 'Tổng quan' }).getAttribute('href')).toBe('/');
+    expect(screen.getByRole('link', { name: 'Dự án' }).getAttribute('href')).toBe('/#projects');
     expect(screen.getByText('Nhà của An')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Tiếp tục Nhà của An' }).getAttribute('href')).toBe(
       '/projects/00000000-0000-4000-8000-000000000010',
@@ -75,7 +80,7 @@ describe('ConsoleDashboard', () => {
     );
   });
 
-  it('offers login without exposing console data when the session is unavailable', async () => {
+  it('renders the supplied landing fallback when the homepage session is unavailable', async () => {
     const client = {
       getSession: vi.fn().mockRejectedValue(
         new ApiRequestError(401, 'Authentication required', {
@@ -87,10 +92,37 @@ describe('ConsoleDashboard', () => {
       endSession: vi.fn(),
     };
 
-    render(<ConsoleDashboard client={client} />);
+    render(
+      <ConsoleDashboard
+        client={client}
+        anonymousFallback={<h1>Landing Home Vision</h1>}
+      />,
+    );
 
-    expect(await screen.findByText('Phiên đăng nhập đã hết hạn')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Đăng nhập lại' }).getAttribute('href')).toBe('/login');
+    expect(await screen.findByRole('heading', { name: 'Landing Home Vision' })).toBeTruthy();
+    expect(client.listProjects).not.toHaveBeenCalled();
+  });
+
+  it('lets guests view the console but sends authorized actions to login', async () => {
+    const client = {
+      getSession: vi.fn().mockRejectedValue(
+        new ApiRequestError(401, 'Authentication required', {
+          code: 'AUTHENTICATION_REQUIRED',
+          requestId: 'guest-console-request',
+        }),
+      ),
+      listProjects: vi.fn(),
+      endSession: vi.fn(),
+    };
+
+    render(<ConsoleDashboard client={client} allowGuest />);
+
+    expect(await screen.findByRole('heading', { name: 'Console dự án' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Tạo dự án mới' }).getAttribute('href')).toBe('/login');
+    expect(
+      screen.getByRole('link', { name: 'Bắt đầu dự án đầu tiên' }).getAttribute('href'),
+    ).toBe('/login');
+    expect(screen.getByRole('link', { name: 'Đăng nhập' }).getAttribute('href')).toBe('/login');
     expect(client.listProjects).not.toHaveBeenCalled();
   });
 
