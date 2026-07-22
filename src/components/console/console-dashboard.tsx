@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ApiRequestError, createApiClient } from "@/api/client/api-client";
 import { browserApiClient } from "@/api/client/browser-api-client";
+import { viConsoleCopy } from "@/i18n/locales/vi/console";
 import {
   projectStageLabel,
 } from "@/components/project-flow/project-navigation";
@@ -24,13 +25,8 @@ type ConsoleState =
   | { status: "error" }
   | { status: "ready"; session: Session; page: ProjectPage };
 
-const homeTypeLabels: Record<ProjectSummary["homeType"], string> = {
-  townhouse: "Nhà phố",
-  villa: "Biệt thự",
-  apartment: "Căn hộ",
-  renovation: "Cải tạo",
-  other: "Loại nhà khác",
-};
+const copy = viConsoleCopy.dashboard;
+const homeTypeLabels = copy.homeTypes satisfies Record<ProjectSummary["homeType"], string>;
 
 export function ConsoleDashboard({
   client = browserApiClient,
@@ -114,18 +110,18 @@ export function ConsoleDashboard({
     if (allowGuest) return <GuestConsole />;
     return (
       <ConsoleMessage
-        title="Phiên đăng nhập đã hết hạn"
-        body="Đăng nhập lại để xem các dự án của bạn."
-        action={<Link href="/login">Đăng nhập lại</Link>}
+        title={copy.anonymousTitle}
+        body={copy.anonymousBody}
+        action={<Link href="/login">{copy.signInAgain}</Link>}
       />
     );
   }
   if (state.status === "error") {
     return (
       <ConsoleMessage
-        title="Chưa thể mở console"
-        body="Dữ liệu của bạn vẫn an toàn. Vui lòng tải lại trang sau ít phút."
-        action={<button onClick={() => window.location.reload()}>Tải lại</button>}
+        title={copy.errorTitle}
+        body={copy.errorBody}
+        action={<button onClick={() => window.location.reload()}>{copy.reload}</button>}
       />
     );
   }
@@ -141,12 +137,12 @@ export function ConsoleDashboard({
     >
         <header className={styles.pageHeader}>
           <div>
-            <p className={styles.eyebrow}>CONSOLE / TỔNG QUAN</p>
-            <h1>Xin chào, {displayName}</h1>
-            <p>Tiếp tục nơi gia đình bạn đã dừng lại.</p>
+            <p className={styles.eyebrow}>{copy.eyebrow}</p>
+            <h1>{copy.greeting(displayName)}</h1>
+            <p>{copy.welcomeBack}</p>
           </div>
           <Link className={styles.primaryAction} href="/get-started">
-            Tạo dự án mới
+            {copy.createProject}
           </Link>
         </header>
 
@@ -182,17 +178,17 @@ function ProjectList({
       <div className={styles.sectionHeading}>
         <div>
           <p className={styles.index}>01</p>
-          <h2 id="projects-title">Dự án của bạn</h2>
+          <h2 id="projects-title">{copy.projectsTitle}</h2>
         </div>
-        <span>{projects.length} dự án đang hiển thị</span>
+        <span>{copy.projectCount(projects.length)}</span>
       </div>
       {projects.length === 0 ? (
         <div className={styles.emptyState}>
           <p className={styles.emptyMark} aria-hidden="true">⌂</p>
-          <h3>Chưa có dự án nào</h3>
-          <p>Bắt đầu bằng vài câu hỏi ngắn để xác định dự án có phù hợp hay không.</p>
+          <h3>{copy.emptyTitle}</h3>
+          <p>{copy.emptyBody}</p>
           <Link className={styles.secondaryAction} href={createHref}>
-            Bắt đầu dự án đầu tiên
+            {copy.emptyAction}
           </Link>
         </div>
       ) : (
@@ -205,22 +201,22 @@ function ProjectList({
               </div>
               <div className={styles.projectMeta}>
                 <span>{projectStageLabel(project.stage)}</span>
-                <small>Cập nhật {formatDate(project.updatedAt)}</small>
+                <small>{copy.updated(formatDate(project.updatedAt))}</small>
               </div>
               <Link
                 href={`/projects/${encodeURIComponent(project.id)}`}
-                aria-label={`Tiếp tục ${project.name}`}
+                aria-label={copy.continueProject(project.name)}
               >
-                Tiếp tục <span aria-hidden="true">↗</span>
+                {copy.continue} <span aria-hidden="true">↗</span>
               </Link>
             </li>
           ))}
         </ol>
       )}
-      {pageError ? <p className={styles.inlineError} role="alert">Chưa tải được trang tiếp theo.</p> : null}
+      {pageError ? <p className={styles.inlineError} role="alert">{copy.nextPageError}</p> : null}
       {hasNextPage ? (
         <button className={styles.loadMore} disabled={loadingMore} onClick={onLoadMore} type="button">
-          {loadingMore ? "Đang tải…" : "Xem thêm dự án"}
+          {loadingMore ? copy.loadingMore : copy.loadMore}
         </button>
       ) : null}
     </section>
@@ -232,12 +228,12 @@ function GuestConsole() {
     <ConsoleShell activePage="overview">
       <header className={styles.pageHeader}>
         <div>
-          <p className={styles.eyebrow}>CONSOLE / TỔNG QUAN</p>
-          <h1>Console dự án</h1>
-          <p>Khám phá không gian làm việc. Đăng nhập khi bạn muốn tạo và lưu dự án.</p>
+          <p className={styles.eyebrow}>{copy.eyebrow}</p>
+          <h1>{copy.guestTitle}</h1>
+          <p>{copy.guestBody}</p>
         </div>
         <Link className={styles.primaryAction} href="/login">
-          Tạo dự án mới
+          {copy.createProject}
         </Link>
       </header>
       <ProjectList
@@ -259,32 +255,24 @@ function MembershipPanel() {
       <div className={styles.sectionHeading}>
         <div>
           <p className={styles.index}>02</p>
-          <h2 id="membership-title">Gói thành viên</h2>
+          <h2 id="membership-title">{copy.membershipTitle}</h2>
         </div>
-        <span>Không phải đăng ký theo năm</span>
+        <span>{copy.membershipNote}</span>
       </div>
       <div className={styles.membershipGrid}>
         <article className={styles.currentPlan}>
-          <p>ĐANG SỬ DỤNG</p>
-          <h3>Free Explorer</h3>
-          <strong>0₫</strong>
-          <ul>
-            <li>Tối đa 3 dự án lưu trữ</li>
-            <li>1 dự án tạo nội dung tại một thời điểm</li>
-            <li>4 đầu ra khám phá ban đầu</li>
-          </ul>
+          <p>{copy.currentPlanEyebrow}</p>
+          <h3>{copy.currentPlanName}</h3>
+          <strong>{copy.currentPlanPrice}</strong>
+          <ul>{copy.currentPlanFeatures.map((feature) => <li key={feature}>{feature}</li>)}</ul>
         </article>
         <article className={styles.futurePlan}>
-          <p>SẮP RA MẮT</p>
-          <h3>Clarity</h3>
-          <strong>299K <small>/ 30 ngày / dự án</small></strong>
-          <ul>
-            <li>Phân tích Deep đầy đủ</li>
-            <li>Hai phương án có logic rõ ràng</li>
-            <li>Thay đổi có kiểm soát và bản xuất gia đình</li>
-          </ul>
-          <button disabled type="button">Sắp mở</button>
-          <small>Không phát sinh thanh toán ở bước này.</small>
+          <p>{copy.futurePlanEyebrow}</p>
+          <h3>{copy.futurePlanName}</h3>
+          <strong>{copy.futurePlanPrice} <small>{copy.futurePlanPeriod}</small></strong>
+          <ul>{copy.futurePlanFeatures.map((feature) => <li key={feature}>{feature}</li>)}</ul>
+          <button disabled type="button">{copy.comingSoon}</button>
+          <small>{copy.paymentNote}</small>
         </article>
       </div>
     </section>
@@ -293,7 +281,7 @@ function MembershipPanel() {
 
 function ConsoleLoading() {
   return (
-    <main className={styles.loading} aria-busy="true" aria-label="Đang tải console">
+    <main className={styles.loading} aria-busy="true" aria-label={copy.loadingLabel}>
       <span />
       <span />
       <span />
@@ -305,7 +293,7 @@ function ConsoleMessage({ title, body, action }: { title: string; body: string; 
   return (
     <main className={styles.message}>
       <ConsoleBrand />
-      <p className={styles.eyebrow}>CONSOLE</p>
+      <p className={styles.eyebrow}>{copy.messageEyebrow}</p>
       <h1>{title}</h1>
       <p>{body}</p>
       <div className={styles.messageAction}>{action}</div>

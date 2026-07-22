@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { viConsoleCopy } from "@/i18n/locales/vi/console";
 import { ConsoleBrand } from "./console-brand";
 import styles from "./console-dashboard.module.css";
 
@@ -18,43 +19,44 @@ export function ConsoleShell({
   onLogout?: () => void;
   children: ReactNode;
 }) {
+  const copy = viConsoleCopy.shell;
   const displayName = account?.displayName || account?.email;
   const overviewHref = account ? "/" : "/console";
   return (
     <div className={styles.consoleShell}>
       <aside className={styles.sidebar}>
         <ConsoleBrand />
-        <nav aria-label="Điều hướng console">
+        <nav aria-label={copy.navigationLabel}>
           <Link
             className={activePage === "overview" ? styles.activeNav : undefined}
             href={overviewHref}
             aria-current={activePage === "overview" ? "page" : undefined}
           >
-            Tổng quan
+            {copy.overview}
           </Link>
-          <Link href={`${overviewHref}#projects`}>Dự án</Link>
-          <Link href={`${overviewHref}#membership`}>Gói &amp; phạm vi</Link>
+          <Link href={`${overviewHref}#projects`}>{copy.projects}</Link>
+          <Link href={`${overviewHref}#membership`}>{copy.membership}</Link>
           <Link
             className={activePage === "account" ? styles.activeNav : undefined}
             href={account ? "/console/account" : "/login"}
             aria-current={account && activePage === "account" ? "page" : undefined}
           >
-            Tài khoản
+            {copy.account}
           </Link>
         </nav>
         <div className={styles.account}>
-          {account ? <span>{displayName}</span> : <span>Chế độ khách</span>}
+          {account ? <span>{displayName}</span> : <span>{copy.guestMode}</span>}
           {account ? <small>{account.email}</small> : null}
           {!account ? (
-            <Link className={styles.loginAction} href="/login">Đăng nhập</Link>
+            <Link className={styles.loginAction} href="/login">{copy.signIn}</Link>
           ) : logoutError ? (
-            <div className={styles.logoutError} role="alert" aria-label="Chưa thể đăng xuất">
-              <span>Chưa thể đăng xuất.</span>
-              <button onClick={onLogout} type="button">Thử đăng xuất lại</button>
+            <div className={styles.logoutError} role="alert" aria-label={copy.logoutErrorLabel}>
+              <span>{copy.logoutError}</span>
+              <button onClick={onLogout} type="button">{copy.retryLogout}</button>
             </div>
           ) : (
             <button disabled={loggingOut} onClick={onLogout} type="button">
-              {loggingOut ? "Đang đăng xuất…" : "Đăng xuất"}
+              {loggingOut ? copy.loggingOut : copy.logout}
             </button>
           )}
         </div>

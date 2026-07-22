@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { ApiRequestError, createApiClient } from "@/api/client/api-client";
 import { browserApiClient } from "@/api/client/browser-api-client";
 import { ConsoleShell } from "@/components/console/console-shell";
+import { viConsoleCopy } from "@/i18n/locales/vi/console";
 import styles from "./account-page.module.css";
 
 type AccountClient = Pick<
@@ -16,6 +17,8 @@ type AccountState =
   | { status: "loading" }
   | { status: "ready"; session: Session }
   | { status: "anonymous" | "error" };
+
+const copy = viConsoleCopy.account;
 
 export function AccountPage({
   client = browserApiClient,
@@ -64,16 +67,16 @@ export function AccountPage({
   }
 
   if (state.status === "loading") {
-    return <main className={styles.loading} aria-busy="true" aria-label="Đang tải tài khoản"><span /><span /></main>;
+    return <main className={styles.loading} aria-busy="true" aria-label={copy.loadingLabel}><span /><span /></main>;
   }
   if (state.status !== "ready") {
     const anonymous = state.status === "anonymous";
     return (
       <main className={styles.message}>
-        <p className={styles.eyebrow}>CONSOLE / TÀI KHOẢN</p>
-        <h1>{anonymous ? "Phiên đăng nhập đã hết hạn" : "Chưa thể mở tài khoản"}</h1>
-        <p>{anonymous ? "Đăng nhập lại để quản lý tài khoản của bạn." : "Dữ liệu của bạn vẫn an toàn. Vui lòng thử lại sau."}</p>
-        <Link href={anonymous ? "/login" : "/console"}>{anonymous ? "Đăng nhập lại" : "Về console"}</Link>
+        <p className={styles.eyebrow}>{copy.eyebrow}</p>
+        <h1>{anonymous ? copy.anonymousTitle : copy.errorTitle}</h1>
+        <p>{anonymous ? copy.anonymousBody : copy.errorBody}</p>
+        <Link href={anonymous ? "/login" : "/console"}>{anonymous ? copy.signInAgain : copy.backToConsole}</Link>
       </main>
     );
   }
@@ -88,29 +91,29 @@ export function AccountPage({
       onLogout={() => void logout()}
     >
       <header className={styles.header}>
-        <p className={styles.eyebrow}>CONSOLE / TÀI KHOẢN</p>
-        <h1>Tài khoản của bạn</h1>
-        <p>Thông tin đăng nhập và phiên hiện tại của Home Vision.</p>
+        <p className={styles.eyebrow}>{copy.eyebrow}</p>
+        <h1>{copy.title}</h1>
+        <p>{copy.body}</p>
       </header>
 
       <section className={styles.section} aria-labelledby="identity-title">
-        <div className={styles.sectionHeading}><span>01</span><h2 id="identity-title">Danh tính</h2></div>
+        <div className={styles.sectionHeading}><span>01</span><h2 id="identity-title">{copy.identityTitle}</h2></div>
         <dl>
-          <div><dt>Tên hiển thị</dt><dd>{account.displayName || "Chưa đặt tên"}</dd></div>
-          <div><dt>Email</dt><dd>{account.email}</dd></div>
-          <div><dt>Trạng thái</dt><dd>Tài khoản đang hoạt động</dd></div>
+          <div><dt>{copy.displayNameLabel}</dt><dd>{account.displayName || copy.unnamed}</dd></div>
+          <div><dt>{copy.emailLabel}</dt><dd>{account.email}</dd></div>
+          <div><dt>{copy.statusLabel}</dt><dd>{copy.activeStatus}</dd></div>
         </dl>
       </section>
 
       <section className={styles.section} aria-labelledby="security-title">
-        <div className={styles.sectionHeading}><span>02</span><h2 id="security-title">Bảo mật</h2></div>
+        <div className={styles.sectionHeading}><span>02</span><h2 id="security-title">{copy.securityTitle}</h2></div>
         <div className={styles.securityRow}>
-          <div><strong>Mật khẩu</strong><p>Dùng quy trình xác minh email hiện có để thay đổi an toàn.</p></div>
-          <Link href="/reset-password">Đặt lại mật khẩu</Link>
+          <div><strong>{copy.passwordLabel}</strong><p>{copy.passwordBody}</p></div>
+          <Link href="/reset-password">{copy.resetPassword}</Link>
         </div>
         <div className={styles.securityRow}>
-          <div><strong>Phiên hiện tại</strong><p>Hết hạn {formatDateTime(expiresAt)}.</p></div>
-          <button type="button" disabled={loggingOut} onClick={() => void logout()}>{loggingOut ? "Đang đăng xuất phiên này…" : "Đăng xuất phiên này"}</button>
+          <div><strong>{copy.sessionLabel}</strong><p>{copy.expires(formatDateTime(expiresAt))}</p></div>
+          <button type="button" disabled={loggingOut} onClick={() => void logout()}>{loggingOut ? copy.loggingOut : copy.logout}</button>
         </div>
       </section>
     </ConsoleShell>
