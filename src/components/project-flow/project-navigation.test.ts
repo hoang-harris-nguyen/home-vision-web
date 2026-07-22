@@ -14,14 +14,14 @@ describe("project navigation", () => {
     ["ANALYSIS_PENDING", "analysis", 2, "Chờ phân tích"],
     ["ANALYSIS_RUNNING", "analysis", 2, "Đang phân tích"],
     ["LIGHT_RESULT_READY", "results", 2, "Có kết quả đầu tiên"],
-    ["OVERALL_CONFIRMED", "review", 2, "Đã xác nhận phương án"],
+    ["OVERALL_CONFIRMED", "changes", 3, "Đã xác nhận phương án"],
     ["CHANGE_DRAFT", "changes", 3, "Đang mô tả thay đổi"],
     ["CHANGE_PREVIEW", "changes", 3, "Có thay đổi chờ duyệt"],
     ["VERSION_GENERATING", "versions", 4, "Đang tạo phiên bản mới"],
     ["VERSION_READY", "versions", 4, "Có phiên bản mới"],
     ["PRIVATE_REVIEW", "review", 5, "Đang nhận góp ý riêng"],
     ["COMPLETED", "results", 5, "Đã hoàn thành"],
-    ["PAUSED", "review", 5, "Đang tạm dừng"],
+    ["PAUSED", "results", 2, "Đang tạm dừng"],
   ] as const satisfies ReadonlyArray<
     readonly [ProjectStage, string, number, string]
   >;

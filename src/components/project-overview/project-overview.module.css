@@ -16,8 +16,8 @@
 .journey li[data-status="complete"] { background: var(--paper); color: var(--ink); }
 .journey li span, .journey li small { display: block; font-size: 0.68rem; }
 .journey li strong { display: block; min-height: 3.5rem; margin: 1rem 0; font-size: 0.82rem; }
-.snapshot dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.snapshot dl > div { padding: 1.5rem 0; }
+.snapshot dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); margin: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.snapshot dl > div { padding: 1.5rem 1rem 1.5rem 0; }
 .snapshot dt { color: var(--muted); font-size: 0.75rem; }
 .snapshot dd { margin: 0.5rem 0 0; font-weight: 600; }
 .intakeSteps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 1.5rem 0 0; padding: 0; list-style: none; border: 1px solid var(--line); }

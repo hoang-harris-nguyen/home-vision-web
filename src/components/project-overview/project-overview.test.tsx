@@ -185,6 +185,54 @@ describe("ProjectOverview", () => {
     expect(screen.queryByText("Nhà của An")).toBeNull();
   });
 
+  it("summarizes a running analysis and links to its canonical route", async () => {
+    const running = projectResponse();
+    running.project.stage = "ANALYSIS_RUNNING";
+    running.activeJob = {
+      id: "30000000-0000-4000-8000-000000000001",
+      type: "ANALYSIS",
+      status: "RUNNING",
+      step: "CHECKING_CONFLICTS",
+      projectId: running.project.id,
+      projectVersionId: null,
+      resultResourceId: null,
+      failure: null,
+      attempt: 1,
+      maxAttempts: 3,
+      createdAt: "2026-07-22T01:00:00.000Z",
+      updatedAt: "2026-07-22T01:01:00.000Z",
+      completedAt: null,
+    };
+    const client: ProjectClient = { getProject: vi.fn().mockResolvedValue(running) };
+
+    render(<ProjectOverview client={client} projectId={running.project.id} />);
+
+    expect(await screen.findByText("Đang xử lý")).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Mở tiến trình phân tích" }).getAttribute("href"),
+    ).toBe(`/projects/${running.project.id}/analysis`);
+  });
+
+  it("shows the canonical result summary and route when analysis succeeds", async () => {
+    const ready = projectResponse();
+    ready.project.stage = "LIGHT_RESULT_READY";
+    ready.project.currentProjectVersionId = "40000000-0000-4000-8000-000000000001";
+    ready.result = {
+      id: "50000000-0000-4000-8000-000000000001",
+      projectVersionId: ready.project.currentProjectVersionId,
+      conceptSummary: "Không gian chung liền mạch, vùng riêng tư có lớp đệm.",
+    } as ProjectReadModel["result"];
+    const client: ProjectClient = { getProject: vi.fn().mockResolvedValue(ready) };
+
+    render(<ProjectOverview client={client} projectId={ready.project.id} />);
+
+    expect(await screen.findByText("Đã hoàn tất")).toBeTruthy();
+    expect(screen.getByText(ready.result!.conceptSummary)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Xem kết quả" }).getAttribute("href")).toBe(
+      `/projects/${ready.project.id}/results`,
+    );
+  });
+
   it("retries unexpected failures without replacing the project identity", async () => {
     const client: ProjectClient = {
       getProject: vi

@@ -148,6 +148,8 @@ export function ProjectOverview({
           <div><dt>{copy.homeDnaLabel}</dt><dd>{homeDnaProgressLabel(completedIntake, inProgressIntake)}</dd></div>
           <div><dt>{copy.versionLabel}</dt><dd>{identity.currentProjectVersionId ? copy.currentVersion : copy.noVersion}</dd></div>
           <div><dt>{copy.familyLabel}</dt><dd>{project.privateReview ? copy.reviewOpen : copy.reviewClosed}</dd></div>
+          <div><dt>{copy.analysisLabel}</dt><dd>{analysisSummary(project)}</dd></div>
+          <div><dt>{copy.resultLabel}</dt><dd>{project.result?.conceptSummary ?? copy.resultNotReady}</dd></div>
         </dl>
         <ol className={styles.intakeSteps} aria-label={copy.homeDnaProgressLabel}>
           {homeDnaSteps.map((step, index) => {
@@ -169,6 +171,17 @@ export function ProjectOverview({
       </section>
     </main>
   );
+}
+
+function analysisSummary(project: ProjectReadModel): string {
+  const status = project.activeJob?.status;
+  if (status === "SUCCEEDED" || project.result) return copy.analysisComplete;
+  if (status === "FAILED" || status === "CANCELLED") return copy.analysisFailed;
+  if (status === "PENDING") return copy.analysisQueued;
+  if (status && ["LEASED", "RUNNING", "RETRY_SCHEDULED"].includes(status)) {
+    return copy.analysisRunning;
+  }
+  return copy.analysisNotStarted;
 }
 
 function homeDnaProgressLabel(completed: number, inProgress: number): string {

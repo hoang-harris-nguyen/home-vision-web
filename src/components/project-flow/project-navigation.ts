@@ -17,14 +17,14 @@ const resumeSegments: Record<ProjectStage, string> = {
   ANALYSIS_PENDING: "analysis",
   ANALYSIS_RUNNING: "analysis",
   LIGHT_RESULT_READY: "results",
-  OVERALL_CONFIRMED: "review",
+  OVERALL_CONFIRMED: "changes",
   CHANGE_DRAFT: "changes",
   CHANGE_PREVIEW: "changes",
   VERSION_GENERATING: "versions",
   VERSION_READY: "versions",
   PRIVATE_REVIEW: "review",
   COMPLETED: "results",
-  PAUSED: "review",
+  PAUSED: "results",
 };
 
 const progressIndices: Record<ProjectStage, number> = {
@@ -34,14 +34,14 @@ const progressIndices: Record<ProjectStage, number> = {
   ANALYSIS_PENDING: 2,
   ANALYSIS_RUNNING: 2,
   LIGHT_RESULT_READY: 2,
-  OVERALL_CONFIRMED: 2,
+  OVERALL_CONFIRMED: 3,
   CHANGE_DRAFT: 3,
   CHANGE_PREVIEW: 3,
   VERSION_GENERATING: 4,
   VERSION_READY: 4,
   PRIVATE_REVIEW: 5,
   COMPLETED: 5,
-  PAUSED: 5,
+  PAUSED: 2,
 };
 
 export function projectResumePath(
