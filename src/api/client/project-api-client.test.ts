@@ -27,6 +27,22 @@ const HOME_DNA_SAVE_BODY = {
     followupIndex: 0,
   },
 } as const;
+const ANALYSIS_JOB = {
+  id: '30000000-0000-4000-8000-000000000001',
+  type: 'ANALYSIS',
+  status: 'PENDING',
+  step: 'QUEUED',
+  projectId: PROJECT_ID,
+  projectVersionId: null,
+  resultResourceId: null,
+  failure: null,
+  attempt: 0,
+  maxAttempts: 3,
+  createdAt: '2026-07-22T01:00:00.000Z',
+  updatedAt: '2026-07-22T01:00:00.000Z',
+  completedAt: null,
+} as const;
+const CONFIRMED_SNAPSHOT_ID = '20000000-0000-4000-8000-000000000001';
 
 function sessionResponse() {
   return Response.json({
@@ -460,6 +476,161 @@ describe('createApiClient listProjects', () => {
     );
 
     await expect(clientFor(fetcher).listProjects()).rejects.toMatchObject({
+      status: 200,
+      requestId: CLIENT_REQUEST_ID,
+    });
+  });
+});
+
+describe('createApiClient project analysis lifecycle', () => {
+  it('requires an authenticated CSRF token before starting analysis', async () => {
+    const fetcher = vi.fn<typeof fetch>();
+
+    await expect(
+      clientFor(fetcher).startProjectAnalysis(
+        PROJECT_ID,
+        { expectedVersion: 2, confirmedSnapshotId: CONFIRMED_SNAPSHOT_ID },
+        { idempotencyKey: 'analysis-attempt-1' },
+      ),
+    ).rejects.toMatchObject({
+      status: 401,
+      code: 'AUTHENTICATION_REQUIRED',
+      requestId: CLIENT_REQUEST_ID,
+    });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it('starts analysis with generated body and protected request metadata', async () => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(sessionResponse())
+      .mockResolvedValueOnce(
+        Response.json(ANALYSIS_JOB, {
+          status: 202,
+          headers: { 'X-Request-Id': 'server-analysis-start' },
+        }),
+      );
+    const client = clientFor(fetcher);
+    const abortController = new AbortController();
+    await client.getSession();
+
+    await expect(
+      client.startProjectAnalysis(
+        PROJECT_ID,
+        { expectedVersion: 2, confirmedSnapshotId: CONFIRMED_SNAPSHOT_ID },
+        {
+          idempotencyKey: 'analysis-attempt-1',
+          signal: abortController.signal,
+        },
+      ),
+    ).resolves.toEqual(ANALYSIS_JOB);
+    expect(fetcher).toHaveBeenNthCalledWith(
+      2,
+      `http://localhost:4000/api/v1/projects/${PROJECT_ID}/analysis-jobs`,
+      {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          'Idempotency-Key': 'analysis-attempt-1',
+          'X-CSRF-Token': 'csrf-project-token',
+          'X-Request-Id': CLIENT_REQUEST_ID,
+        },
+        body: JSON.stringify({
+          expectedVersion: 2,
+          confirmedSnapshotId: CONFIRMED_SNAPSHOT_ID,
+        }),
+        signal: abortController.signal,
+      },
+    );
+  });
+
+  it.each([
+    [409, 'ANALYSIS_ALREADY_RUNNING'],
+    [422, 'ANALYSIS_INPUT_UNSUPPORTED'],
+    [500, 'INTERNAL_ERROR'],
+  ] as const)('parses analysis-start HTTP %i errors', async (status, code) => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(sessionResponse())
+      .mockResolvedValueOnce(
+        Response.json(
+          {
+            error: {
+              code,
+              message: 'Safe analysis message',
+              requestId: 'server-analysis-start',
+            },
+          },
+          { status, headers: { 'X-Request-Id': 'server-analysis-start' } },
+        ),
+      );
+    const client = clientFor(fetcher);
+    await client.getSession();
+
+    await expect(
+      client.startProjectAnalysis(
+        PROJECT_ID,
+        { expectedVersion: 2, confirmedSnapshotId: CONFIRMED_SNAPSHOT_ID },
+        { idempotencyKey: 'analysis-attempt-1' },
+      ),
+    ).rejects.toMatchObject({ status, code, requestId: 'server-analysis-start' });
+  });
+
+  it('polls a job with cookies, request ID, and AbortSignal', async () => {
+    const runningJob = {
+      ...ANALYSIS_JOB,
+      status: 'RUNNING',
+      step: 'CHECKING_CONFLICTS',
+      attempt: 1,
+    } as const;
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      Response.json(runningJob, {
+        status: 200,
+        headers: { 'X-Request-Id': 'server-job-poll' },
+      }),
+    );
+    const abortController = new AbortController();
+
+    await expect(
+      clientFor(fetcher).getJob(ANALYSIS_JOB.id, {
+        signal: abortController.signal,
+      }),
+    ).resolves.toEqual(runningJob);
+    expect(fetcher).toHaveBeenCalledWith(
+      `http://localhost:4000/api/v1/jobs/${ANALYSIS_JOB.id}`,
+      {
+        method: 'GET',
+        credentials: 'include',
+        headers: {
+          Accept: 'application/json',
+          'X-Request-Id': CLIENT_REQUEST_ID,
+        },
+        signal: abortController.signal,
+      },
+    );
+  });
+
+  it('accepts the other generated job type at the shared poll boundary', async () => {
+    const changeJob = {
+      ...ANALYSIS_JOB,
+      type: 'CHANGE_GENERATION',
+      step: 'GENERATING_VERSION',
+    } as const;
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(Response.json(changeJob, { status: 200 }));
+
+    await expect(clientFor(fetcher).getJob(changeJob.id)).resolves.toEqual(changeJob);
+  });
+
+  it('rejects malformed job success bodies at the client boundary', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      Response.json({ ...ANALYSIS_JOB, status: 'MAGIC' }, { status: 200 }),
+    );
+
+    await expect(clientFor(fetcher).getJob(ANALYSIS_JOB.id)).rejects.toMatchObject({
       status: 200,
       requestId: CLIENT_REQUEST_ID,
     });

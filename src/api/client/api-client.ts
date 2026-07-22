@@ -62,6 +62,17 @@ type ListProjectsOperation = operations["listProjectsV1"];
 type ListProjectsQuery = ListProjectsOperation["parameters"]["query"];
 type ProjectPage =
   ListProjectsOperation["responses"][200]["content"]["application/json"];
+type StartProjectAnalysisOperation = operations["startProjectAnalysisV1"];
+type StartProjectAnalysisId =
+  StartProjectAnalysisOperation["parameters"]["path"]["projectId"];
+type StartProjectAnalysisIdempotencyKey =
+  StartProjectAnalysisOperation["parameters"]["header"]["Idempotency-Key"];
+type StartProjectAnalysisBody =
+  StartProjectAnalysisOperation["requestBody"]["content"]["application/json"];
+type JobResource =
+  StartProjectAnalysisOperation["responses"][202]["content"]["application/json"];
+type GetJobOperation = operations["getJobV1"];
+type GetJobId = GetJobOperation["parameters"]["path"]["jobId"];
 type ApiErrorEnvelope = components["schemas"]["ApiErrorResponseDto"];
 type ApiErrorCode = ApiErrorEnvelope["error"]["code"];
 type ApiErrorDetails = ApiErrorEnvelope["error"]["details"];
@@ -346,6 +357,55 @@ function isProjectPage(value: unknown): value is ProjectPage {
   );
 }
 
+function isJobResource(value: unknown): value is JobResource {
+  if (!isRecord(value)) return false;
+  const statuses = new Set([
+    "PENDING",
+    "LEASED",
+    "RUNNING",
+    "RETRY_SCHEDULED",
+    "SUCCEEDED",
+    "FAILED",
+    "CANCELLED",
+  ]);
+  const steps = new Set([
+    "QUEUED",
+    "SYNTHESIZING_HOME_DNA",
+    "CHECKING_CONFLICTS",
+    "CHECKING_BOUNDARIES",
+    "GENERATING_VERSION",
+    "COMPLETED",
+  ]);
+  const nullableIds = ["projectId", "projectVersionId", "resultResourceId"];
+  const failure = value.failure;
+
+  return (
+    typeof value.id === "string" &&
+    (value.type === "ANALYSIS" || value.type === "CHANGE_GENERATION") &&
+    typeof value.status === "string" &&
+    statuses.has(value.status) &&
+    typeof value.step === "string" &&
+    steps.has(value.step) &&
+    nullableIds.every(
+      (key) => value[key] === null || typeof value[key] === "string",
+    ) &&
+    (failure === null ||
+      (isRecord(failure) &&
+        typeof failure.code === "string" &&
+        typeof failure.message === "string" &&
+        typeof failure.isRetryable === "boolean")) &&
+    Number.isInteger(value.attempt) &&
+    Number.isInteger(value.maxAttempts) &&
+    typeof value.createdAt === "string" &&
+    Number.isFinite(Date.parse(value.createdAt)) &&
+    typeof value.updatedAt === "string" &&
+    Number.isFinite(Date.parse(value.updatedAt)) &&
+    (value.completedAt === null ||
+      (typeof value.completedAt === "string" &&
+        Number.isFinite(Date.parse(value.completedAt))))
+  );
+}
+
 async function readErrorEnvelope(
   response: Response,
 ): Promise<ApiErrorEnvelope | undefined> {
@@ -465,6 +525,51 @@ async function readProjectPageResponse(
     });
   }
   if (!isProjectPage(value)) {
+    throw new ApiRequestError(response.status, "Invalid API response body", {
+      requestId,
+    });
+  }
+  return value;
+}
+
+async function readAnalysisJobResponse(
+  response: Response,
+  expectedStatus: 200 | 202,
+  sentRequestId: string,
+): Promise<JobResource> {
+  const responseRequestId = response.headers.get("X-Request-Id");
+  const requestId = isRequestId(responseRequestId)
+    ? responseRequestId
+    : sentRequestId;
+  if (!response.ok) {
+    const envelope = await readErrorEnvelope(response);
+    throw new ApiRequestError(
+      response.status,
+      envelope?.error.message ??
+        `API request failed with status ${response.status}`,
+      {
+        requestId,
+        code: envelope?.error.code,
+        details: envelope?.error.details,
+      },
+    );
+  }
+  if (response.status !== expectedStatus) {
+    throw new ApiRequestError(
+      response.status,
+      `Unexpected API response status ${response.status}`,
+      { requestId },
+    );
+  }
+  let value: unknown;
+  try {
+    value = await response.json();
+  } catch {
+    throw new ApiRequestError(response.status, "Invalid API response body", {
+      requestId,
+    });
+  }
+  if (!isJobResource(value)) {
     throw new ApiRequestError(response.status, "Invalid API response body", {
       requestId,
     });
@@ -1083,6 +1188,62 @@ export function createApiClient({
       return readProjectPageResponse(response, sentRequestId);
     },
 
+    async startProjectAnalysis(
+      projectId: StartProjectAnalysisId,
+      body: StartProjectAnalysisBody,
+      options: {
+        idempotencyKey: StartProjectAnalysisIdempotencyKey;
+        signal?: AbortSignal;
+      },
+    ): Promise<JobResource> {
+      if (!csrfToken) {
+        throw new ApiRequestError(401, "Authentication required", {
+          requestId: createSafeRequestId(requestIdFactory),
+          code: "AUTHENTICATION_REQUIRED",
+        });
+      }
+      const sentRequestId = createSafeRequestId(requestIdFactory);
+      const response = await fetcher(
+        `${normalizedBaseUrl}/api/v1/projects/${encodeURIComponent(projectId)}/analysis-jobs`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+            "Idempotency-Key": options.idempotencyKey,
+            "X-CSRF-Token": csrfToken,
+            "X-Request-Id": sentRequestId,
+          },
+          body: JSON.stringify(body),
+          signal: options.signal,
+        },
+      );
+      if (response.status === 401) csrfToken = undefined;
+      return readAnalysisJobResponse(response, 202, sentRequestId);
+    },
+
+    async getJob(
+      jobId: GetJobId,
+      options: { signal?: AbortSignal } = {},
+    ): Promise<JobResource> {
+      const sentRequestId = createSafeRequestId(requestIdFactory);
+      const response = await fetcher(
+        `${normalizedBaseUrl}/api/v1/jobs/${encodeURIComponent(jobId)}`,
+        {
+          method: "GET",
+          credentials: "include",
+          headers: {
+            Accept: "application/json",
+            "X-Request-Id": sentRequestId,
+          },
+          signal: options.signal,
+        },
+      );
+      if (response.status === 401) csrfToken = undefined;
+      return readAnalysisJobResponse(response, 200, sentRequestId);
+    },
+
     async getHealth(
       options: { signal?: AbortSignal } = {},
     ): Promise<HealthStatus> {
@@ -1118,3 +1279,5 @@ export function createApiClient({
     },
   };
 }
+
+export type ApiClient = ReturnType<typeof createApiClient>;

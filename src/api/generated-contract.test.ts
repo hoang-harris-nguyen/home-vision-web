@@ -38,6 +38,23 @@ describe("generated Phase 0 API contract", () => {
   });
 });
 
+describe("generated Phase 4 analysis contract", () => {
+  it("keeps start and poll transport types generated from OpenAPI", () => {
+    type Start = operations["startProjectAnalysisV1"];
+    type Poll = operations["getJobV1"];
+
+    expectTypeOf<
+      Start["requestBody"]["content"]["application/json"]
+    >().toEqualTypeOf<components["schemas"]["StartAnalysisRequestDto"]>();
+    expectTypeOf<
+      Start["responses"][202]["content"]["application/json"]
+    >().toEqualTypeOf<components["schemas"]["JobDto"]>();
+    expectTypeOf<
+      Poll["responses"][200]["content"]["application/json"]
+    >().toEqualTypeOf<components["schemas"]["JobDto"]>();
+  });
+});
+
 describe("generated Auth interface contract", () => {
   it("contains the exact eight Auth operation IDs", () => {
     type AuthOperationId = Extract<

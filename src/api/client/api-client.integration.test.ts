@@ -7,7 +7,8 @@ type ApiErrorResponse = components['schemas']['ApiErrorResponseDto'];
 const anonymousBaseUrl = process.env.API_ANONYMOUS_URL ?? 'http://127.0.0.1:4101';
 const fixedBaseUrl = process.env.API_FIXED_URL ?? 'http://127.0.0.1:4102';
 const frontendOrigin = 'http://localhost:3000';
-const retainedPlaceholderPath = '/api/v1/jobs/00000000-0000-4000-8000-000000000010';
+const retainedPlaceholderPath =
+  '/api/v1/projects/00000000-0000-4000-8000-000000000010/versions';
 
 async function readError(response: Response) {
   return (await response.json()) as ApiErrorResponse;
