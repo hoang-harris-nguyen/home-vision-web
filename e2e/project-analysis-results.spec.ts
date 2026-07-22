@@ -56,9 +56,15 @@ function analysisJob(
 function projectReadModel({
   job = null,
   ready = false,
+  stage,
+  ahaDecision = null,
+  optimisticVersion,
 }: {
   job?: ReturnType<typeof analysisJob> | null;
   ready?: boolean;
+  stage?: "LIGHT_RESULT_READY" | "OVERALL_CONFIRMED" | "PAUSED";
+  ahaDecision?: "YES_NEW_DECISION" | "NO_NEW_VALUE" | null;
+  optimisticVersion?: number;
 } = {}) {
   const result = createSyntheticResultFixture(PROJECT_ID);
   return {
@@ -66,14 +72,14 @@ function projectReadModel({
       id: PROJECT_ID,
       name: "Nhà bền vững của An",
       homeType: "townhouse",
-      stage: ready
+      stage: stage ?? (ready
         ? "LIGHT_RESULT_READY"
         : job?.status === "FAILED" || job?.status === "PENDING"
           ? "ANALYSIS_PENDING"
           : job
             ? "ANALYSIS_RUNNING"
-            : "ANALYSIS_PENDING",
-      optimisticVersion: ready ? 3 : 2,
+            : "ANALYSIS_PENDING"),
+      optimisticVersion: optimisticVersion ?? (ready ? 7 : 2),
       currentProjectVersionId: ready ? VERSION_ID : null,
       createdAt: "2026-07-22T00:00:00.000Z",
       updatedAt: "2026-07-22T01:00:00.000Z",
@@ -110,10 +116,15 @@ function projectReadModel({
     },
     activeJob: job,
     result: ready
-      ? { ...result, id: RESULT_ID, projectVersionId: VERSION_ID }
+      ? {
+          ...result,
+          id: RESULT_ID,
+          projectVersionId: VERSION_ID,
+          ahaDecision,
+        }
       : null,
     activeChangeProposal: null,
-    pausedResumeTarget: null,
+    pausedResumeTarget: stage === "PAUSED" ? "LIGHT_RESULT_READY" : null,
     versions: ready
       ? [
           {
@@ -261,5 +272,96 @@ test("shows a safe retryable failure and starts a fresh attempt", async ({
   await page.getByRole("button", { name: "Thử lại phân tích" }).click();
   await expect(page.getByRole("button", { name: "Làm mới trạng thái" })).toBeVisible();
   expect(retryCount).toBe(1);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("persists result checkpoints and keeps Phase 5 unavailable", async ({
+  context,
+  page,
+}) => {
+  let feedbackSaved = false;
+  let overallConfirmed = false;
+  let feedbackBody: unknown;
+  let overallBody: unknown;
+  let feedbackHeaders: Record<string, string> | undefined;
+  const consoleErrors = observeConsole(page);
+  await context.route("**/api/v1/**", async (route) => {
+    if (await fulfillPreflight(route)) return;
+    const url = route.request().url();
+    if (url.endsWith("/auth/session")) {
+      await route.fulfill({ status: 200, headers: corsHeaders, json: authSession() });
+      return;
+    }
+    if (url.endsWith(`/projects/${PROJECT_ID}/result-feedback`)) {
+      feedbackBody = route.request().postDataJSON();
+      feedbackHeaders = route.request().headers();
+      feedbackSaved = true;
+      await route.fulfill({
+        status: 201,
+        headers: corsHeaders,
+        json: {
+          projectVersionId: VERSION_ID,
+          ahaDecision: "YES_NEW_DECISION",
+          recordedAt: "2026-07-22T09:00:00.000Z",
+        },
+      });
+      return;
+    }
+    if (url.endsWith(`/projects/${PROJECT_ID}/confirm-overall`)) {
+      overallBody = route.request().postDataJSON();
+      overallConfirmed = true;
+      await route.fulfill({
+        status: 200,
+        headers: corsHeaders,
+        json: {
+          projectId: PROJECT_ID,
+          stage: "OVERALL_CONFIRMED",
+          optimisticVersion: 9,
+          updatedAt: "2026-07-22T09:05:00.000Z",
+          pausedResumeTarget: null,
+        },
+      });
+      return;
+    }
+    if (url.endsWith(`/projects/${PROJECT_ID}`)) {
+      await route.fulfill({
+        status: 200,
+        headers: corsHeaders,
+        json: projectReadModel({
+          ready: true,
+          stage: overallConfirmed ? "OVERALL_CONFIRMED" : "LIGHT_RESULT_READY",
+          ahaDecision: feedbackSaved ? "YES_NEW_DECISION" : null,
+          optimisticVersion: overallConfirmed ? 9 : feedbackSaved ? 8 : 7,
+        }),
+      });
+      return;
+    }
+    await route.abort();
+  });
+
+  await page.goto(`/projects/${PROJECT_ID}/results`);
+  await page
+    .getByRole("radio", { name: "Có, tôi thấy điều cần trao đổi" })
+    .click();
+  await expect(
+    page.getByRole("radio", { name: "Có, tôi thấy điều cần trao đổi" }),
+  ).toBeChecked();
+  expect(feedbackBody).toEqual({
+    expectedVersion: 7,
+    projectVersionId: VERSION_ID,
+    ahaDecision: "YES_NEW_DECISION",
+  });
+  expect(feedbackHeaders?.["x-csrf-token"]).toBe("csrf-analysis-token");
+
+  await page.getByRole("radio", { name: "Đúng hướng để tiếp tục" }).click();
+  await expect(page.getByRole("radio", { name: "Đúng hướng để tiếp tục" })).toBeChecked();
+  expect(overallBody).toEqual({ expectedVersion: 8, decision: "CONFIRMED" });
+  await expect(
+    page.getByText(/Thay đổi có kiểm soát sẽ được mở ở giai đoạn tiếp theo/),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Thử một thay đổi có kiểm soát" }),
+  ).toHaveCount(0);
+  await expect(page).toHaveURL(`/projects/${PROJECT_ID}/results`);
   expect(consoleErrors).toEqual([]);
 });

@@ -41,8 +41,12 @@ type Flow3ContextValue = {
   hydrated: boolean;
   remoteStatus: "idle" | "loading" | "ready" | "error";
   analysisError: AnalysisUiError | null;
+  decisionError: AnalysisUiError | null;
+  decisionStatus: "idle" | "loading";
   startAnalysis: () => Promise<void>;
   refreshAnalysis: () => Promise<void>;
+  recordAha: (value: "YES_NEW_DECISION" | "NO_NEW_VALUE") => Promise<void>;
+  confirmOverall: (value: "CONFIRMED" | "PAUSED") => Promise<void>;
 };
 
 const Flow3Context = createContext<Flow3ContextValue | null>(null);
@@ -96,6 +100,10 @@ export function Flow3Provider({
     remote ? "loading" : "idle",
   );
   const [analysisError, setAnalysisError] = useState<AnalysisUiError | null>(null);
+  const [decisionError, setDecisionError] = useState<AnalysisUiError | null>(null);
+  const [decisionStatus, setDecisionStatus] = useState<"idle" | "loading">(
+    "idle",
+  );
   const expectedVersion = useRef(0);
   const confirmedSnapshotId = useRef<string | null>(null);
 
@@ -166,6 +174,12 @@ export function Flow3Provider({
             : { jobId: null, status: "PENDING", currentStep: 0 },
         result: result ?? current.result,
         aha: result?.ahaDecision ?? current.aha,
+        overall:
+          stage === "OVERALL_CONFIRMED"
+            ? "CONFIRMED"
+            : stage === "PAUSED"
+              ? "PAUSED"
+              : current.overall,
         changePreview: project.activeChangeProposal,
         pausedResumeTarget: project.pausedResumeTarget,
         currentProjectVersionId:
@@ -313,6 +327,63 @@ export function Flow3Provider({
     }
   }, [apiClient, applyJob, loadProject, remote, state.analysis.jobId, state.analysis.status]);
 
+  const ensureCsrfSession = useCallback(async () => {
+    if (!apiClient.getCsrfToken()) await apiClient.getSession();
+  }, [apiClient]);
+
+  const recordAha = useCallback(
+    async (value: "YES_NEW_DECISION" | "NO_NEW_VALUE") => {
+      if (!remote) {
+        setState((current) =>
+          flow3Reducer(current, { type: "RECORD_AHA", value }),
+        );
+        return;
+      }
+      if (!state.currentProjectVersionId) return;
+      setDecisionStatus("loading");
+      setDecisionError(null);
+      try {
+        await ensureCsrfSession();
+        await apiClient.submitProjectResultFeedback(projectId, {
+          expectedVersion: expectedVersion.current,
+          projectVersionId: state.currentProjectVersionId,
+          ahaDecision: value,
+        });
+        await loadProject();
+      } catch (error) {
+        setDecisionError(uiError(error));
+      } finally {
+        setDecisionStatus("idle");
+      }
+    }, [apiClient, ensureCsrfSession, loadProject, projectId, remote, state.currentProjectVersionId],
+  );
+
+  const confirmOverall = useCallback(
+    async (value: "CONFIRMED" | "PAUSED") => {
+      if (!remote) {
+        setState((current) =>
+          flow3Reducer(current, { type: "SET_OVERALL", value }),
+        );
+        return;
+      }
+      if (!state.aha) return;
+      setDecisionStatus("loading");
+      setDecisionError(null);
+      try {
+        await ensureCsrfSession();
+        await apiClient.confirmProjectOverall(projectId, {
+          expectedVersion: expectedVersion.current,
+          decision: value,
+        });
+        await loadProject();
+      } catch (error) {
+        setDecisionError(uiError(error));
+      } finally {
+        setDecisionStatus("idle");
+      }
+    }, [apiClient, ensureCsrfSession, loadProject, projectId, remote, state.aha],
+  );
+
   const dispatch = useCallback((action: Flow3Action) => {
     setState((current) => flow3Reducer(current, action));
   }, []);
@@ -324,10 +395,14 @@ export function Flow3Provider({
       hydrated,
       remoteStatus,
       analysisError,
+      decisionError,
+      decisionStatus,
       startAnalysis,
       refreshAnalysis,
+      recordAha,
+      confirmOverall,
     }),
-    [analysisError, dispatch, hydrated, refreshAnalysis, remoteStatus, startAnalysis, state],
+    [analysisError, confirmOverall, decisionError, decisionStatus, dispatch, hydrated, recordAha, refreshAnalysis, remoteStatus, startAnalysis, state],
   );
 
   return <Flow3Context.Provider value={value}>{children}</Flow3Context.Provider>;

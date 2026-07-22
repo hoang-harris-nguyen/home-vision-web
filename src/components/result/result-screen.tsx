@@ -193,7 +193,13 @@ export function AnalysisScreen({ projectId }: { projectId: string }) {
   );
 }
 export function ResultScreen({ projectId }: { projectId: string }) {
-  const { state, dispatch } = useFlow3();
+  const {
+    state,
+    decisionError,
+    decisionStatus,
+    recordAha,
+    confirmOverall,
+  } = useFlow3();
   const { result } = state;
   const conflict =
     result.insight.kind === "CONFLICT" ? result.insight.conflict : null;
@@ -256,7 +262,10 @@ export function ResultScreen({ projectId }: { projectId: string }) {
           ))}
         </div>
       </section>
-      <fieldset className={styles.choiceGroup}>
+      <fieldset
+        className={styles.choiceGroup}
+        disabled={decisionStatus === "loading" || state.aha !== null}
+      >
         <legend>
           {viRuntimeCopy["components_result_resultScreen.copy031"]}
         </legend>
@@ -265,9 +274,7 @@ export function ResultScreen({ projectId }: { projectId: string }) {
             type="radio"
             name="aha"
             checked={state.aha === "YES_NEW_DECISION"}
-            onChange={() =>
-              dispatch({ type: "RECORD_AHA", value: "YES_NEW_DECISION" })
-            }
+            onChange={() => void recordAha("YES_NEW_DECISION")}
           />
           {viRuntimeCopy["components_result_resultScreen.copy032"]}
         </label>
@@ -276,13 +283,28 @@ export function ResultScreen({ projectId }: { projectId: string }) {
             type="radio"
             name="aha"
             checked={state.aha === "NO_NEW_VALUE"}
-            onChange={() =>
-              dispatch({ type: "RECORD_AHA", value: "NO_NEW_VALUE" })
-            }
+            onChange={() => void recordAha("NO_NEW_VALUE")}
           />
           {viRuntimeCopy["components_result_resultScreen.copy033"]}
         </label>
       </fieldset>
+      {decisionStatus === "loading" ? (
+        <p className={styles.statusNotice} role="status">
+          {viRuntimeCopy["components_result_resultScreen.copy051"]}
+        </p>
+      ) : null}
+      {decisionError ? (
+        <div className={styles.errorNotice} role="alert">
+          <strong>{viRuntimeCopy["components_result_resultScreen.copy052"]}</strong>
+          <p>{decisionError.message}</p>
+          {decisionError.requestId ? (
+            <small>
+              {viRuntimeCopy["components_result_resultScreen.copy053"]}
+              {decisionError.requestId}
+            </small>
+          ) : null}
+        </div>
+      ) : null}
       <ConceptDiagram diagram={result.diagram} />
       <section className={styles.overall} aria-labelledby="overall-title">
         <p className={styles.eyebrow}>
@@ -292,7 +314,14 @@ export function ResultScreen({ projectId }: { projectId: string }) {
           {viRuntimeCopy["components_result_resultScreen.copy035"]}
         </h2>
         <p>{viRuntimeCopy["components_result_resultScreen.copy036"]}</p>
-        <fieldset className={styles.choiceGroup}>
+        <fieldset
+          className={styles.choiceGroup}
+          disabled={
+            decisionStatus === "loading" ||
+            state.aha === null ||
+            state.overall !== null
+          }
+        >
           <legend>
             {viRuntimeCopy["components_result_resultScreen.copy037"]}
           </legend>
@@ -301,9 +330,7 @@ export function ResultScreen({ projectId }: { projectId: string }) {
               type="radio"
               name="overall"
               checked={state.overall === "CONFIRMED"}
-              onChange={() =>
-                dispatch({ type: "SET_OVERALL", value: "CONFIRMED" })
-              }
+              onChange={() => void confirmOverall("CONFIRMED")}
             />
             {viRuntimeCopy["components_result_resultScreen.copy038"]}
           </label>
@@ -312,9 +339,7 @@ export function ResultScreen({ projectId }: { projectId: string }) {
               type="radio"
               name="overall"
               checked={state.overall === "PAUSED"}
-              onChange={() =>
-                dispatch({ type: "SET_OVERALL", value: "PAUSED" })
-              }
+              onChange={() => void confirmOverall("PAUSED")}
             />
             {viRuntimeCopy["components_result_resultScreen.copy039"]}
           </label>
@@ -326,15 +351,24 @@ export function ResultScreen({ projectId }: { projectId: string }) {
           >
             {viRuntimeCopy["components_result_resultScreen.copy040"]}
           </Link>
-          {state.overall === "CONFIRMED" ? (
+          {state.overall ? (
             <Link
               className={styles.primary}
-              href={`/projects/${projectId}/changes`}
+              href="/projects"
             >
-              {viRuntimeCopy["components_result_resultScreen.copy041"]}
+              {viRuntimeCopy["components_result_resultScreen.copy055"]}
             </Link>
           ) : null}
         </div>
+        {state.overall === "CONFIRMED" ? (
+          <p className={styles.statusNotice} role="status">
+            {viRuntimeCopy["components_result_resultScreen.copy054"]}
+          </p>
+        ) : state.overall === "PAUSED" ? (
+          <p className={styles.statusNotice} role="status">
+            {viRuntimeCopy["components_result_resultScreen.copy056"]}
+          </p>
+        ) : null}
       </section>
     </Flow3Shell>
   );

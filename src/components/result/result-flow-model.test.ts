@@ -201,12 +201,12 @@ describe("Flow 3 deterministic model", () => {
       value: "CONFIRMED",
     });
     expect(getCanonicalFlow3Route(overallConfirmed)).toBe(
-      "/projects/demo-townhouse/changes",
+      "/projects/demo-townhouse/results",
     );
     expect(overallConfirmed.pausedResumeTarget).toBeNull();
     expect(
       isFlow3RouteAllowed(overallConfirmed, "/projects/demo-townhouse/changes"),
-    ).toBe(true);
+    ).toBe(false);
     expect(
       isFlow3RouteAllowed(overallConfirmed, "/projects/demo-townhouse/results"),
     ).toBe(true);

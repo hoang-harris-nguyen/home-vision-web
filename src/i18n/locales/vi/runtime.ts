@@ -454,6 +454,14 @@ export const viRuntimeCopy = {
   "components_result_resultScreen.copy048": "Làm mới trạng thái",
   "components_result_resultScreen.copy049": "Đang bắt đầu…",
   "components_result_resultScreen.copy050": "Xem lại Home DNA",
+  "components_result_resultScreen.copy051": "Đang lưu quyết định…",
+  "components_result_resultScreen.copy052": "Chưa thể lưu quyết định",
+  "components_result_resultScreen.copy053": "Mã yêu cầu: ",
+  "components_result_resultScreen.copy054":
+    "Hướng tổng thể đã được xác nhận. Thay đổi có kiểm soát sẽ được mở ở giai đoạn tiếp theo.",
+  "components_result_resultScreen.copy055": "Về danh sách dự án",
+  "components_result_resultScreen.copy056":
+    "Dự án đã tạm dừng tại kết quả Light này. Bạn có thể quay lại khi sẵn sàng.",
   "components_result_flow3Provider.copy001":
     "Không thể kết nối với dịch vụ phân tích. Vui lòng thử lại.",
   "components_result_syntheticResultFixture.copy001":

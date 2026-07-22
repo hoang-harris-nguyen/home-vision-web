@@ -636,3 +636,151 @@ describe('createApiClient project analysis lifecycle', () => {
     });
   });
 });
+
+describe('createApiClient project result decisions', () => {
+  it('submits feedback and overall decisions with CSRF, cookies, and AbortSignal', async () => {
+    const feedback = {
+      projectVersionId: '40000000-0000-4000-8000-000000000001',
+      ahaDecision: 'YES_NEW_DECISION' as const,
+      recordedAt: '2026-07-22T09:00:00.000Z',
+    };
+    const overall = {
+      projectId: PROJECT_ID,
+      stage: 'OVERALL_CONFIRMED' as const,
+      optimisticVersion: 9,
+      updatedAt: '2026-07-22T09:05:00.000Z',
+      pausedResumeTarget: null,
+    };
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(sessionResponse())
+      .mockResolvedValueOnce(Response.json(feedback, { status: 201 }))
+      .mockResolvedValueOnce(Response.json(overall, { status: 200 }));
+    const client = clientFor(fetcher);
+    const abortController = new AbortController();
+    await client.getSession();
+
+    await expect(
+      client.submitProjectResultFeedback(
+        PROJECT_ID,
+        {
+          expectedVersion: 7,
+          projectVersionId: feedback.projectVersionId,
+          ahaDecision: feedback.ahaDecision,
+        },
+        { signal: abortController.signal },
+      ),
+    ).resolves.toEqual(feedback);
+    await expect(
+      client.confirmProjectOverall(
+        PROJECT_ID,
+        { expectedVersion: 8, decision: 'CONFIRMED' },
+        { signal: abortController.signal },
+      ),
+    ).resolves.toEqual(overall);
+
+    expect(fetcher).toHaveBeenNthCalledWith(
+      2,
+      `http://localhost:4000/api/v1/projects/${PROJECT_ID}/result-feedback`,
+      expect.objectContaining({
+        method: 'POST',
+        credentials: 'include',
+        headers: expect.objectContaining({
+          'X-CSRF-Token': 'csrf-project-token',
+          'X-Request-Id': CLIENT_REQUEST_ID,
+        }),
+        body: JSON.stringify({
+          expectedVersion: 7,
+          projectVersionId: feedback.projectVersionId,
+          ahaDecision: feedback.ahaDecision,
+        }),
+        signal: abortController.signal,
+      }),
+    );
+    expect(fetcher).toHaveBeenNthCalledWith(
+      3,
+      `http://localhost:4000/api/v1/projects/${PROJECT_ID}/confirm-overall`,
+      expect.objectContaining({
+        method: 'POST',
+        credentials: 'include',
+        headers: expect.objectContaining({
+          'X-CSRF-Token': 'csrf-project-token',
+          'X-Request-Id': CLIENT_REQUEST_ID,
+        }),
+        body: JSON.stringify({ expectedVersion: 8, decision: 'CONFIRMED' }),
+        signal: abortController.signal,
+      }),
+    );
+  });
+
+  it('requires CSRF and rejects malformed decision success bodies', async () => {
+    const client = clientFor(vi.fn<typeof fetch>());
+    await expect(
+      client.submitProjectResultFeedback(PROJECT_ID, {
+        expectedVersion: 7,
+        projectVersionId: '40000000-0000-4000-8000-000000000001',
+        ahaDecision: 'NO_NEW_VALUE',
+      }),
+    ).rejects.toMatchObject({
+      status: 401,
+      code: 'AUTHENTICATION_REQUIRED',
+    });
+
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(sessionResponse())
+      .mockResolvedValueOnce(
+        Response.json(
+          {
+            projectId: PROJECT_ID,
+            stage: 'PAUSED',
+            optimisticVersion: 9,
+            updatedAt: 'not-a-date',
+            pausedResumeTarget: 'LIGHT_RESULT_READY',
+          },
+          { status: 200 },
+        ),
+      );
+    const authenticated = clientFor(fetcher);
+    await authenticated.getSession();
+    await expect(
+      authenticated.confirmProjectOverall(PROJECT_ID, {
+        expectedVersion: 8,
+        decision: 'PAUSED',
+      }),
+    ).rejects.toMatchObject({ status: 200, requestId: CLIENT_REQUEST_ID });
+  });
+
+  it.each([
+    ['OVERALL_CONFIRMED', 'LIGHT_RESULT_READY'],
+    ['PAUSED', null],
+  ] as const)(
+    'rejects the inconsistent %s resume-target invariant',
+    async (stage, pausedResumeTarget) => {
+      const fetcher = vi
+        .fn<typeof fetch>()
+        .mockResolvedValueOnce(sessionResponse())
+        .mockResolvedValueOnce(
+          Response.json(
+            {
+              projectId: PROJECT_ID,
+              stage,
+              optimisticVersion: 9,
+              updatedAt: '2026-07-22T09:05:00.000Z',
+              pausedResumeTarget,
+            },
+            { status: 200 },
+          ),
+        );
+      const client = clientFor(fetcher);
+      await client.getSession();
+
+      await expect(
+        client.confirmProjectOverall(PROJECT_ID, {
+          expectedVersion: 8,
+          decision: stage === 'PAUSED' ? 'PAUSED' : 'CONFIRMED',
+        }),
+      ).rejects.toMatchObject({ status: 200, requestId: CLIENT_REQUEST_ID });
+    },
+  );
+});

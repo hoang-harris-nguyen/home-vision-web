@@ -67,7 +67,15 @@ describe("Flow 3 analysis and result surfaces", () => {
       screen.getByRole("radio", { name: "Có, tôi thấy điều cần trao đổi" }),
     );
     fireEvent.click(screen.getByRole("radio", { name: "Đúng hướng để tiếp tục" }));
-    expect(screen.getByRole("link", { name: "Thử một thay đổi có kiểm soát" })).toBeTruthy();
+    expect(
+      screen.queryByRole("link", { name: "Thử một thay đổi có kiểm soát" }),
+    ).toBeNull();
+    expect(
+      screen.getByText(/Thay đổi có kiểm soát sẽ được mở ở giai đoạn tiếp theo/),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Về danh sách dự án" }).getAttribute("href"),
+    ).toBe("/projects");
   });
 
   it("uses unique accessible SVG IDs and renders additional valid zones", () => {

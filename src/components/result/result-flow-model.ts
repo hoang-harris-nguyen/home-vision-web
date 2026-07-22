@@ -402,6 +402,7 @@ export function getCanonicalFlow3Route(state: Flow3State): string {
         ? `${base}/results`
         : `${base}/analysis`;
     case "OVERALL_CONFIRMED":
+      return `${base}/results`;
     case "CHANGE_PREVIEW":
       return `${base}/changes`;
     case "VERSION_READY":
@@ -420,8 +421,6 @@ export function isFlow3RouteAllowed(
   // Keep the completed screen visible when it contains an explicit next-step CTA.
   // This avoids surprising navigation immediately after a radio/button action.
   if (state.stage === "LIGHT_RESULT_READY" && pathname === `${base}/analysis`)
-    return true;
-  if (state.stage === "OVERALL_CONFIRMED" && pathname === `${base}/results`)
     return true;
   if (state.stage === "VERSION_READY" && pathname === `${base}/changes`)
     return true;

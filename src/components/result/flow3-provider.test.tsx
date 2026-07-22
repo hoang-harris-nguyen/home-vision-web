@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ApiClient } from "@/api/client/api-client";
+import { ApiRequestError, type ApiClient } from "@/api/client/api-client";
 import { Flow3Provider, useFlow3 } from "./flow3-provider";
 import { flow3StorageKey, serializeFlow3State } from "./synthetic-flow-storage";
 import { createInitialFlow3State, flow3Reducer } from "./result-flow-model";
@@ -57,14 +57,28 @@ function project(activeJob = null as ReturnType<typeof job> | null, ready = fals
 }
 
 function Probe() {
-  const { state, analysisError, startAnalysis, refreshAnalysis } = useFlow3();
+  const {
+    state,
+    analysisError,
+    decisionError,
+    startAnalysis,
+    refreshAnalysis,
+    recordAha,
+    confirmOverall,
+  } = useFlow3();
   return (
     <div>
       <p>{state.projectName}</p>
       <p>{state.analysis.status}</p>
+      <p>{state.stage}</p>
+      <p>{state.aha ?? "NO_AHA"}</p>
+      <p>{state.overall ?? "NO_OVERALL"}</p>
       <p>{analysisError?.retryable ? "RETRYABLE" : "NO_ERROR"}</p>
+      <p>{decisionError ? "DECISION_ERROR" : "NO_DECISION_ERROR"}</p>
       <button onClick={() => void startAnalysis()}>start</button>
       <button onClick={() => void refreshAnalysis()}>refresh</button>
+      <button onClick={() => void recordAha("YES_NEW_DECISION")}>feedback</button>
+      <button onClick={() => void confirmOverall("CONFIRMED")}>confirm</button>
     </div>
   );
 }
@@ -184,5 +198,89 @@ describe("Flow3Provider", () => {
 
     expect(await screen.findByText("FAILED")).toBeTruthy();
     expect(screen.getByText("RETRYABLE")).toBeTruthy();
+  });
+
+  it("persists feedback and overall decisions before exposing canonical state", async () => {
+    const ready = project(null, true);
+    ready.project.optimisticVersion = 7;
+    const withFeedback = structuredClone(ready);
+    withFeedback.project.optimisticVersion = 8;
+    withFeedback.result!.ahaDecision = "YES_NEW_DECISION";
+    const confirmed = structuredClone(withFeedback);
+    confirmed.project.optimisticVersion = 9;
+    (confirmed.project as { stage: string }).stage = "OVERALL_CONFIRMED";
+    const apiClient = {
+      getProject: vi
+        .fn()
+        .mockResolvedValueOnce(ready)
+        .mockResolvedValueOnce(withFeedback)
+        .mockResolvedValueOnce(confirmed),
+      getCsrfToken: vi.fn().mockReturnValue("csrf-token"),
+      getSession: vi.fn(),
+      submitProjectResultFeedback: vi.fn().mockResolvedValue({
+        projectVersionId: ready.project.currentProjectVersionId,
+        ahaDecision: "YES_NEW_DECISION",
+        recordedAt: "2026-07-22T09:00:00.000Z",
+      }),
+      confirmProjectOverall: vi.fn().mockResolvedValue({
+        projectId: PROJECT_ID,
+        stage: "OVERALL_CONFIRMED",
+        optimisticVersion: 9,
+        updatedAt: "2026-07-22T09:05:00.000Z",
+        pausedResumeTarget: null,
+      }),
+    } as unknown as ApiClient;
+
+    render(
+      <Flow3Provider projectId={PROJECT_ID} remote apiClient={apiClient}>
+        <Probe />
+      </Flow3Provider>,
+    );
+    expect(await screen.findByText("NO_AHA")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "feedback" }));
+    expect(await screen.findByText("YES_NEW_DECISION")).toBeTruthy();
+    expect(apiClient.submitProjectResultFeedback).toHaveBeenCalledWith(
+      PROJECT_ID,
+      {
+        expectedVersion: 7,
+        projectVersionId: ready.project.currentProjectVersionId,
+        ahaDecision: "YES_NEW_DECISION",
+      },
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "confirm" }));
+    expect(await screen.findByText("OVERALL_CONFIRMED")).toBeTruthy();
+    expect(await screen.findByText("CONFIRMED")).toBeTruthy();
+    expect(apiClient.confirmProjectOverall).toHaveBeenCalledWith(PROJECT_ID, {
+      expectedVersion: 8,
+      decision: "CONFIRMED",
+    });
+  });
+
+  it("does not apply an optimistic feedback decision when the mutation fails", async () => {
+    const ready = project(null, true);
+    ready.project.optimisticVersion = 7;
+    const apiClient = {
+      getProject: vi.fn().mockResolvedValue(ready),
+      getCsrfToken: vi.fn().mockReturnValue("csrf-token"),
+      getSession: vi.fn(),
+      submitProjectResultFeedback: vi
+        .fn()
+        .mockRejectedValue(new ApiRequestError(409, "Stale result", {
+          code: "PROJECT_VERSION_CONFLICT",
+          requestId: "decision-request-1",
+        })),
+    } as unknown as ApiClient;
+
+    render(
+      <Flow3Provider projectId={PROJECT_ID} remote apiClient={apiClient}>
+        <Probe />
+      </Flow3Provider>,
+    );
+    expect(await screen.findByText("NO_AHA")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "feedback" }));
+    expect(await screen.findByText("DECISION_ERROR")).toBeTruthy();
+    expect(screen.getByText("NO_AHA")).toBeTruthy();
+    expect(screen.getByText("LIGHT_RESULT_READY")).toBeTruthy();
   });
 });

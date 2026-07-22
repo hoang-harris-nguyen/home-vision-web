@@ -73,6 +73,21 @@ type JobResource =
   StartProjectAnalysisOperation["responses"][202]["content"]["application/json"];
 type GetJobOperation = operations["getJobV1"];
 type GetJobId = GetJobOperation["parameters"]["path"]["jobId"];
+type SubmitResultFeedbackOperation =
+  operations["submitProjectResultFeedbackV1"];
+type SubmitResultFeedbackId =
+  SubmitResultFeedbackOperation["parameters"]["path"]["projectId"];
+type SubmitResultFeedbackBody =
+  SubmitResultFeedbackOperation["requestBody"]["content"]["application/json"];
+type ResultFeedback =
+  SubmitResultFeedbackOperation["responses"][201]["content"]["application/json"];
+type ConfirmOverallOperation = operations["confirmProjectOverallV1"];
+type ConfirmOverallId =
+  ConfirmOverallOperation["parameters"]["path"]["projectId"];
+type ConfirmOverallBody =
+  ConfirmOverallOperation["requestBody"]["content"]["application/json"];
+type ProjectStateMutation =
+  ConfirmOverallOperation["responses"][200]["content"]["application/json"];
 type ApiErrorEnvelope = components["schemas"]["ApiErrorResponseDto"];
 type ApiErrorCode = ApiErrorEnvelope["error"]["code"];
 type ApiErrorDetails = ApiErrorEnvelope["error"]["details"];
@@ -406,6 +421,36 @@ function isJobResource(value: unknown): value is JobResource {
   );
 }
 
+function isResultFeedback(value: unknown): value is ResultFeedback {
+  return (
+    isRecord(value) &&
+    typeof value.projectVersionId === "string" &&
+    (value.ahaDecision === "YES_NEW_DECISION" ||
+      value.ahaDecision === "NO_NEW_VALUE") &&
+    typeof value.recordedAt === "string" &&
+    Number.isFinite(Date.parse(value.recordedAt))
+  );
+}
+
+function isProjectStateMutation(
+  value: unknown,
+): value is ProjectStateMutation {
+  if (!isRecord(value)) return false;
+  const hasCanonicalResumeTarget =
+    value.stage === "PAUSED"
+      ? value.pausedResumeTarget === "LIGHT_RESULT_READY"
+      : value.stage === "OVERALL_CONFIRMED" &&
+        value.pausedResumeTarget === null;
+  return (
+    typeof value.projectId === "string" &&
+    (value.stage === "OVERALL_CONFIRMED" || value.stage === "PAUSED") &&
+    Number.isInteger(value.optimisticVersion) &&
+    typeof value.updatedAt === "string" &&
+    Number.isFinite(Date.parse(value.updatedAt)) &&
+    hasCanonicalResumeTarget
+  );
+}
+
 async function readErrorEnvelope(
   response: Response,
 ): Promise<ApiErrorEnvelope | undefined> {
@@ -570,6 +615,52 @@ async function readAnalysisJobResponse(
     });
   }
   if (!isJobResource(value)) {
+    throw new ApiRequestError(response.status, "Invalid API response body", {
+      requestId,
+    });
+  }
+  return value;
+}
+
+async function readResultDecisionResponse<T>(
+  response: Response,
+  expectedStatus: 200 | 201,
+  sentRequestId: string,
+  validate: (value: unknown) => value is T,
+): Promise<T> {
+  const responseRequestId = response.headers.get("X-Request-Id");
+  const requestId = isRequestId(responseRequestId)
+    ? responseRequestId
+    : sentRequestId;
+  if (!response.ok) {
+    const envelope = await readErrorEnvelope(response);
+    throw new ApiRequestError(
+      response.status,
+      envelope?.error.message ??
+        `API request failed with status ${response.status}`,
+      {
+        requestId,
+        code: envelope?.error.code,
+        details: envelope?.error.details,
+      },
+    );
+  }
+  if (response.status !== expectedStatus) {
+    throw new ApiRequestError(
+      response.status,
+      `Unexpected API response status ${response.status}`,
+      { requestId },
+    );
+  }
+  let value: unknown;
+  try {
+    value = await response.json();
+  } catch {
+    throw new ApiRequestError(response.status, "Invalid API response body", {
+      requestId,
+    });
+  }
+  if (!validate(value)) {
     throw new ApiRequestError(response.status, "Invalid API response body", {
       requestId,
     });
@@ -1242,6 +1333,78 @@ export function createApiClient({
       );
       if (response.status === 401) csrfToken = undefined;
       return readAnalysisJobResponse(response, 200, sentRequestId);
+    },
+
+    async submitProjectResultFeedback(
+      projectId: SubmitResultFeedbackId,
+      body: SubmitResultFeedbackBody,
+      options: { signal?: AbortSignal } = {},
+    ): Promise<ResultFeedback> {
+      if (!csrfToken) {
+        throw new ApiRequestError(401, "Authentication required", {
+          requestId: createSafeRequestId(requestIdFactory),
+          code: "AUTHENTICATION_REQUIRED",
+        });
+      }
+      const sentRequestId = createSafeRequestId(requestIdFactory);
+      const response = await fetcher(
+        `${normalizedBaseUrl}/api/v1/projects/${encodeURIComponent(projectId)}/result-feedback`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+            "X-CSRF-Token": csrfToken,
+            "X-Request-Id": sentRequestId,
+          },
+          body: JSON.stringify(body),
+          signal: options.signal,
+        },
+      );
+      if (response.status === 401) csrfToken = undefined;
+      return readResultDecisionResponse(
+        response,
+        201,
+        sentRequestId,
+        isResultFeedback,
+      );
+    },
+
+    async confirmProjectOverall(
+      projectId: ConfirmOverallId,
+      body: ConfirmOverallBody,
+      options: { signal?: AbortSignal } = {},
+    ): Promise<ProjectStateMutation> {
+      if (!csrfToken) {
+        throw new ApiRequestError(401, "Authentication required", {
+          requestId: createSafeRequestId(requestIdFactory),
+          code: "AUTHENTICATION_REQUIRED",
+        });
+      }
+      const sentRequestId = createSafeRequestId(requestIdFactory);
+      const response = await fetcher(
+        `${normalizedBaseUrl}/api/v1/projects/${encodeURIComponent(projectId)}/confirm-overall`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+            "X-CSRF-Token": csrfToken,
+            "X-Request-Id": sentRequestId,
+          },
+          body: JSON.stringify(body),
+          signal: options.signal,
+        },
+      );
+      if (response.status === 401) csrfToken = undefined;
+      return readResultDecisionResponse(
+        response,
+        200,
+        sentRequestId,
+        isProjectStateMutation,
+      );
     },
 
     async getHealth(
