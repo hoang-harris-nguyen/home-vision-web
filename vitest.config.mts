@@ -13,6 +13,7 @@ export default defineConfig({
       "scripts/generate-api.test.mjs",
       "scripts/next-structure.test.mjs",
       "e2e/**",
+      "integration-e2e/**",
       "**/node_modules/**",
     ],
   },

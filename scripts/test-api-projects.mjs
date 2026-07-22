@@ -19,6 +19,7 @@ const modes = [
 const children = [];
 const databases = [];
 let integrationChild;
+let browserIntegrationChild;
 let cleaningUp = false;
 
 function validateAdminUrl(rawUrl) {
@@ -213,6 +214,7 @@ async function cleanup() {
   const ownedChildren = [
     ...children.map((record) => record.child),
     ...(integrationChild ? [integrationChild] : []),
+    ...(browserIntegrationChild ? [browserIntegrationChild] : []),
   ];
   for (const child of ownedChildren) terminateChild(child, "SIGTERM");
   const graceful = await Promise.all(
@@ -274,6 +276,44 @@ function runIntegrationTests(sessionDatabaseUrl, timeoutMs = 45_000) {
   });
 }
 
+function runBrowserIntegrationTests(timeoutMs = 120_000) {
+  return new Promise((resolveRun, reject) => {
+    const child = spawn(
+      "pnpm",
+      [
+        "exec",
+        "playwright",
+        "test",
+        "--config",
+        "playwright.projects-real.config.ts",
+      ],
+      {
+        cwd: process.cwd(),
+        detached: process.platform !== "win32",
+        env: {
+          ...process.env,
+          NEXT_PUBLIC_API_URL: "http://localhost:4112",
+        },
+        stdio: "inherit",
+      },
+    );
+    browserIntegrationChild = child;
+    const timeout = setTimeout(() => {
+      terminateChild(child, "SIGKILL");
+      reject(new Error(`Console project browser tests exceeded ${timeoutMs}ms.`));
+    }, timeoutMs);
+    child.once("error", (error) => {
+      clearTimeout(timeout);
+      reject(error);
+    });
+    child.once("exit", (code, signal) => {
+      clearTimeout(timeout);
+      if (code === 0) resolveRun();
+      else reject(new Error(`Console project browser tests exited with ${code ?? signal}.`));
+    });
+  });
+}
+
 for (const [signal, exitCode] of [["SIGINT", 130], ["SIGTERM", 143]]) {
   process.once(signal, async () => {
     await cleanup();
@@ -288,6 +328,7 @@ try {
   const records = modes.map((mode, index) => startApi(mode, ownedDatabases[index]));
   await Promise.all(records.map((record) => waitForReadiness(record)));
   await runIntegrationTests(ownedDatabases[1].connectionUrl);
+  await runBrowserIntegrationTests();
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
   process.exitCode = 1;
