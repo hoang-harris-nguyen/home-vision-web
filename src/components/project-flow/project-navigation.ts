@@ -1,25 +1,14 @@
 import type { createApiClient } from "@/api/client/api-client";
+import { viProjectCopy } from "@/i18n/locales/vi/project";
 
 type ApiClient = ReturnType<typeof createApiClient>;
 type ProjectReadModel = Awaited<ReturnType<ApiClient["getProject"]>>;
 export type ProjectStage = ProjectReadModel["project"]["stage"];
 
-const stageLabels: Record<ProjectStage, string> = {
-  READINESS: "Đang xác định mức phù hợp",
-  HOME_DNA_DRAFT: "Đang làm Home DNA",
-  UNDERSTANDING_REVIEW: "Đang xem lại cách hiểu",
-  ANALYSIS_PENDING: "Chờ phân tích",
-  ANALYSIS_RUNNING: "Đang phân tích",
-  LIGHT_RESULT_READY: "Có kết quả đầu tiên",
-  OVERALL_CONFIRMED: "Đã xác nhận phương án",
-  CHANGE_DRAFT: "Đang mô tả thay đổi",
-  CHANGE_PREVIEW: "Có thay đổi chờ duyệt",
-  VERSION_GENERATING: "Đang tạo phiên bản mới",
-  VERSION_READY: "Có phiên bản mới",
-  PRIVATE_REVIEW: "Đang nhận góp ý riêng",
-  COMPLETED: "Đã hoàn thành",
-  PAUSED: "Đang tạm dừng",
-};
+const stageLabels = viProjectCopy.stageLabels satisfies Record<
+  ProjectStage,
+  string
+>;
 
 const resumeSegments: Record<ProjectStage, string> = {
   READINESS: "home-dna",

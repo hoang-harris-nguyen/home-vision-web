@@ -27,6 +27,7 @@ const vi = {
     faq: "Câu hỏi",
     scope: "Phạm vi và dữ liệu",
     cta: "Bắt đầu Home DNA miễn phí",
+    console: "Mở console",
   },
   hero: {
     eyebrow: "Dành cho gia đình lần đầu xây nhà phố",
@@ -237,6 +238,7 @@ const en = {
     faq: "Questions",
     scope: "Scope and data",
     cta: "Start Home DNA for free",
+    console: "Open console",
   },
   hero: {
     eyebrow: "For families building a townhouse for the first time",

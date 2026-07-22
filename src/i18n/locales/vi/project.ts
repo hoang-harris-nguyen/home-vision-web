@@ -1,4 +1,26 @@
 export const viProjectCopy = {
+  metadata: {
+    title: "Tổng quan dự án | Home Vision",
+    description: "Xem tiến trình và tiếp tục dự án Home Vision của gia đình bạn.",
+  },
+  flowNavigationLabel: "Điều hướng dự án",
+  overviewBackLabel: "Tổng quan dự án",
+  stageLabels: {
+    READINESS: "Đang xác định mức phù hợp",
+    HOME_DNA_DRAFT: "Đang làm Home DNA",
+    UNDERSTANDING_REVIEW: "Đang xem lại cách hiểu",
+    ANALYSIS_PENDING: "Chờ phân tích",
+    ANALYSIS_RUNNING: "Đang phân tích",
+    LIGHT_RESULT_READY: "Có kết quả đầu tiên",
+    OVERALL_CONFIRMED: "Đã xác nhận phương án",
+    CHANGE_DRAFT: "Đang mô tả thay đổi",
+    CHANGE_PREVIEW: "Có thay đổi chờ duyệt",
+    VERSION_GENERATING: "Đang tạo phiên bản mới",
+    VERSION_READY: "Có phiên bản mới",
+    PRIVATE_REVIEW: "Đang nhận góp ý riêng",
+    COMPLETED: "Đã hoàn thành",
+    PAUSED: "Đang tạm dừng",
+  },
   loading: "Đang tải dự án…",
   authenticationTitle: "Cần đăng nhập để mở dự án",
   authenticationBody:

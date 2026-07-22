@@ -1,4 +1,5 @@
 import { viRuntimeCopy } from "@/i18n/locales/vi/runtime";
+import { viProjectCopy } from "@/i18n/locales/vi/project";
 import type { ReactNode } from "react";
 import { ProjectReflectionPanel } from "./project-reflection-panel";
 import { AuthSessionControls } from "@/components/auth/auth-session-controls";
@@ -64,7 +65,7 @@ export function ProjectFlowShell({
         </div>
       </header>
       {projectHref && projectBackLabel ? (
-        <nav className={styles.projectNavigation} aria-label="Điều hướng dự án">
+        <nav className={styles.projectNavigation} aria-label={viProjectCopy.flowNavigationLabel}>
           <Link href={projectHref} aria-label={projectBackLabel}>
             ← {projectBackLabel}
           </Link>

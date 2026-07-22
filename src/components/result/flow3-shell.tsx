@@ -1,5 +1,6 @@
 "use client";
 import { viRuntimeCopy } from "@/i18n/locales/vi/runtime";
+import { viProjectCopy } from "@/i18n/locales/vi/project";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ConceptBoundary } from "@/components/project-flow/concept-boundary";
@@ -35,7 +36,7 @@ export function Flow3Shell({
       projectName={state.projectName}
       saveStatus={viRuntimeCopy["components_result_flow3Shell.copy007"]}
       projectHref={`/projects/${encodeURIComponent(projectId)}`}
-      projectBackLabel="Tổng quan dự án"
+      projectBackLabel={viProjectCopy.overviewBackLabel}
       continueLater={
         <Link href="/console">
           {viRuntimeCopy["components_result_flow3Shell.copy008"]}

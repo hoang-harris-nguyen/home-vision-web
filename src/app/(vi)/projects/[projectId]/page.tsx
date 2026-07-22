@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { ProjectOverview } from "@/components/project-overview/project-overview";
+import { viProjectCopy } from "@/i18n/locales/vi/project";
 
 export const metadata: Metadata = {
-  title: "Tổng quan dự án | Home Vision",
-  description: "Xem tiến trình và tiếp tục dự án Home Vision của gia đình bạn.",
+  title: viProjectCopy.metadata.title,
+  description: viProjectCopy.metadata.description,
   robots: { index: false, follow: false, nocache: true },
 };
 
