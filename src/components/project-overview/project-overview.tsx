@@ -11,6 +11,7 @@ import {
   type ProjectStage,
 } from "@/components/project-flow/project-navigation";
 import { homeDnaConfirmationCopy } from "@/i18n/locales/vi/home-dna";
+import { viProjectCopy } from "@/i18n/locales/vi/project";
 import styles from "./project-overview.module.css";
 
 type ProjectClient = Pick<ReturnType<typeof createApiClient>, "getProject">;
@@ -22,36 +23,16 @@ type LoadState =
   | { status: "ready"; project: ProjectReadModel }
   | { status: "authentication" | "not-found" | "invalid" | "error" };
 
-const journeySteps = [
-  "Home DNA",
-  "Hiểu đúng nhu cầu",
-  "Kết quả",
-  "Thay đổi",
-  "Phiên bản",
-  "Gia đình review",
-] as const;
-
-const homeDnaSteps = [
-  { id: "family", label: "Gia đình" },
-  { id: "lifestyle", label: "Lối sống" },
-  { id: "priorities", label: "Ưu tiên" },
-  { id: "site", label: "Khu đất" },
-  { id: "review", label: "Rà soát" },
-] as const satisfies ReadonlyArray<{
+const copy = viProjectCopy.overview;
+const journeySteps = copy.journeySteps;
+const homeDnaSteps = copy.homeDnaSteps satisfies ReadonlyArray<{
   id: keyof ProjectReadModel["intake"]["completion"];
   label: string;
 }>;
-
-const homeTypeLabels: Record<
+const homeTypeLabels = copy.homeTypeLabels satisfies Record<
   ProjectReadModel["project"]["homeType"],
   string
-> = {
-  townhouse: "Nhà phố",
-  villa: "Biệt thự",
-  apartment: "Căn hộ",
-  renovation: "Cải tạo",
-  other: "Loại nhà khác",
-};
+>;
 
 export function ProjectOverview({
   projectId,
@@ -118,17 +99,17 @@ export function ProjectOverview({
 
   return (
     <main className={styles.page}>
-      <nav className={styles.topNav} aria-label="Điều hướng dự án">
-        <Link href="/console">← Về console</Link>
+      <nav className={styles.topNav} aria-label={copy.navigationLabel}>
+        <Link href="/console">{copy.backToConsole}</Link>
         <span>{projectStageLabel(identity.stage)}</span>
       </nav>
 
       <header className={styles.header}>
         <div>
-          <p className={styles.eyebrow}>TỔNG QUAN DỰ ÁN</p>
+          <p className={styles.eyebrow}>{copy.eyebrow}</p>
           <h1>{identity.name}</h1>
           <p>
-            {homeTypeLabels[identity.homeType]} · Cập nhật {formatDate(identity.updatedAt)}
+            {homeTypeLabels[identity.homeType]} · {copy.updated(formatDate(identity.updatedAt))}
           </p>
         </div>
         <Link
@@ -142,7 +123,7 @@ export function ProjectOverview({
       <section className={styles.journey} aria-labelledby="journey-title">
         <div className={styles.sectionHeading}>
           <p>01</p>
-          <h2 id="journey-title">Hành trình dự án</h2>
+          <h2 id="journey-title">{copy.journeyTitle}</h2>
         </div>
         <ol>
           {journeySteps.map((step, index) => {
@@ -161,14 +142,14 @@ export function ProjectOverview({
       <section className={styles.snapshot} aria-labelledby="snapshot-title">
         <div className={styles.sectionHeading}>
           <p>02</p>
-          <h2 id="snapshot-title">Trạng thái hiện tại</h2>
+          <h2 id="snapshot-title">{copy.snapshotTitle}</h2>
         </div>
         <dl>
-          <div><dt>Home DNA</dt><dd>{homeDnaProgressLabel(completedIntake, inProgressIntake)}</dd></div>
-          <div><dt>Phiên bản</dt><dd>{identity.currentProjectVersionId ? "Có phiên bản hiện tại" : "Chưa có phiên bản"}</dd></div>
-          <div><dt>Gia đình</dt><dd>{project.privateReview ? "Review đang mở" : "Chưa mở review"}</dd></div>
+          <div><dt>{copy.homeDnaLabel}</dt><dd>{homeDnaProgressLabel(completedIntake, inProgressIntake)}</dd></div>
+          <div><dt>{copy.versionLabel}</dt><dd>{identity.currentProjectVersionId ? copy.currentVersion : copy.noVersion}</dd></div>
+          <div><dt>{copy.familyLabel}</dt><dd>{project.privateReview ? copy.reviewOpen : copy.reviewClosed}</dd></div>
         </dl>
-        <ol className={styles.intakeSteps} aria-label="Tiến trình Home DNA">
+        <ol className={styles.intakeSteps} aria-label={copy.homeDnaProgressLabel}>
           {homeDnaSteps.map((step, index) => {
             const completion = project.intake.completion[step.id];
             const status = intakeStepStatus(completion);
@@ -191,8 +172,8 @@ export function ProjectOverview({
 }
 
 function homeDnaProgressLabel(completed: number, inProgress: number): string {
-  const completedLabel = `${completed}/${homeDnaSteps.length} phần đã hoàn thành`;
-  return inProgress > 0 ? `${completedLabel} · ${inProgress} đang làm` : completedLabel;
+  const completedLabel = copy.completedProgress(completed, homeDnaSteps.length);
+  return inProgress > 0 ? `${completedLabel} · ${copy.inProgressSuffix(inProgress)}` : completedLabel;
 }
 
 function intakeStepStatus(
@@ -206,9 +187,9 @@ function intakeStepStatus(
 function intakeStepStatusLabel(
   completion: IntakeCompletionStatus,
 ): string {
-  if (completion === "COMPLETE") return "Đã hoàn thành";
-  if (completion === "IN_PROGRESS") return "Đang thực hiện";
-  return "Chưa bắt đầu";
+  if (completion === "COMPLETE") return copy.complete;
+  if (completion === "IN_PROGRESS") return copy.inProgress;
+  return copy.notStarted;
 }
 
 function stepStatus(stage: ProjectStage, index: number, current: number) {
@@ -219,40 +200,34 @@ function stepStatus(stage: ProjectStage, index: number, current: number) {
 }
 
 function statusLabel(status: "complete" | "current" | "upcoming") {
-  if (status === "complete") return "Đã hoàn thành";
-  if (status === "current") return "Đang thực hiện";
-  return "Chưa đến bước này";
+  if (status === "complete") return copy.complete;
+  if (status === "current") return copy.inProgress;
+  return copy.upcoming;
 }
 
 function nextActionLabel(stage: ProjectStage): string {
-  if (stage === "READINESS" || stage === "HOME_DNA_DRAFT") return "Tiếp tục Home DNA";
+  if (stage === "READINESS" || stage === "HOME_DNA_DRAFT") return copy.continueHomeDna;
   if (stage === "UNDERSTANDING_REVIEW") {
     return homeDnaConfirmationCopy.reopenConfirmed;
   }
-  if (stage === "ANALYSIS_PENDING" || stage === "ANALYSIS_RUNNING") return "Xem tiến trình phân tích";
-  if (stage === "LIGHT_RESULT_READY" || stage === "COMPLETED") return "Xem kết quả";
-  if (stage === "CHANGE_DRAFT" || stage === "CHANGE_PREVIEW") return "Tiếp tục thay đổi";
-  if (stage === "VERSION_GENERATING" || stage === "VERSION_READY") return "Xem phiên bản";
-  return "Mở bước hiện tại";
+  if (stage === "ANALYSIS_PENDING" || stage === "ANALYSIS_RUNNING") return copy.analysisProgress;
+  if (stage === "LIGHT_RESULT_READY" || stage === "COMPLETED") return copy.viewResult;
+  if (stage === "CHANGE_DRAFT" || stage === "CHANGE_PREVIEW") return copy.continueChange;
+  if (stage === "VERSION_GENERATING" || stage === "VERSION_READY") return copy.viewVersion;
+  return copy.openCurrentStep;
 }
 
 function OverviewLoading() {
-  return <main className={styles.loading} aria-busy="true" aria-label="Đang tải tổng quan dự án"><span /><span /><span /></main>;
+  return <main className={styles.loading} aria-busy="true" aria-label={copy.loadingLabel}><span /><span /><span /></main>;
 }
 
 function OverviewError({ status, onRetry }: { status: Exclude<LoadState["status"], "loading" | "ready">; onRetry: () => void }) {
-  const content = status === "authentication"
-    ? ["Cần đăng nhập để mở dự án", "Đăng nhập lại để tiếp tục dự án của bạn."]
-    : status === "not-found"
-      ? ["Không tìm thấy dự án", "Dự án không tồn tại hoặc bạn không có quyền truy cập."]
-      : status === "invalid"
-        ? ["Đường dẫn dự án không hợp lệ", "Hãy quay lại console để chọn một dự án."]
-        : ["Chưa thể mở dự án", "Dữ liệu của bạn vẫn an toàn. Vui lòng thử lại."];
+  const content = copy.errors[status];
   return (
     <main className={styles.errorState}>
-      <p className={styles.eyebrow}>TỔNG QUAN DỰ ÁN</p>
-      <h1>{content[0]}</h1><p>{content[1]}</p>
-      <div>{status === "authentication" ? <Link href="/login">Đăng nhập</Link> : status === "error" ? <button type="button" onClick={onRetry}>Thử lại</button> : null}<Link href="/console">Về console</Link></div>
+      <p className={styles.eyebrow}>{copy.eyebrow}</p>
+      <h1>{content.title}</h1><p>{content.body}</p>
+      <div>{status === "authentication" ? <Link href="/login">{copy.signIn}</Link> : status === "error" ? <button type="button" onClick={onRetry}>{copy.retry}</button> : null}<Link href="/console">{copy.consoleLink}</Link></div>
     </main>
   );
 }
