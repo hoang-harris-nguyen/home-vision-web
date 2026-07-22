@@ -17,20 +17,21 @@ describe("Flow 3 analysis and result surfaces", () => {
   afterEach(cleanup);
   beforeEach(() => sessionStorage.clear());
 
-  it("shows real named synthetic job states without a fake percentage", () => {
+  it("shows named job states without a fake percentage", async () => {
     render(
       <Flow3Provider projectId="demo-townhouse">
         <AnalysisScreen projectId="demo-townhouse" />
       </Flow3Provider>,
     );
+    await finishHydration();
 
     expect(screen.queryByText(/%/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Bắt đầu phân tích" }));
     expect(screen.getByText("Đang tổng hợp Home DNA")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Tiếp tục kiểm tra" }));
-    fireEvent.click(screen.getByRole("button", { name: "Tiếp tục kiểm tra" }));
-    fireEvent.click(screen.getByRole("button", { name: "Hoàn tất kiểm tra" }));
+    fireEvent.click(screen.getByRole("button", { name: "Làm mới trạng thái" }));
+    fireEvent.click(screen.getByRole("button", { name: "Làm mới trạng thái" }));
+    fireEvent.click(screen.getByRole("button", { name: "Làm mới trạng thái" }));
 
     expect(screen.getByRole("link", { name: "Xem kết quả" })).toBeTruthy();
   });

@@ -11,7 +11,7 @@ export default async function Flow3Layout({
 }) {
   const { projectId } = await params;
   return (
-    <Flow3Provider projectId={projectId}>
+    <Flow3Provider projectId={projectId} remote>
       <Flow3RouteGuard>{children}</Flow3RouteGuard>
     </Flow3Provider>
   );

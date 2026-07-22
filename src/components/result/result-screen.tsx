@@ -59,7 +59,14 @@ function RecommendationCard({ item }: { item: RecommendationView }) {
   );
 }
 export function AnalysisScreen({ projectId }: { projectId: string }) {
-  const { state, dispatch } = useFlow3();
+  const {
+    state,
+    hydrated,
+    remoteStatus,
+    analysisError,
+    startAnalysis,
+    refreshAnalysis,
+  } = useFlow3();
   const { analysis } = state;
   const headingRef = useSurfaceFocus("analysis");
   const activeLabels = [
@@ -106,22 +113,72 @@ export function AnalysisScreen({ projectId }: { projectId: string }) {
       <p className={styles.notice}>
         {viRuntimeCopy["components_result_resultScreen.copy019"]}
       </p>
+      {!hydrated && remoteStatus === "loading" ? (
+        <p className={styles.statusNotice} role="status">
+          {viRuntimeCopy["components_result_resultScreen.copy042"]}
+        </p>
+      ) : null}
+      {analysisError ? (
+        <div className={styles.errorNotice} role="alert">
+          <strong>{viRuntimeCopy["components_result_resultScreen.copy043"]}</strong>
+          <p>{analysisError.message}</p>
+          {analysisError.requestId ? (
+            <small>
+              {viRuntimeCopy["components_result_resultScreen.copy044"]}
+              {analysisError.requestId}
+            </small>
+          ) : null}
+        </div>
+      ) : null}
       <div className={styles.actions}>
-        {analysis.status === "PENDING" ? (
+        {analysis.status === "FAILED" ? (
+          analysisError?.retryable ? (
+            <button
+              className={styles.primary}
+              disabled={remoteStatus === "loading"}
+              onClick={() => void startAnalysis()}
+            >
+              {remoteStatus === "loading"
+                ? viRuntimeCopy["components_result_resultScreen.copy045"]
+                : viRuntimeCopy["components_result_resultScreen.copy046"]}
+            </button>
+          ) : (
+            <Link
+              className={styles.primary}
+              href={`/projects/${projectId}/home-dna`}
+            >
+              {viRuntimeCopy["components_result_resultScreen.copy050"]}
+            </Link>
+          )
+        ) : analysis.status === "PENDING" && analysis.jobId ? (
           <button
             className={styles.primary}
-            onClick={() => dispatch({ type: "START_ANALYSIS" })}
+            disabled={remoteStatus === "loading"}
+            onClick={() => void refreshAnalysis()}
           >
-            {viRuntimeCopy["components_result_resultScreen.copy020"]}
+            {remoteStatus === "loading"
+              ? viRuntimeCopy["components_result_resultScreen.copy047"]
+              : viRuntimeCopy["components_result_resultScreen.copy048"]}
+          </button>
+        ) : analysis.status === "PENDING" ? (
+          <button
+            className={styles.primary}
+            disabled={remoteStatus === "loading" || !hydrated}
+            onClick={() => void startAnalysis()}
+          >
+            {remoteStatus === "loading"
+              ? viRuntimeCopy["components_result_resultScreen.copy049"]
+              : viRuntimeCopy["components_result_resultScreen.copy020"]}
           </button>
         ) : analysis.status === "RUNNING" ? (
           <button
             className={styles.primary}
-            onClick={() => dispatch({ type: "ADVANCE_ANALYSIS" })}
+            disabled={remoteStatus === "loading"}
+            onClick={() => void refreshAnalysis()}
           >
-            {analysis.currentStep === 2
-              ? viRuntimeCopy["components_result_resultScreen.copy021"]
-              : viRuntimeCopy["components_result_resultScreen.copy022"]}
+            {remoteStatus === "loading"
+              ? viRuntimeCopy["components_result_resultScreen.copy047"]
+              : viRuntimeCopy["components_result_resultScreen.copy048"]}
           </button>
         ) : (
           <Link

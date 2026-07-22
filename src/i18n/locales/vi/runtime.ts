@@ -417,7 +417,7 @@ export const viRuntimeCopy = {
   "components_result_resultScreen.copy017": "Đang ",
   "components_result_resultScreen.copy018": "Đang chờ",
   "components_result_resultScreen.copy019":
-    "Bạn có thể rời trang. Job mẫu có ID ổn định và tiếp tục từ trạng thái đã lưu trong phiên.",
+    "Bạn có thể rời trang. Tiến trình được lưu trên máy chủ và sẽ tiếp tục khi bạn quay lại.",
   "components_result_resultScreen.copy020": "Bắt đầu phân tích",
   "components_result_resultScreen.copy021": "Hoàn tất kiểm tra",
   "components_result_resultScreen.copy022": "Tiếp tục kiểm tra",
@@ -445,6 +445,17 @@ export const viRuntimeCopy = {
   "components_result_resultScreen.copy039": "Chưa sẵn sàng quyết định",
   "components_result_resultScreen.copy040": "Cần sửa Home DNA",
   "components_result_resultScreen.copy041": "Thử một thay đổi có kiểm soát",
+  "components_result_resultScreen.copy042": "Đang tải trạng thái phân tích…",
+  "components_result_resultScreen.copy043": "Phân tích chưa thể hoàn tất",
+  "components_result_resultScreen.copy044": "Mã yêu cầu: ",
+  "components_result_resultScreen.copy045": "Đang thử lại…",
+  "components_result_resultScreen.copy046": "Thử lại phân tích",
+  "components_result_resultScreen.copy047": "Đang làm mới…",
+  "components_result_resultScreen.copy048": "Làm mới trạng thái",
+  "components_result_resultScreen.copy049": "Đang bắt đầu…",
+  "components_result_resultScreen.copy050": "Xem lại Home DNA",
+  "components_result_flow3Provider.copy001":
+    "Không thể kết nối với dịch vụ phân tích. Vui lòng thử lại.",
   "components_result_syntheticResultFixture.copy001":
     "Ưu tiên #1 · Không gian sinh hoạt chung",
   "components_result_syntheticResultFixture.copy002":
