@@ -24,16 +24,16 @@ const projectRead = {
   intake: {
     draft: {},
     completion: {
-      family: 'IN_PROGRESS',
-      lifestyle: 'NOT_STARTED',
-      priorities: 'NOT_STARTED',
-      site: 'NOT_STARTED',
-      review: 'NOT_STARTED',
+      family: 'COMPLETE',
+      lifestyle: 'COMPLETE',
+      priorities: 'COMPLETE',
+      site: 'COMPLETE',
+      review: 'IN_PROGRESS',
     },
     resumePosition: {
-      stage: 'family',
-      prioritySubstep: 'SELECT',
-      siteSubstep: 'MODE',
+      stage: 'review',
+      prioritySubstep: 'CLASSIFY',
+      siteSubstep: 'DETAILS',
       view: 'STAGE',
       followupIndex: 0,
     },
@@ -132,6 +132,16 @@ test('manages real project navigation without exposing payment actions', async (
   );
   await page.getByRole('link', { name: 'Tiếp tục Nhà của An' }).click();
   await expect(page.getByRole('heading', { name: 'Nhà của An' })).toBeVisible();
+  await expect(page.getByText('4/5 phần đã hoàn thành · 1 đang làm')).toBeVisible();
+  const homeDnaProgress = page.getByRole('list', { name: 'Tiến trình Home DNA' });
+  await expect(homeDnaProgress.getByText('Gia đình').locator('..')).toHaveAttribute(
+    'data-status',
+    'complete',
+  );
+  await expect(homeDnaProgress.getByText('Rà soát').locator('..')).toHaveAttribute(
+    'data-status',
+    'in-progress',
+  );
   await expect(page.getByRole('link', { name: 'Tiếp tục Home DNA' })).toHaveAttribute(
     'href',
     `/projects/${projectId}/home-dna`,

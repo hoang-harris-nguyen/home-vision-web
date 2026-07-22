@@ -15,6 +15,8 @@ import styles from "./project-overview.module.css";
 
 type ProjectClient = Pick<ReturnType<typeof createApiClient>, "getProject">;
 type ProjectReadModel = Awaited<ReturnType<ProjectClient["getProject"]>>;
+type IntakeCompletionStatus =
+  ProjectReadModel["intake"]["completion"][keyof ProjectReadModel["intake"]["completion"]];
 type LoadState =
   | { status: "loading" }
   | { status: "ready"; project: ProjectReadModel }
@@ -28,6 +30,17 @@ const journeySteps = [
   "Phiên bản",
   "Gia đình review",
 ] as const;
+
+const homeDnaSteps = [
+  { id: "family", label: "Gia đình" },
+  { id: "lifestyle", label: "Lối sống" },
+  { id: "priorities", label: "Ưu tiên" },
+  { id: "site", label: "Khu đất" },
+  { id: "review", label: "Rà soát" },
+] as const satisfies ReadonlyArray<{
+  id: keyof ProjectReadModel["intake"]["completion"];
+  label: string;
+}>;
 
 const homeTypeLabels: Record<
   ProjectReadModel["project"]["homeType"],
@@ -93,8 +106,14 @@ export function ProjectOverview({
   const { project } = state;
   const identity = project.project;
   const currentStep = projectProgressIndex(identity.stage);
-  const startedIntake = Object.values(project.intake.completion).filter(
-    (completion) => completion !== "NOT_STARTED",
+  const intakeStatuses = homeDnaSteps.map(
+    (step) => project.intake.completion[step.id],
+  );
+  const completedIntake = intakeStatuses.filter(
+    (completion) => completion === "COMPLETE",
+  ).length;
+  const inProgressIntake = intakeStatuses.filter(
+    (completion) => completion === "IN_PROGRESS",
   ).length;
 
   return (
@@ -145,13 +164,51 @@ export function ProjectOverview({
           <h2 id="snapshot-title">Trạng thái hiện tại</h2>
         </div>
         <dl>
-          <div><dt>Home DNA</dt><dd>{startedIntake}/5 phần đã bắt đầu</dd></div>
+          <div><dt>Home DNA</dt><dd>{homeDnaProgressLabel(completedIntake, inProgressIntake)}</dd></div>
           <div><dt>Phiên bản</dt><dd>{identity.currentProjectVersionId ? "Có phiên bản hiện tại" : "Chưa có phiên bản"}</dd></div>
           <div><dt>Gia đình</dt><dd>{project.privateReview ? "Review đang mở" : "Chưa mở review"}</dd></div>
         </dl>
+        <ol className={styles.intakeSteps} aria-label="Tiến trình Home DNA">
+          {homeDnaSteps.map((step, index) => {
+            const completion = project.intake.completion[step.id];
+            const status = intakeStepStatus(completion);
+            return (
+              <li
+                key={step.id}
+                data-status={status}
+                aria-current={status === "in-progress" ? "step" : undefined}
+              >
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <strong>{step.label}</strong>
+                <small>{intakeStepStatusLabel(completion)}</small>
+              </li>
+            );
+          })}
+        </ol>
       </section>
     </main>
   );
+}
+
+function homeDnaProgressLabel(completed: number, inProgress: number): string {
+  const completedLabel = `${completed}/${homeDnaSteps.length} phần đã hoàn thành`;
+  return inProgress > 0 ? `${completedLabel} · ${inProgress} đang làm` : completedLabel;
+}
+
+function intakeStepStatus(
+  completion: IntakeCompletionStatus,
+) {
+  if (completion === "COMPLETE") return "complete" as const;
+  if (completion === "IN_PROGRESS") return "in-progress" as const;
+  return "not-started" as const;
+}
+
+function intakeStepStatusLabel(
+  completion: IntakeCompletionStatus,
+): string {
+  if (completion === "COMPLETE") return "Đã hoàn thành";
+  if (completion === "IN_PROGRESS") return "Đang thực hiện";
+  return "Chưa bắt đầu";
 }
 
 function stepStatus(stage: ProjectStage, index: number, current: number) {

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiRequestError, createApiClient } from "@/api/client/api-client";
 import { ProjectOverview } from "./project-overview";
@@ -80,13 +80,56 @@ describe("ProjectOverview", () => {
       await screen.findByRole("heading", { name: "Nhà của An" }),
     ).toBeTruthy();
     expect(screen.getByText("Đang làm Home DNA")).toBeTruthy();
-    expect(screen.getByText("1/5 phần đã bắt đầu")).toBeTruthy();
+    expect(screen.getByText("0/5 phần đã hoàn thành · 1 đang làm")).toBeTruthy();
     expect(screen.getByText("Chưa có phiên bản")).toBeTruthy();
     expect(screen.getByText("Chưa mở review")).toBeTruthy();
     expect(
       screen.getByRole("link", { name: "Tiếp tục Home DNA" }).getAttribute("href"),
     ).toBe("/projects/00000000-0000-4000-8000-000000000010/home-dna");
     expect(screen.getAllByText("Chưa đến bước này").length).toBeGreaterThan(0);
+  });
+
+  it("shows each persisted Home DNA step instead of treating every started step as complete", async () => {
+    const filled = projectResponse();
+    filled.intake.completion = {
+      family: "COMPLETE",
+      lifestyle: "COMPLETE",
+      priorities: "COMPLETE",
+      site: "COMPLETE",
+      review: "IN_PROGRESS",
+    };
+    filled.intake.resumePosition.stage = "review";
+    const client: ProjectClient = {
+      getProject: vi.fn().mockResolvedValue(filled),
+    };
+
+    render(
+      <ProjectOverview
+        client={client}
+        projectId="00000000-0000-4000-8000-000000000010"
+      />,
+    );
+
+    expect(await screen.findByText("4/5 phần đã hoàn thành · 1 đang làm")).toBeTruthy();
+    const progress = screen.getByRole("list", { name: "Tiến trình Home DNA" });
+    expect(within(progress).getByText("Gia đình").closest("li")?.dataset.status).toBe(
+      "complete",
+    );
+    expect(within(progress).getByText("Lối sống").closest("li")?.dataset.status).toBe(
+      "complete",
+    );
+    expect(within(progress).getByText("Ưu tiên").closest("li")?.dataset.status).toBe(
+      "complete",
+    );
+    expect(within(progress).getByText("Khu đất").closest("li")?.dataset.status).toBe(
+      "complete",
+    );
+    expect(within(progress).getByText("Rà soát").closest("li")?.dataset.status).toBe(
+      "in-progress",
+    );
+    expect(within(progress).getByText("Rà soát").closest("li")?.ariaCurrent).toBe(
+      "step",
+    );
   });
 
   it("fails closed for an expired session", async () => {
@@ -129,7 +172,7 @@ describe("ProjectOverview", () => {
       "pathname",
       "/projects/00000000-0000-4000-8000-000000000010/home-dna",
     );
-    expect(screen.getByText("5/5 phần đã bắt đầu")).toBeTruthy();
+    expect(screen.getByText("5/5 phần đã hoàn thành")).toBeTruthy();
     expect(screen.queryByRole("link", { name: /phân tích/i })).toBeNull();
   });
 
