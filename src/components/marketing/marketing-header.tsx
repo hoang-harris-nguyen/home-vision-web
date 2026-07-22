@@ -41,7 +41,10 @@ export function MarketingHeader({
           <a href="#sample-brief">{copy.nav.brief}</a>
           <a href="#questions">{copy.nav.faq}</a>
         </nav>
-        <AppearanceControls locale={locale} />
+        <AppearanceControls
+          locale={locale}
+          alternateHref={locale === "en" ? "/" : "/en"}
+        />
         <Link className={styles.consoleLink} href="/console" prefetch={false}>
           {copy.nav.console}
         </Link>
