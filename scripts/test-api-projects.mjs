@@ -4,9 +4,19 @@ import { createServer } from "node:net";
 import { resolve } from "node:path";
 import pg from "pg";
 import { assertChildrenExited } from "./project-api-runner-lifecycle.mjs";
+import {
+  buildAnalysisWorkerEnvironment,
+  readPhase5aAiSmokeConfig,
+} from "./phase5a-ai-smoke.mjs";
 
 const { Client } = pg;
-const apiDirectory = resolve("../home-vision-api");
+const aiSmoke = readPhase5aAiSmokeConfig(process.argv.slice(2), process.env);
+const safeEnvironment = buildAnalysisWorkerEnvironment(process.env, {
+  enabled: false,
+});
+const apiDirectory = resolve(
+  process.env.HOME_VISION_API_DIR ?? "../home-vision-api",
+);
 const frontendPort = 3100;
 const frontendOrigin = `http://localhost:${frontendPort}`;
 const adminUrl = process.env.TEST_DATABASE_ADMIN_URL ??
@@ -110,7 +120,7 @@ async function migrateDatabase(database) {
   await runCommand("npm", ["run", "db:migrate"], {
     cwd: apiDirectory,
     env: {
-      ...process.env,
+      ...safeEnvironment,
       NODE_ENV: "test",
       DATABASE_URL: database.connectionUrl,
     },
@@ -122,7 +132,7 @@ function startApi(mode, database) {
     cwd: apiDirectory,
     detached: process.platform !== "win32",
     env: {
-      ...process.env,
+      ...safeEnvironment,
       NODE_ENV: "test",
       APP_PORT: String(mode.port),
       BACKEND_DOMAIN: `http://localhost:${mode.port}`,
@@ -152,11 +162,9 @@ function startApi(mode, database) {
 }
 
 function startWorker(database) {
-  const child = spawn("npm", ["run", "start:worker:prod"], {
-    cwd: apiDirectory,
-    detached: process.platform !== "win32",
-    env: {
-      ...process.env,
+  const environment = buildAnalysisWorkerEnvironment(
+    {
+      ...safeEnvironment,
       NODE_ENV: "test",
       BACKEND_DOMAIN: "http://localhost:4112",
       FRONTEND_DOMAIN: frontendOrigin,
@@ -169,6 +177,12 @@ function startWorker(database) {
       AUTH_CSRF_ACTIVE_KEY_VERSION: "1",
       MAIL_DRIVER: "disabled",
     },
+    aiSmoke,
+  );
+  const child = spawn("npm", ["run", "start:worker:prod"], {
+    cwd: apiDirectory,
+    detached: process.platform !== "win32",
+    env: environment,
     stdio: ["ignore", "pipe", "pipe"],
   });
   const output = [];
@@ -187,7 +201,7 @@ function startFrontend() {
     cwd: process.cwd(),
     detached: process.platform !== "win32",
     env: {
-      ...process.env,
+      ...safeEnvironment,
       NEXT_PUBLIC_API_URL: "http://localhost:4112",
     },
     stdio: ["ignore", "pipe", "pipe"],
@@ -344,7 +358,7 @@ function runIntegrationTests(sessionDatabaseUrl, timeoutMs = 45_000) {
         cwd: process.cwd(),
         detached: process.platform !== "win32",
         env: {
-          ...process.env,
+          ...safeEnvironment,
           API_PROJECTS_ANONYMOUS_URL: "http://127.0.0.1:4111",
           API_PROJECTS_SESSION_URL: "http://127.0.0.1:4112",
           API_PROJECTS_DATABASE_URL: sessionDatabaseUrl,
@@ -380,13 +394,15 @@ function runBrowserIntegrationTests(sessionDatabaseUrl, timeoutMs = 120_000) {
         "playwright",
         "test",
         "--config",
-        "playwright.projects-real.config.ts",
+        aiSmoke.enabled
+          ? "playwright.phase5a-ai.config.ts"
+          : "playwright.projects-real.config.ts",
       ],
       {
         cwd: process.cwd(),
         detached: process.platform !== "win32",
         env: {
-          ...process.env,
+          ...safeEnvironment,
           NEXT_PUBLIC_API_URL: "http://localhost:4112",
           PROJECTS_REAL_WEB_ORIGIN: frontendOrigin,
           PROJECTS_REAL_DATABASE_URL: sessionDatabaseUrl,
@@ -433,7 +449,10 @@ try {
   await runIntegrationTests(ownedDatabases[1].connectionUrl);
   const frontend = startFrontend();
   await waitForFrontendReadiness(frontend);
-  await runBrowserIntegrationTests(ownedDatabases[1].connectionUrl);
+  await runBrowserIntegrationTests(
+    ownedDatabases[1].connectionUrl,
+    aiSmoke.enabled ? 180_000 : 120_000,
+  );
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
   process.exitCode = 1;

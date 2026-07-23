@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 import {
   buildAnalysisWorkerEnvironment,
@@ -62,4 +63,13 @@ test("passes explicit AI configuration only to the worker environment", () => {
       OPENAI_TIMEOUT_MS: "45000",
     },
   );
+});
+
+test("keeps the credentialed AI spec out of the deterministic real-stack suite", async () => {
+  const config = await readFile(
+    new URL("../playwright.projects-real.config.ts", import.meta.url),
+    "utf8",
+  );
+
+  assert.match(config, /testIgnore:\s*"project-phase5a-ai\.real\.spec\.ts"/);
 });

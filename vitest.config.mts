@@ -12,6 +12,7 @@ export default defineConfig({
       "**/*.integration.test.ts",
       "scripts/generate-api.test.mjs",
       "scripts/next-structure.test.mjs",
+      "scripts/phase5a-ai-smoke.test.mjs",
       "e2e/**",
       "integration-e2e/**",
       "**/node_modules/**",

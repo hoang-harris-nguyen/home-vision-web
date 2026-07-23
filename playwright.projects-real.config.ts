@@ -6,6 +6,7 @@ const webOrigin =
 export default defineConfig({
   testDir: "./integration-e2e",
   testMatch: "*.real.spec.ts",
+  testIgnore: "project-phase5a-ai.real.spec.ts",
   fullyParallel: false,
   workers: 1,
   retries: 0,

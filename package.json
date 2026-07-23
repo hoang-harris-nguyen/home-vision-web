@@ -9,14 +9,15 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "test:structure": "node --test scripts/next-structure.test.mjs",
+    "test:structure": "node --test scripts/next-structure.test.mjs scripts/phase5a-ai-smoke.test.mjs",
     "test:watch": "vitest",
     "api:fetch": "node scripts/fetch-openapi.mjs",
     "api:types": "openapi-typescript src/api/schema/openapi.v1.json -o src/api/generated/schema.ts",
     "api:generate": "node scripts/generate-api.mjs",
     "api:generate:test": "node --test scripts/generate-api.test.mjs",
     "api:test-foundation": "node scripts/test-api-foundation.mjs",
-    "api:test-projects": "node scripts/test-api-projects.mjs"
+    "api:test-projects": "node scripts/test-api-projects.mjs",
+    "api:test-ai-smoke": "node scripts/test-api-projects.mjs --ai-smoke"
   },
   "dependencies": {
     "next": "16.2.10",
