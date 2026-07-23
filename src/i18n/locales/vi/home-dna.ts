@@ -146,7 +146,8 @@ export const homeDnaConfirmationCopy = {
   boundaryEyebrow: "Phase 3 · Hoàn tất",
   boundaryTitle: "Thông tin đã sẵn sàng cho Phase 4",
   boundaryBody:
-    "Phân tích chưa được bắt đầu. Bạn có thể quay lại tổng quan dự án; Phase 4 sẽ được triển khai riêng.",
+    "Phân tích concept sẽ dùng đúng Home DNA đã xác nhận và không tự bổ sung giả định.",
   projectOverview: "Về tổng quan dự án",
+  startAnalysis: "Bắt đầu phân tích",
   reopenConfirmed: "Xem Home DNA đã xác nhận",
 } as const;

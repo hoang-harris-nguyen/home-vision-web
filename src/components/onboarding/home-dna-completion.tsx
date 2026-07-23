@@ -101,9 +101,9 @@ export function HomeDnaHandoff({
       <p>{homeDnaConfirmationCopy.boundaryBody}</p>
       <Link
         className={styles.primaryAction}
-        href={`/projects/${projectId}`}
+        href={`/projects/${projectId}/analysis`}
       >
-        {homeDnaConfirmationCopy.projectOverview}
+        {homeDnaConfirmationCopy.startAnalysis}
       </Link>
     </section>
   );

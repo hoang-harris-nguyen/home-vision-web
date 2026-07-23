@@ -649,7 +649,7 @@ describe("HomeDnaFlow review and conditional handoff", () => {
     });
     await waitFor(() => expect(document.activeElement).toBe(handoffHeading));
     expect(
-      screen.getByRole("link", { name: "Về tổng quan dự án" }).getAttribute("href"),
-    ).toBe("/projects/demo-townhouse");
+      screen.getByRole("link", { name: "Bắt đầu phân tích" }).getAttribute("href"),
+    ).toBe("/projects/demo-townhouse/analysis");
   });
 });
