@@ -1,13 +1,15 @@
 import { expect, test, type Page, type Route } from "playwright/test";
 import { createSyntheticResultFixture } from "../src/components/result/synthetic-result-fixture";
 
+const webOrigin =
+  process.env.HOME_VISION_E2E_ORIGIN ?? "http://localhost:3200";
 const PROJECT_ID = "00000000-0000-4000-8000-000000000040";
 const SNAPSHOT_ID = "20000000-0000-4000-8000-000000000040";
 const JOB_ID = "30000000-0000-4000-8000-000000000040";
 const VERSION_ID = "40000000-0000-4000-8000-000000000040";
 const RESULT_ID = "50000000-0000-4000-8000-000000000040";
 const corsHeaders = {
-  "access-control-allow-origin": "http://localhost:3000",
+  "access-control-allow-origin": webOrigin,
   "access-control-allow-credentials": "true",
   "access-control-allow-headers":
     "Content-Type,Idempotency-Key,X-CSRF-Token,X-Request-Id",

@@ -7,7 +7,8 @@ import { assertChildrenExited } from "./project-api-runner-lifecycle.mjs";
 
 const { Client } = pg;
 const apiDirectory = resolve("../home-vision-api");
-const frontendOrigin = "http://localhost:3000";
+const frontendPort = 3100;
+const frontendOrigin = `http://localhost:${frontendPort}`;
 const adminUrl = process.env.TEST_DATABASE_ADMIN_URL ??
   "postgresql://postgres@localhost:5432/postgres";
 const actionTokenKey = Buffer.alloc(32, 0x31).toString("base64url");
@@ -20,6 +21,8 @@ const children = [];
 const databases = [];
 let integrationChild;
 let browserIntegrationChild;
+let workerRecord;
+let frontendRecord;
 let cleaningUp = false;
 
 function validateAdminUrl(rawUrl) {
@@ -148,6 +151,58 @@ function startApi(mode, database) {
   return record;
 }
 
+function startWorker(database) {
+  const child = spawn("npm", ["run", "start:worker:prod"], {
+    cwd: apiDirectory,
+    detached: process.platform !== "win32",
+    env: {
+      ...process.env,
+      NODE_ENV: "test",
+      BACKEND_DOMAIN: "http://localhost:4112",
+      FRONTEND_DOMAIN: frontendOrigin,
+      DATABASE_URL: database.connectionUrl,
+      AUTH_ACTION_TOKEN_KEYRING: JSON.stringify([
+        { version: 1, key: actionTokenKey },
+      ]),
+      AUTH_ACTION_TOKEN_ACTIVE_KEY_VERSION: "1",
+      AUTH_CSRF_KEYRING: JSON.stringify([{ version: 1, key: csrfKey }]),
+      AUTH_CSRF_ACTIVE_KEY_VERSION: "1",
+      MAIL_DRIVER: "disabled",
+    },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  const output = [];
+  for (const stream of [child.stdout, child.stderr]) {
+    stream.on("data", (chunk) => {
+      output.push(chunk.toString());
+      if (output.length > 40) output.shift();
+    });
+  }
+  workerRecord = { child, output };
+  return workerRecord;
+}
+
+function startFrontend() {
+  const child = spawn("pnpm", ["dev", "--port", String(frontendPort)], {
+    cwd: process.cwd(),
+    detached: process.platform !== "win32",
+    env: {
+      ...process.env,
+      NEXT_PUBLIC_API_URL: "http://localhost:4112",
+    },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  const output = [];
+  for (const stream of [child.stdout, child.stderr]) {
+    stream.on("data", (chunk) => {
+      output.push(chunk.toString());
+      if (output.length > 40) output.shift();
+    });
+  }
+  frontendRecord = { child, output };
+  return frontendRecord;
+}
+
 async function waitForReadiness(record, timeoutMs = 20_000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
@@ -165,6 +220,43 @@ async function waitForReadiness(record, timeoutMs = 20_000) {
     await new Promise((resolveWait) => setTimeout(resolveWait, 100));
   }
   throw new Error(`${record.name} API did not become ready on port ${record.port}.`);
+}
+
+async function waitForWorkerReadiness(record, timeoutMs = 20_000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (record.child.exitCode !== null) {
+      throw new Error(
+        `Phase 4 worker exited with ${record.child.exitCode}.\n${record.output.join("")}`,
+      );
+    }
+    if (record.output.join("").includes("home-vision-worker")) return;
+    await new Promise((resolveWait) => setTimeout(resolveWait, 100));
+  }
+  throw new Error(
+    `Phase 4 worker did not become ready.\n${record.output.join("")}`,
+  );
+}
+
+async function waitForFrontendReadiness(record, timeoutMs = 120_000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (record.child.exitCode !== null) {
+      throw new Error(
+        `Phase 4 frontend exited with ${record.child.exitCode}.\n${record.output.join("")}`,
+      );
+    }
+    try {
+      const response = await fetch(frontendOrigin);
+      if (response.ok) return;
+    } catch {
+      // The owned Next.js process is still starting.
+    }
+    await new Promise((resolveWait) => setTimeout(resolveWait, 100));
+  }
+  throw new Error(
+    `Phase 4 frontend did not become ready.\n${record.output.join("")}`,
+  );
 }
 
 function terminateChild(child, signal) {
@@ -213,6 +305,8 @@ async function cleanup() {
   cleaningUp = true;
   const ownedChildren = [
     ...children.map((record) => record.child),
+    ...(workerRecord ? [workerRecord.child] : []),
+    ...(frontendRecord ? [frontendRecord.child] : []),
     ...(integrationChild ? [integrationChild] : []),
     ...(browserIntegrationChild ? [browserIntegrationChild] : []),
   ];
@@ -255,6 +349,7 @@ function runIntegrationTests(sessionDatabaseUrl, timeoutMs = 45_000) {
           API_PROJECTS_SESSION_URL: "http://127.0.0.1:4112",
           API_PROJECTS_DATABASE_URL: sessionDatabaseUrl,
           API_PROJECTS_ACTION_TOKEN_KEY: actionTokenKey,
+          API_PROJECTS_FRONTEND_ORIGIN: frontendOrigin,
         },
         stdio: "inherit",
       },
@@ -293,6 +388,7 @@ function runBrowserIntegrationTests(timeoutMs = 120_000) {
         env: {
           ...process.env,
           NEXT_PUBLIC_API_URL: "http://localhost:4112",
+          PROJECTS_REAL_WEB_ORIGIN: frontendOrigin,
         },
         stdio: "inherit",
       },
@@ -322,17 +418,27 @@ for (const [signal, exitCode] of [["SIGINT", 130], ["SIGTERM", 143]]) {
 }
 
 try {
-  await Promise.all(modes.map(({ port }) => assertPortAvailable(port)));
+  await Promise.all([
+    ...modes.map(({ port }) => assertPortAvailable(port)),
+    assertPortAvailable(frontendPort),
+  ]);
   const ownedDatabases = await Promise.all(modes.map(createDatabase));
   await Promise.all(ownedDatabases.map(migrateDatabase));
   const records = modes.map((mode, index) => startApi(mode, ownedDatabases[index]));
   await Promise.all(records.map((record) => waitForReadiness(record)));
+  const worker = startWorker(ownedDatabases[1]);
+  await waitForWorkerReadiness(worker);
   await runIntegrationTests(ownedDatabases[1].connectionUrl);
+  const frontend = startFrontend();
+  await waitForFrontendReadiness(frontend);
   await runBrowserIntegrationTests();
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
   process.exitCode = 1;
 } finally {
   await cleanup();
-  await Promise.all(modes.map(({ port }) => assertPortAvailable(port)));
+  await Promise.all([
+    ...modes.map(({ port }) => assertPortAvailable(port)),
+    assertPortAvailable(frontendPort),
+  ]);
 }

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from 'playwright/test';
 
 const projectId = '00000000-0000-4000-8000-000000000010';
-const webOrigin = process.env.HOME_VISION_E2E_ORIGIN ?? 'http://localhost:3000';
+const webOrigin = process.env.HOME_VISION_E2E_ORIGIN ?? 'http://localhost:3200';
 const corsHeaders = {
   'access-control-allow-origin': webOrigin,
   'access-control-allow-credentials': 'true',

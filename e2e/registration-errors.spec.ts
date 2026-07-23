@@ -1,8 +1,10 @@
 import { expect, test } from "playwright/test";
 
+const webOrigin =
+  process.env.HOME_VISION_E2E_ORIGIN ?? "http://localhost:3200";
 const registrationUrl = "**/api/v1/auth/registrations";
 const corsHeaders = {
-  "access-control-allow-origin": "http://localhost:3000",
+  "access-control-allow-origin": webOrigin,
   "access-control-allow-credentials": "true",
   "access-control-allow-headers": "Content-Type,X-Request-Id",
   "access-control-allow-methods": "POST,OPTIONS",

@@ -1,8 +1,10 @@
 import { expect, test, type Route } from "playwright/test";
 
+const webOrigin =
+  process.env.HOME_VISION_E2E_ORIGIN ?? "http://localhost:3200";
 const authApi = "**/api/v1/auth/**";
 const corsHeaders = {
-  "access-control-allow-origin": "http://localhost:3000",
+  "access-control-allow-origin": webOrigin,
   "access-control-allow-credentials": "true",
   "access-control-allow-headers": "Content-Type,X-Request-Id,X-CSRF-Token",
   "access-control-allow-methods": "DELETE,POST,OPTIONS",
@@ -184,7 +186,7 @@ test.describe("auth API integration", () => {
     });
 
     await page.goto(`/reset-password#token=${token}`);
-    await expect(page).toHaveURL("http://localhost:3000/reset-password");
+    await expect(page).toHaveURL(`${webOrigin}/reset-password`);
     await page.getByLabel("Mật khẩu mới").fill("New-password-456!");
     await page.getByRole("button", { name: "Đặt lại mật khẩu" }).click();
     await expect(page.getByRole("status")).toContainText("Mật khẩu đã được cập nhật");

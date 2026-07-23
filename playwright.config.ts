@@ -1,5 +1,9 @@
 import { defineConfig, devices } from "playwright/test";
 
+const webOrigin =
+  process.env.HOME_VISION_E2E_ORIGIN ?? "http://localhost:3200";
+const webPort = new URL(webOrigin).port || "3200";
+
 export default defineConfig({
   testDir: "./e2e",
   testMatch: "**/*.spec.ts",
@@ -8,7 +12,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? "github" : "list",
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL: webOrigin,
     trace: "on-first-retry",
     screenshot: "only-on-failure",
   },
@@ -23,9 +27,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "pnpm dev",
-    url: "http://localhost:3000",
-    reuseExistingServer: !process.env.CI,
+    command: `pnpm dev --port ${webPort}`,
+    url: webOrigin,
+    reuseExistingServer: false,
     timeout: 120_000,
   },
 });

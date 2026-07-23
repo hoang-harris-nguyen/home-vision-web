@@ -1,5 +1,7 @@
 import { expect, test, type Page, type Route } from "playwright/test";
 
+const webOrigin =
+  process.env.HOME_VISION_E2E_ORIGIN ?? "http://localhost:3200";
 const apiPattern = "**/api/v1/auth/**";
 const verificationToken = "e2e-verification-secret";
 const sessionBody = {
@@ -14,7 +16,7 @@ const sessionBody = {
 };
 
 const corsHeaders = {
-  "access-control-allow-origin": "http://localhost:3000",
+  "access-control-allow-origin": webOrigin,
   "access-control-allow-credentials": "true",
   "access-control-allow-headers": "Content-Type,X-Request-Id",
   "access-control-allow-methods": "GET,POST,OPTIONS",
@@ -89,9 +91,9 @@ test.describe("email verification", () => {
 
     await page.goto(`/verify-email#token=${verificationToken}`);
     await expect(page.getByRole("status")).toContainText("Email đã được xác minh");
-    await expect(page).toHaveURL("http://localhost:3000/verify-email");
+    await expect(page).toHaveURL(`${webOrigin}/verify-email`);
     expect(pageUrlWhenVerificationStarted).toBe(
-      "http://localhost:3000/verify-email",
+      `${webOrigin}/verify-email`,
     );
     expect(verificationCount).toBe(1);
 
@@ -139,7 +141,7 @@ test.describe("email verification", () => {
     await expect(page.locator('p[role="alert"]')).toContainText(
       "không hợp lệ hoặc đã hết hạn",
     );
-    await expect(page).toHaveURL("http://localhost:3000/verify-email");
+    await expect(page).toHaveURL(`${webOrigin}/verify-email`);
     expect(consoleProblems).toEqual([]);
     await expectNoHorizontalOverflow(page);
   });
@@ -165,7 +167,7 @@ test.describe("email verification", () => {
     await page.goto("/verify-email#token=rate-limited-token");
 
     await expect(page.locator('p[role="alert"]')).toContainText("quá nhiều lần");
-    await expect(page).toHaveURL("http://localhost:3000/verify-email");
+    await expect(page).toHaveURL(`${webOrigin}/verify-email`);
     expect(consoleProblems).toEqual([]);
     await expectNoHorizontalOverflow(page);
   });

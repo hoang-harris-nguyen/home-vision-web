@@ -16,7 +16,8 @@ const sessionBaseUrl =
   process.env.API_PROJECTS_SESSION_URL ?? 'http://127.0.0.1:4112';
 const databaseUrl = process.env.API_PROJECTS_DATABASE_URL;
 const actionTokenKey = process.env.API_PROJECTS_ACTION_TOKEN_KEY;
-const frontendOrigin = 'http://localhost:3000';
+const frontendOrigin =
+  process.env.API_PROJECTS_FRONTEND_ORIGIN ?? 'http://localhost:3000';
 const projectIdempotencyKey = '00000000-0000-4000-8000-000000000101';
 const unknownProjectId = '00000000-0000-4000-8000-000000000199';
 const projectInput: CreateProjectBody = {
@@ -123,6 +124,32 @@ async function createVerifiedClient(
   await client.verifyEmail({ token });
   expect(cookieFetch.getCookie()).toMatch(/hv_session=/);
   return client;
+}
+
+async function createConfirmedProject(
+  client: Awaited<ReturnType<typeof createVerifiedClient>>,
+  name: string,
+  idempotencyKey: string,
+) {
+  const created = await client.createProject(
+    { ...projectInput, name },
+    { idempotencyKey },
+  );
+  const saved = await client.saveProjectHomeDnaDraft(created.project.id, {
+    expectedVersion: 0,
+    draft: completeHomeDnaDraft,
+    resumePosition: {
+      stage: 'review',
+      prioritySubstep: 'CLASSIFY',
+      siteSubstep: 'DETAILS',
+      view: 'STAGE',
+      followupIndex: 0,
+    },
+  });
+  await client.confirmProjectUnderstanding(created.project.id, {
+    expectedVersion: saved.optimisticVersion,
+  });
+  return created.project.id;
 }
 
 describe.sequential('Phase 2 real project API', () => {
@@ -343,5 +370,43 @@ describe.sequential('Phase 2 real project API', () => {
     expect(exposedHeaders.toLowerCase().split(/\s*,\s*/)).toContain(
       'x-request-id',
     );
+  });
+
+  it('prepares isolated confirmed projects for real Phase 4 browser decisions', async () => {
+    const confirmedMobileClient = await createVerifiedClient(
+      database,
+      'phase4-confirmed-mobile@example.com',
+      'Phase 4 Confirmed Mobile',
+    );
+    const pausedDesktopClient = await createVerifiedClient(
+      database,
+      'phase4-paused-desktop@example.com',
+      'Phase 4 Paused Desktop',
+    );
+    const pausedMobileClient = await createVerifiedClient(
+      database,
+      'phase4-paused-mobile@example.com',
+      'Phase 4 Paused Mobile',
+    );
+
+    await expect(
+      Promise.all([
+        createConfirmedProject(
+          confirmedMobileClient,
+          'Nhà Phase 4 xác nhận mobile',
+          '00000000-0000-4000-8000-000000000102',
+        ),
+        createConfirmedProject(
+          pausedDesktopClient,
+          'Nhà Phase 4 tạm dừng desktop',
+          '00000000-0000-4000-8000-000000000103',
+        ),
+        createConfirmedProject(
+          pausedMobileClient,
+          'Nhà Phase 4 tạm dừng mobile',
+          '00000000-0000-4000-8000-000000000104',
+        ),
+      ]),
+    ).resolves.toHaveLength(3);
   });
 });

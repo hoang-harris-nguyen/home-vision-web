@@ -1,8 +1,10 @@
 import { expect, test, type Route } from "playwright/test";
 
+const webOrigin =
+  process.env.HOME_VISION_E2E_ORIGIN ?? "http://localhost:3200";
 const PROJECT_ID = "00000000-0000-4000-8000-000000000030";
 const corsHeaders = {
-  "access-control-allow-origin": "http://localhost:3000",
+  "access-control-allow-origin": webOrigin,
   "access-control-allow-credentials": "true",
   "access-control-allow-headers":
     "Content-Type,X-CSRF-Token,X-Request-Id",
@@ -158,7 +160,9 @@ test("confirms durable Home DNA and reopens the server snapshot", async ({
   await expect(
     page.getByRole("heading", { name: "Thông tin đã sẵn sàng cho Phase 4" }),
   ).toBeVisible();
-  await expect(page.getByRole("link", { name: /phân tích/i })).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Bắt đầu phân tích" }),
+  ).toHaveAttribute("href", `/projects/${PROJECT_ID}/analysis`);
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(390);
