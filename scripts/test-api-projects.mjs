@@ -371,7 +371,7 @@ function runIntegrationTests(sessionDatabaseUrl, timeoutMs = 45_000) {
   });
 }
 
-function runBrowserIntegrationTests(timeoutMs = 120_000) {
+function runBrowserIntegrationTests(sessionDatabaseUrl, timeoutMs = 120_000) {
   return new Promise((resolveRun, reject) => {
     const child = spawn(
       "pnpm",
@@ -389,6 +389,8 @@ function runBrowserIntegrationTests(timeoutMs = 120_000) {
           ...process.env,
           NEXT_PUBLIC_API_URL: "http://localhost:4112",
           PROJECTS_REAL_WEB_ORIGIN: frontendOrigin,
+          PROJECTS_REAL_DATABASE_URL: sessionDatabaseUrl,
+          PROJECTS_REAL_ACTION_TOKEN_KEY: actionTokenKey,
         },
         stdio: "inherit",
       },
@@ -431,7 +433,7 @@ try {
   await runIntegrationTests(ownedDatabases[1].connectionUrl);
   const frontend = startFrontend();
   await waitForFrontendReadiness(frontend);
-  await runBrowserIntegrationTests();
+  await runBrowserIntegrationTests(ownedDatabases[1].connectionUrl);
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
   process.exitCode = 1;
