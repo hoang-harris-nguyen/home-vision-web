@@ -6,6 +6,7 @@ import { createSyntheticResultFixture } from "./synthetic-result-fixture";
 import { createInitialFlow3State, flow3Reducer } from "./result-flow-model";
 import { flow3StorageKey, serializeFlow3State } from "./synthetic-flow-storage";
 import { AnalysisScreen, ResultScreen } from "./result-screen";
+import { viRuntimeCopy } from "@/i18n/locales/vi/runtime";
 
 async function finishHydration() {
   await act(async () => {
@@ -16,6 +17,12 @@ async function finishHydration() {
 describe("Flow 3 analysis and result surfaces", () => {
   afterEach(cleanup);
   beforeEach(() => sessionStorage.clear());
+
+  it("uses a fully localized heading for the highest-impact missing input", () => {
+    expect(viRuntimeCopy["components_result_resultScreen.copy028"]).toBe(
+      "Thông tin còn thiếu ảnh hưởng lớn nhất",
+    );
+  });
 
   it("shows named job states without a fake percentage", async () => {
     render(

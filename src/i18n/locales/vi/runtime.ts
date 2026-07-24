@@ -428,7 +428,8 @@ export const viRuntimeCopy = {
     "Insight xuất hiện trước sơ đồ để tránh tạo cảm giác chính xác giả.",
   "components_result_resultScreen.copy026": "Điểm cần gia đình quyết định",
   "components_result_resultScreen.copy027": "Đổi lại: ",
-  "components_result_resultScreen.copy028": "Unknown có tác động lớn nhất",
+  "components_result_resultScreen.copy028":
+    "Thông tin còn thiếu ảnh hưởng lớn nhất",
   "components_result_resultScreen.copy029": "Recommendation có căn cứ",
   "components_result_resultScreen.copy030": "Ba hướng ưu tiên",
   "components_result_resultScreen.copy031":

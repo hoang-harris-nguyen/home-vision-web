@@ -59,6 +59,12 @@ test("generates one synthetic result through the protected OpenAI worker", async
   ).toBeVisible();
   await expect(page.getByText("Concept-only").first()).toBeVisible();
   await expect(page.getByLabel("Căn cứ đầu vào").first()).toBeVisible();
+
+  const visibleResultText = await page.locator("body").innerText();
+  expect(visibleResultText).not.toContain("Unknown có tác động lớn nhất");
+  expect(visibleResultText).not.toMatch(
+    /\b(?:three_to_four|young_children|work_study|quiet_time|under_two|MUST_KEEP|FLEXIBLE|unknown)\b/,
+  );
   expect(runtime.failedApiResponses).toEqual([]);
   expect(runtime.consoleErrors).toEqual([]);
 });
