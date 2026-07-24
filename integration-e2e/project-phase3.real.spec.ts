@@ -62,8 +62,11 @@ async function createProject(page: Page, name: string) {
 }
 
 async function answerCurrentLayer(page: Page) {
-  while (await page.getByRole("group", { name: "Chọn câu trả lời" }).count()) {
-    const group = page.getByRole("group", { name: "Chọn câu trả lời" });
+  const group = page.getByRole("group", { name: "Chọn câu trả lời" });
+  await expect(group).toBeVisible();
+  while (await group.isVisible()) {
+    const progress = page.getByText(/^Layer \d · Câu \d+\/\d+$/).first();
+    const previousProgress = await progress.textContent();
     await group.locator("input").first().check();
     const saved = page.waitForResponse(
       (response) =>
@@ -73,6 +76,9 @@ async function answerCurrentLayer(page: Page) {
     );
     await page.getByRole("button", { name: "Tiếp tục" }).click();
     await saved;
+    await expect(
+      page.getByText(previousProgress ?? "", { exact: true }),
+    ).toHaveCount(0);
   }
 }
 
