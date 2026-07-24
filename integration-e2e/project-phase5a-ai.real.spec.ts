@@ -65,6 +65,11 @@ test("generates one synthetic result through the protected OpenAI worker", async
   expect(visibleResultText).not.toMatch(
     /\b(?:three_to_four|young_children|work_study|quiet_time|under_two|MUST_KEEP|FLEXIBLE|unknown)\b/,
   );
+  expect(
+    ["Lõi sinh hoạt chung", "Lớp đệm", "Khu riêng tư"].every((label) =>
+      visibleResultText.includes(label),
+    ),
+  ).toBe(false);
   expect(runtime.failedApiResponses).toEqual([]);
   expect(runtime.consoleErrors).toEqual([]);
 });
