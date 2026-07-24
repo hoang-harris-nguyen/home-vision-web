@@ -270,7 +270,7 @@ export const viRuntimeCopy = {
   "components_onboarding_homeDnaSummary.copy007": "Điều đang ưu tiên",
   "components_onboarding_homeDnaSummary.copy008": "Điều chưa rõ",
   "components_projectFlow_conceptBoundary.copy001":
-    "Concept để thảo luận — không phải bản vẽ thi công.",
+    "Định hướng để trao đổi — không phải bản vẽ thi công.",
   "components_projectFlow_conceptBoundary.copy002":
     "\n      Kích thước, pháp lý, kết cấu, chi phí và điều kiện khu đất cần được kiến\n      trúc sư/kỹ sư xác minh.\n    ",
   "components_projectFlow_projectFlowShell.copy001":

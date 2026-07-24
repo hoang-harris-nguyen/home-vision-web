@@ -160,7 +160,7 @@ test("saves, resumes, adapts three steps, and renders a durable needs profile", 
     /\b(?:three_to_four|young_children|work_study|quiet_time|MUST_KEEP|FLEXIBLE)\b/,
   );
   expect(visibleText).not.toContain("Unknown có tác động lớn nhất");
-  expect(visibleText).not.toMatch(/\b(?:AI|Layer|Home DNA)\b/i);
+  expect(visibleText).not.toMatch(/\b(?:AI|Layer|Home DNA|Concept)\b/i);
   expect(runtime.failedApiResponses).toEqual([]);
   expect(runtime.consoleProblems).toEqual([]);
 });
