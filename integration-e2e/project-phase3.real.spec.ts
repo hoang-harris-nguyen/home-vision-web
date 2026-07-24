@@ -4,19 +4,17 @@ const password = "Valid-password-123!";
 const fixtures = {
   "desktop-chromium": {
     email: "project-owner-b@example.com",
-    projectName: "Phase 3 real desktop",
+    projectName: "Phase 5B discovery desktop",
   },
   "mobile-chromium": {
     email: "phase4-paused-mobile@example.com",
-    projectName: "Phase 3 real mobile",
+    projectName: "Phase 5B discovery mobile",
   },
 } as const;
 
 function fixtureFor(testInfo: TestInfo) {
   const fixture = fixtures[testInfo.project.name as keyof typeof fixtures];
-  if (!fixture) {
-    throw new Error(`Missing Phase 3 fixture for ${testInfo.project.name}.`);
-  }
+  if (!fixture) throw new Error(`Missing discovery fixture.`);
   return fixture;
 }
 
@@ -63,18 +61,34 @@ async function createProject(page: Page, name: string) {
   await expect(page).toHaveURL(/\/projects\/[^/]+\/home-dna$/);
 }
 
-function waitForDraftSave(page: Page) {
-  return page.waitForResponse((response) => {
-    const path = new URL(response.url()).pathname;
-    return (
-      response.request().method() === "PATCH" &&
-      /^\/api\/v1\/projects\/[^/]+\/intake$/.test(path) &&
-      response.status() === 200
+async function answerCurrentLayer(page: Page) {
+  while (await page.getByRole("group", { name: "Chọn câu trả lời" }).count()) {
+    const group = page.getByRole("group", { name: "Chọn câu trả lời" });
+    await group.locator("input").first().check();
+    const saved = page.waitForResponse(
+      (response) =>
+        response.request().method() === "PATCH" &&
+        /\/discovery\/answers\//.test(new URL(response.url()).pathname) &&
+        response.status() === 200,
     );
-  });
+    await page.getByRole("button", { name: "Tiếp tục" }).click();
+    await saved;
+  }
 }
 
-test("saves, resumes, and confirms durable Home DNA through the real stack", async ({
+async function advance(page: Page, buttonName: string | RegExp) {
+  const advanced = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      /\/discovery\/advance$/.test(new URL(response.url()).pathname) &&
+      response.status() === 200,
+  );
+  await page.getByRole("button", { name: buttonName }).click();
+  await expect(page.getByText("AI đang phân tích", { exact: true })).toBeVisible();
+  await advanced;
+}
+
+test("saves, resumes, adapts three layers, and renders a durable Home DNA profile", async ({
   page,
 }, testInfo) => {
   const fixture = fixtureFor(testInfo);
@@ -87,84 +101,44 @@ test("saves, resumes, and confirms durable Home DNA through the real stack", asy
   await expect(page).toHaveURL(/\/console$/);
   await createProject(page, fixture.projectName);
 
-  await page.getByRole("radio", { name: "3–4 người" }).check();
-  await page.getByRole("checkbox", { name: "Có trẻ nhỏ" }).check();
-  await page
-    .getByRole("checkbox", { name: "Vợ/chồng hoặc người đồng hành" })
-    .check();
-  const familySave = waitForDraftSave(page);
-  await page.getByRole("button", { name: "Tiếp tục" }).click();
-  await familySave;
-  await expect(page.getByRole("heading", { name: "Cách sống" })).toBeVisible();
-
-  await page.reload();
-  await expect(page.getByRole("heading", { name: "Cách sống" })).toBeVisible();
-  await page.getByRole("button", { name: "Quay lại" }).click();
-  await expect(page.getByRole("radio", { name: "3–4 người" })).toBeChecked();
+  await answerCurrentLayer(page);
   await expect(
-    page.getByRole("checkbox", { name: "Có trẻ nhỏ" }),
-  ).toBeChecked();
-  await page.getByRole("button", { name: "Tiếp tục" }).click();
-
-  await page
-    .getByRole("checkbox", { name: "Nấu ăn thường xuyên" })
-    .check();
-  await page
-    .getByRole("checkbox", { name: "Làm việc hoặc học tại nhà" })
-    .check();
-  await page.getByRole("button", { name: "Tiếp tục" }).click();
-
-  for (const priority of [
-    "Không gian sinh hoạt chung",
-    "Riêng tư khi cần",
-    "Ánh sáng tự nhiên",
-  ]) {
-    await page.getByRole("checkbox", { name: priority }).check();
-  }
-  await page.getByRole("button", { name: "Sắp xếp và phân loại" }).click();
-  for (const priority of [
-    "Không gian sinh hoạt chung",
-    "Riêng tư khi cần",
-    "Ánh sáng tự nhiên",
-  ]) {
-    await page
-      .getByRole("button", { name: `Chọn ${priority} vào Top 3` })
-      .click();
-    await page
-      .getByLabel(`Mức linh hoạt của ${priority}`)
-      .selectOption({ label: "Có thể cân nhắc" });
-  }
-  await page.getByRole("button", { name: "Tiếp tục" }).click();
-
-  await page.getByRole("radio", { name: "Đã có đất" }).check();
-  await page.getByRole("button", { name: "Mô tả phạm vi" }).click();
-  await page
-    .getByRole("radio", { name: "Tôi đã có kích thước cơ bản" })
-    .check();
-  await page.getByLabel("Chiều rộng gần đúng").fill("5");
-  await page.getByLabel("Chiều dài gần đúng").fill("20");
-  await page.getByRole("radio", { name: "2 tầng" }).check();
-  await page.getByRole("radio", { name: "Từ 2–3 tỷ đồng" }).check();
-  await page.getByRole("button", { name: "Kiểm tra lại" }).click();
-
-  await expect(
-    page.getByRole("heading", { name: "Home Vision đang hiểu gì?" }),
+    page.getByRole("button", { name: "Phân tích và mở Layer 2" }),
   ).toBeVisible();
-  await page
-    .getByRole("button", { name: "Đúng, xác nhận thông tin này" })
-    .click();
-  await expect(
-    page.getByRole("heading", { name: "Home DNA đã được xác nhận" }),
-  ).toBeVisible();
-
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Home DNA đã được xác nhận" }),
+    page.getByRole("button", { name: "Phân tích và mở Layer 2" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Xem bước tiếp theo" }).click();
+
+  await advance(page, "Phân tích và mở Layer 2");
+  await expect(page.getByText("Layer 2 · Câu 1/", { exact: false })).toBeVisible();
+  await answerCurrentLayer(page);
+  await advance(page, "Phân tích và mở Layer 3");
+  await expect(page.getByText("Layer 3 · Câu 1/", { exact: false })).toBeVisible();
+  await answerCurrentLayer(page);
+  await advance(page, "Phân tích tổng thể");
+
   await expect(
-    page.getByRole("heading", { name: "Thông tin đã sẵn sàng cho Phase 4" }),
+    page.getByRole("heading", {
+      name: "Chân dung nhu cầu của gia đình bạn",
+    }),
   ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Nhu cầu cốt lõi" })).toBeVisible();
+  await expect(
+    page.getByText(/không phải mặt bằng hay bản vẽ kỹ thuật/),
+  ).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole("heading", {
+      name: "Chân dung nhu cầu của gia đình bạn",
+    }),
+  ).toBeVisible();
+
+  const visibleText = await page.locator("body").innerText();
+  expect(visibleText).not.toMatch(
+    /\b(?:three_to_four|young_children|work_study|quiet_time|MUST_KEEP|FLEXIBLE)\b/,
+  );
+  expect(visibleText).not.toContain("Unknown có tác động lớn nhất");
   expect(runtime.failedApiResponses).toEqual([]);
   expect(runtime.consoleProblems).toEqual([]);
 });

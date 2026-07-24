@@ -128,11 +128,15 @@ async function migrateDatabase(database) {
 }
 
 function startApi(mode, database) {
+  const apiEnvironment = buildAnalysisWorkerEnvironment(
+    safeEnvironment,
+    mode.name === "two-session" ? aiSmoke : { enabled: false },
+  );
   const child = spawn("npm", ["run", "start:prod"], {
     cwd: apiDirectory,
     detached: process.platform !== "win32",
     env: {
-      ...safeEnvironment,
+      ...apiEnvironment,
       NODE_ENV: "test",
       APP_PORT: String(mode.port),
       BACKEND_DOMAIN: `http://localhost:${mode.port}`,
@@ -451,7 +455,7 @@ try {
   await waitForFrontendReadiness(frontend);
   await runBrowserIntegrationTests(
     ownedDatabases[1].connectionUrl,
-    aiSmoke.enabled ? 180_000 : 120_000,
+    aiSmoke.enabled ? 360_000 : 120_000,
   );
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);

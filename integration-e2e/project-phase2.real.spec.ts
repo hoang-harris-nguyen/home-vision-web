@@ -76,9 +76,17 @@ test("completes readiness and creates a durable project through the real stack",
   await page.getByRole("button", { name: "Tạo dự án" }).click();
 
   await expect(page).toHaveURL(/\/projects\/[^/]+\/home-dna$/);
-  await expect(page.getByRole("heading", { name: "Gia đình" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      name: "Khi trở về nhà, bạn muốn cảm nhận điều gì nhất?",
+    }),
+  ).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Gia đình" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      name: "Khi trở về nhà, bạn muốn cảm nhận điều gì nhất?",
+    }),
+  ).toBeVisible();
 
   await page.goto("/console");
   await expect(

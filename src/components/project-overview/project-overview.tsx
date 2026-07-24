@@ -13,6 +13,7 @@ import {
 import { homeDnaConfirmationCopy } from "@/i18n/locales/vi/home-dna";
 import { viProjectCopy } from "@/i18n/locales/vi/project";
 import styles from "./project-overview.module.css";
+import { homeDiscoveryCopy } from "@/i18n/locales/vi/home-discovery";
 
 type ProjectClient = Pick<ReturnType<typeof createApiClient>, "getProject">;
 type ProjectReadModel = Awaited<ReturnType<ProjectClient["getProject"]>>;
@@ -161,8 +162,12 @@ export function ProjectOverview({
             <dd>
               {usesDiscovery
                 ? discovery.status === "COMPLETED"
-                  ? "Đã tổng hợp Home DNA"
-                  : `Layer ${discovery.currentLayer}/3 · ${discoveryCompleted}/${discoveryQuestions.length} câu`
+                  ? homeDiscoveryCopy.overviewComplete
+                  : homeDiscoveryCopy.overviewLayerProgress(
+                      discovery.currentLayer,
+                      discoveryCompleted,
+                      discoveryQuestions.length,
+                    )
                 : homeDnaProgressLabel(completedIntake, inProgressIntake)}
             </dd>
           </div>
@@ -174,9 +179,9 @@ export function ProjectOverview({
         <ol className={styles.intakeSteps} aria-label={copy.homeDnaProgressLabel}>
           {(usesDiscovery
             ? [
-                { id: 1, label: "Nền tảng" },
-                { id: 2, label: "Đào sâu" },
-                { id: 3, label: "Kiểm chứng" },
+                { id: 1, label: homeDiscoveryCopy.foundation },
+                { id: 2, label: homeDiscoveryCopy.deepen },
+                { id: 3, label: homeDiscoveryCopy.validate },
               ]
             : homeDnaSteps
           ).map((step, index) => {
@@ -202,10 +207,10 @@ export function ProjectOverview({
                 <strong>{step.label}</strong>
                 <small>
                   {status === "complete"
-                    ? "Hoàn thành"
+                    ? homeDiscoveryCopy.complete
                     : status === "in-progress"
-                      ? "Đang làm"
-                      : "Chưa bắt đầu"}
+                      ? homeDiscoveryCopy.inProgress
+                      : homeDiscoveryCopy.notStarted}
                 </small>
               </li>
             );

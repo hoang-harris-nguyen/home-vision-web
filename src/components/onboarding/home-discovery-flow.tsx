@@ -6,6 +6,7 @@ import type { components } from "@/api/generated/schema";
 import { ApiRequestError, createApiClient } from "@/api/client/api-client";
 import { ConceptBoundary } from "@/components/project-flow/concept-boundary";
 import { ProjectFlowShell } from "@/components/project-flow/project-flow-shell";
+import { homeDiscoveryCopy as copy } from "@/i18n/locales/vi/home-discovery";
 import styles from "./home-discovery.module.css";
 
 type Discovery = components["schemas"]["HomeDiscoveryDto"];
@@ -55,10 +56,10 @@ export function HomeDiscoveryFlow({
     id: `layer-${layer}`,
     label:
       layer === 1
-        ? "Nền tảng"
+        ? copy.foundation
         : layer === 2
-          ? "Đào sâu"
-          : "Kiểm chứng",
+          ? copy.deepen
+          : copy.validate,
     status:
       discovery.status === "COMPLETED" || layer < discovery.currentLayer
         ? ("complete" as const)
@@ -67,10 +68,10 @@ export function HomeDiscoveryFlow({
           : ("upcoming" as const),
     detail:
       layer === 1
-        ? "Điều quan trọng với bạn"
+        ? copy.foundationDetail
         : layer === 2
-          ? "Câu hỏi theo câu trả lời"
-          : "Làm rõ đánh đổi",
+          ? copy.deepenDetail
+          : copy.validateDetail,
   }));
 
   function openQuestion(next: Question) {
@@ -189,30 +190,25 @@ export function HomeDiscoveryFlow({
       homeLabel="Home Vision"
       projectName={projectName}
       projectHref={`/projects/${projectId}`}
-      projectBackLabel="Về tổng quan dự án"
-      continueLater={<Link href={`/projects/${projectId}`}>Tiếp tục sau</Link>}
-      stageLabel="Ba lớp khám phá nhu cầu"
+      projectBackLabel={copy.backToProject}
+      continueLater={<Link href={`/projects/${projectId}`}>{copy.continueLater}</Link>}
+      stageLabel={copy.stageLabel}
       stages={stages}
-      reflectionLabel="Tiến độ khám phá"
+      reflectionLabel={copy.progressLabel}
       reflection={
         <div className={styles.reflection}>
-          <strong>Layer {discovery.currentLayer} / 3</strong>
-          <p>
-            {completedCount}/{layerQuestions.length} câu đã hoàn thành
-          </p>
-          <p>
-            AI chỉ nhận câu hỏi và câu trả lời đã chuẩn hóa để tạo bước tiếp
-            theo.
-          </p>
+          <strong>{copy.layerProgress(discovery.currentLayer)}</strong>
+          <p>{copy.answeredProgress(completedCount, layerQuestions.length)}</p>
+          <p>{copy.privacyNote}</p>
         </div>
       }
       boundary={<ConceptBoundary />}
       saveStatus={
         state === "SAVING"
-          ? "Đang lưu…"
+          ? copy.saving
           : state === "THINKING"
-            ? "AI đang phân tích…"
-            : "Đã lưu"
+            ? copy.thinking
+            : copy.saved
       }
       lang="vi"
     >
@@ -225,15 +221,18 @@ export function HomeDiscoveryFlow({
           <>
             <header className={styles.header}>
               <p className={styles.eyebrow}>
-                Layer {discovery.currentLayer} · Câu {currentIndex + 1}/
-                {layerQuestions.length}
+                {copy.questionProgress(
+                  discovery.currentLayer,
+                  currentIndex + 1,
+                  layerQuestions.length,
+                )}
               </p>
               <h1>{question.prompt}</h1>
               <p>{question.purpose}</p>
             </header>
             <fieldset className={styles.choices}>
               <legend className={styles.visuallyHidden}>
-                Chọn câu trả lời
+                {copy.answerLegend}
               </legend>
               {question.options.map((option) => (
                 <label className={styles.choice} key={option.id}>
@@ -253,7 +252,7 @@ export function HomeDiscoveryFlow({
             </fieldset>
             {selection.includes("other") ? (
               <label className={styles.other}>
-                <span>Chia sẻ theo cách của bạn</span>
+                <span>{copy.otherLabel}</span>
                 <textarea
                   maxLength={500}
                   rows={4}
@@ -264,8 +263,7 @@ export function HomeDiscoveryFlow({
             ) : null}
             {question.selectionMode === "MULTIPLE" ? (
               <p className={styles.hint}>
-                Chọn tối đa {question.maxSelections} gợi ý. “Khác” không tính
-                vào giới hạn.
+                {copy.selectionHint(question.maxSelections)}
               </p>
             ) : null}
             <StatusMessage state={state} />
@@ -276,7 +274,7 @@ export function HomeDiscoveryFlow({
                 type="button"
                 onClick={saveAnswer}
               >
-                {state === "SAVING" ? "Đang lưu…" : "Tiếp tục"}
+                {state === "SAVING" ? copy.saving : copy.continue}
               </button>
               {currentIndex > 0 ? (
                 <button
@@ -284,34 +282,35 @@ export function HomeDiscoveryFlow({
                   type="button"
                   onClick={() => openQuestion(layerQuestions[currentIndex - 1])}
                 >
-                  Quay lại
+                  {copy.back}
                 </button>
               ) : null}
             </div>
           </>
         ) : (
           <section className={styles.layerComplete}>
-            <p className={styles.eyebrow}>Layer {discovery.currentLayer} hoàn tất</p>
+            <p className={styles.eyebrow}>
+              {copy.layerComplete(discovery.currentLayer)}
+            </p>
             <h1>
               {discovery.currentLayer < 3
-                ? "Sẵn sàng cho lớp câu hỏi tiếp theo"
-                : "Sẵn sàng tổng hợp Home DNA"}
+                ? copy.nextLayerReady
+                : copy.synthesisReady}
             </h1>
             <p>
-              AI sẽ chỉ dùng các câu trả lời vừa lưu để tạo câu hỏi thích ứng
-              hoặc bản tổng hợp cuối.
+              {copy.advanceExplanation}
             </p>
             <button className={styles.primary} type="button" onClick={advanceLayer}>
               {discovery.currentLayer < 3
-                ? `Phân tích và mở Layer ${discovery.currentLayer + 1}`
-                : "Phân tích tổng thể"}
+                ? copy.openLayer(discovery.currentLayer + 1)
+                : copy.synthesize}
             </button>
             <button
               className={styles.secondary}
               type="button"
               onClick={() => openQuestion(layerQuestions.at(-1)!)}
             >
-              Xem lại câu trả lời
+              {copy.reviewAnswers}
             </button>
             <StatusMessage state={state} />
           </section>
@@ -337,14 +336,14 @@ function StatusMessage({
   if (state === "CONFLICT") {
     return (
       <p className={styles.error} role="alert">
-        Dự án đã thay đổi ở nơi khác. Tải lại trang để tiếp tục an toàn.
+        {copy.conflict}
       </p>
     );
   }
   if (state === "ERROR") {
     return (
       <p className={styles.error} role="alert">
-        Chưa thể lưu câu trả lời. Kiểm tra lựa chọn và thử lại.
+        {copy.saveError}
       </p>
     );
   }
@@ -355,15 +354,14 @@ function Thinking({ layer }: { layer: number }) {
   return (
     <section className={styles.thinking} aria-live="polite" role="status">
       <span className={styles.spinner} aria-hidden="true" />
-      <p className={styles.eyebrow}>AI đang phân tích</p>
+      <p className={styles.eyebrow}>{copy.thinkingLabel}</p>
       <h1>
         {layer < 3
-          ? "Đang chuẩn bị câu hỏi phù hợp với bạn"
-          : "Đang kết nối các nhu cầu thành Home DNA"}
+          ? copy.preparingQuestions
+          : copy.preparingSynthesis}
       </h1>
       <p>
-        Quá trình có thể mất khoảng một phút. Không có quyền truy cập code hay
-        database được cấp cho AI.
+        {copy.thinkingDetail}
       </p>
     </section>
   );
@@ -375,18 +373,20 @@ function DiscoveryResult({
   synthesis: components["schemas"]["HomeDiscoverySynthesisDto"];
 }) {
   const sections = [
-    ["Khoảnh khắc có ý nghĩa", synthesis.meaningfulMoments],
-    ["Nhu cầu cốt lõi", synthesis.coreNeeds],
-    ["Ưu tiên", synthesis.priorities],
-    ["Điểm cần cân bằng", synthesis.tensions],
-    ["Nguyên tắc thiết kế", synthesis.designPrinciples],
-    ["Hướng trải nghiệm", synthesis.experienceDirections],
-    ["Điều còn cần làm rõ", synthesis.openQuestions],
+    [copy.meaningfulMoments, synthesis.meaningfulMoments],
+    [copy.coreNeeds, synthesis.coreNeeds],
+    [copy.priorities, synthesis.priorities],
+    [copy.tensions, synthesis.tensions],
+    [copy.designPrinciples, synthesis.designPrinciples],
+    [copy.experienceDirections, synthesis.experienceDirections],
+    [copy.openQuestions, synthesis.openQuestions],
   ] as const;
   return (
     <section className={styles.result}>
-      <p className={styles.eyebrow}>Home DNA · Độ tin cậy {synthesis.confidence}</p>
-      <h1>Chân dung nhu cầu của gia đình bạn</h1>
+      <p className={styles.eyebrow}>
+        {copy.resultEyebrow(synthesis.confidence)}
+      </p>
+      <h1>{copy.resultTitle}</h1>
       <p className={styles.profile}>{synthesis.profile}</p>
       <div className={styles.resultGrid}>
         {sections
@@ -403,8 +403,7 @@ function DiscoveryResult({
           ))}
       </div>
       <p className={styles.disclaimer}>
-        Đây là hồ sơ nhu cầu và trải nghiệm, không phải mặt bằng hay bản vẽ kỹ
-        thuật.
+        {copy.disclaimer}
       </p>
     </section>
   );

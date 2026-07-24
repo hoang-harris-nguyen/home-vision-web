@@ -37,7 +37,7 @@ test("fails before starting services when the protected AI smoke lacks credentia
   );
 });
 
-test("passes explicit AI configuration only to the worker environment", () => {
+test("passes explicit AI configuration only to protected AI services", () => {
   const config = readPhase5aAiSmokeConfig(["--ai-smoke"], {
     OPENAI_API_KEY: "protected-key",
     OPENAI_MODEL: "benchmarked-model",
@@ -84,5 +84,6 @@ test("allows the asynchronous worker to finish inside the protected browser gate
   ]);
 
   assert.match(spec, /timeout:\s*120_000/);
-  assert.match(config, /timeout:\s*150_000/);
+  assert.match(config, /timeout:\s*240_000/);
+  assert.match(config, /project-phase3\.real\.spec\.ts/);
 });

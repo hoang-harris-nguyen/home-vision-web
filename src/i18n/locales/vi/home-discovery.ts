@@ -1,0 +1,65 @@
+export const homeDiscoveryCopy = {
+  backToProject: "Về tổng quan dự án",
+  continueLater: "Tiếp tục sau",
+  stageLabel: "Ba lớp khám phá nhu cầu",
+  foundation: "Nền tảng",
+  foundationDetail: "Điều quan trọng với bạn",
+  deepen: "Đào sâu",
+  deepenDetail: "Câu hỏi theo câu trả lời",
+  validate: "Kiểm chứng",
+  validateDetail: "Làm rõ đánh đổi",
+  progressLabel: "Tiến độ khám phá",
+  questionProgress: (layer: number, index: number, total: number) =>
+    `Layer ${layer} · Câu ${index}/${total}`,
+  layerProgress: (layer: number) => `Layer ${layer} / 3`,
+  answeredProgress: (answered: number, total: number) =>
+    `${answered}/${total} câu đã hoàn thành`,
+  privacyNote:
+    "AI chỉ nhận câu hỏi và câu trả lời đã chuẩn hóa để tạo bước tiếp theo.",
+  saving: "Đang lưu…",
+  thinking: "AI đang phân tích…",
+  saved: "Đã lưu",
+  answerLegend: "Chọn câu trả lời",
+  otherLabel: "Chia sẻ theo cách của bạn",
+  selectionHint: (maximum: number) =>
+    `Chọn tối đa ${maximum} gợi ý. “Khác” không tính vào giới hạn.`,
+  continue: "Tiếp tục",
+  back: "Quay lại",
+  conflict:
+    "Dự án đã thay đổi ở nơi khác. Tải lại trang để tiếp tục an toàn.",
+  saveError: "Chưa thể lưu câu trả lời. Kiểm tra lựa chọn và thử lại.",
+  layerComplete: (layer: number) => `Layer ${layer} hoàn tất`,
+  nextLayerReady: "Sẵn sàng cho lớp câu hỏi tiếp theo",
+  synthesisReady: "Sẵn sàng tổng hợp Home DNA",
+  advanceExplanation:
+    "AI sẽ chỉ dùng các câu trả lời vừa lưu để tạo câu hỏi thích ứng hoặc bản tổng hợp cuối.",
+  openLayer: (layer: number) => `Phân tích và mở Layer ${layer}`,
+  synthesize: "Phân tích tổng thể",
+  reviewAnswers: "Xem lại câu trả lời",
+  thinkingLabel: "AI đang phân tích",
+  preparingQuestions: "Đang chuẩn bị câu hỏi phù hợp với bạn",
+  preparingSynthesis: "Đang kết nối các nhu cầu thành Home DNA",
+  thinkingDetail:
+    "Quá trình có thể mất khoảng một phút. Không có quyền truy cập code hay database được cấp cho AI.",
+  resultEyebrow: (confidence: string) =>
+    `Home DNA · Độ tin cậy ${confidence}`,
+  resultTitle: "Chân dung nhu cầu của gia đình bạn",
+  meaningfulMoments: "Khoảnh khắc có ý nghĩa",
+  coreNeeds: "Nhu cầu cốt lõi",
+  priorities: "Ưu tiên",
+  tensions: "Điểm cần cân bằng",
+  designPrinciples: "Nguyên tắc thiết kế",
+  experienceDirections: "Hướng trải nghiệm",
+  openQuestions: "Điều còn cần làm rõ",
+  disclaimer:
+    "Đây là hồ sơ nhu cầu và trải nghiệm, không phải mặt bằng hay bản vẽ kỹ thuật.",
+  overviewComplete: "Đã tổng hợp Home DNA",
+  overviewLayerProgress: (
+    layer: number,
+    answered: number,
+    total: number,
+  ) => `Layer ${layer}/3 · ${answered}/${total} câu`,
+  complete: "Hoàn thành",
+  inProgress: "Đang làm",
+  notStarted: "Chưa bắt đầu",
+} as const;
