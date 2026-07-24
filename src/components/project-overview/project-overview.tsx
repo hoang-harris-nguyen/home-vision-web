@@ -113,7 +113,11 @@ export function ProjectOverview({
     <main className={styles.page}>
       <nav className={styles.topNav} aria-label={copy.navigationLabel}>
         <Link href="/console">{copy.backToConsole}</Link>
-        <span>{projectStageLabel(identity.stage)}</span>
+        <span>
+          {usesDiscovery
+            ? homeDiscoveryCopy.overviewStage
+            : projectStageLabel(identity.stage)}
+        </span>
       </nav>
 
       <header className={styles.header}>
@@ -128,7 +132,11 @@ export function ProjectOverview({
           className={styles.primaryAction}
           href={projectResumePath(identity.id, identity.stage)}
         >
-          {nextActionLabel(identity.stage)}
+          {usesDiscovery
+            ? discovery.status === "COMPLETED"
+              ? homeDiscoveryCopy.overviewViewProfile
+              : homeDiscoveryCopy.overviewContinue
+            : nextActionLabel(identity.stage)}
         </Link>
       </header>
 
@@ -143,7 +151,11 @@ export function ProjectOverview({
             return (
               <li key={step} data-status={status} aria-current={status === "current" ? "step" : undefined}>
                 <span>{String(index + 1).padStart(2, "0")}</span>
-                <strong>{step}</strong>
+                <strong>
+                  {usesDiscovery && index === 0
+                    ? homeDiscoveryCopy.overviewJourneyStep
+                    : step}
+                </strong>
                 <small>{statusLabel(status)}</small>
               </li>
             );
@@ -158,7 +170,9 @@ export function ProjectOverview({
         </div>
         <dl>
           <div>
-            <dt>{copy.homeDnaLabel}</dt>
+            <dt>
+              {usesDiscovery ? homeDiscoveryCopy.overviewLabel : copy.homeDnaLabel}
+            </dt>
             <dd>
               {usesDiscovery
                 ? discovery.status === "COMPLETED"
@@ -176,7 +190,14 @@ export function ProjectOverview({
           <div><dt>{copy.analysisLabel}</dt><dd>{analysisSummary(project)}</dd></div>
           <div><dt>{copy.resultLabel}</dt><dd>{project.result?.conceptSummary ?? copy.resultNotReady}</dd></div>
         </dl>
-        <ol className={styles.intakeSteps} aria-label={copy.homeDnaProgressLabel}>
+        <ol
+          className={styles.intakeSteps}
+          aria-label={
+            usesDiscovery
+              ? homeDiscoveryCopy.overviewProgressLabel
+              : copy.homeDnaProgressLabel
+          }
+        >
           {(usesDiscovery
             ? [
                 { id: 1, label: homeDiscoveryCopy.foundation },

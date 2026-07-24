@@ -239,6 +239,14 @@
   margin-top: 14px;
 }
 
+.result .primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 8px;
+  text-decoration: none;
+}
+
 .visuallyHidden {
   position: absolute;
   width: 1px;

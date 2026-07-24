@@ -142,7 +142,7 @@ describe("HomeDiscoveryFlow", () => {
     ).toBeTruthy();
   });
 
-  it("shows an explicit thinking state while AI prepares the next adaptive layer", async () => {
+  it("shows a friendly thinking state without technical AI or layer language", async () => {
     const source = discovery({
       answers: questions.map((question) => ({
         id: question.id,
@@ -163,7 +163,7 @@ describe("HomeDiscoveryFlow", () => {
     renderFlow(source, client);
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Phân tích và mở Layer 2" }),
+      screen.getByRole("button", { name: "Tiếp tục sang bước 2" }),
     );
     expect(
       await screen.findByRole("heading", {
@@ -171,8 +171,9 @@ describe("HomeDiscoveryFlow", () => {
       }),
     ).toBeTruthy();
     expect(
-      screen.getByText(/Không có quyền truy cập code hay database/),
+      screen.getByText(/chỉ xử lý những câu trả lời bạn đã cung cấp/),
     ).toBeTruthy();
+    expect(screen.queryByText(/AI|Layer/i)).toBeNull();
 
     const layerTwoQuestion = {
       ...questions[1],
@@ -227,5 +228,12 @@ describe("HomeDiscoveryFlow", () => {
       screen.getByText(/không phải mặt bằng hay bản vẽ kỹ thuật/),
     ).toBeTruthy();
     expect(screen.queryByText(/Sơ đồ phân khu/)).toBeNull();
+    const continueLink = screen.getByRole("link", {
+      name: "Hoàn tất và về tổng quan dự án",
+    });
+    expect(continueLink.getAttribute("href")).toBe(
+      "/projects/00000000-0000-4000-8000-000000000010",
+    );
+    expect(screen.queryByText(/AI|Layer|Home DNA/i)).toBeNull();
   });
 });

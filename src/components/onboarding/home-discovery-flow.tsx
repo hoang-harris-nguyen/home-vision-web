@@ -214,7 +214,10 @@ export function HomeDiscoveryFlow({
     >
       <div className={styles.flow}>
         {discovery.status === "COMPLETED" && discovery.synthesis ? (
-          <DiscoveryResult synthesis={discovery.synthesis} />
+          <DiscoveryResult
+            projectId={projectId}
+            synthesis={discovery.synthesis}
+          />
         ) : state === "THINKING" ? (
           <Thinking layer={discovery.currentLayer} />
         ) : question ? (
@@ -368,8 +371,10 @@ function Thinking({ layer }: { layer: number }) {
 }
 
 function DiscoveryResult({
+  projectId,
   synthesis,
 }: {
+  projectId: string;
   synthesis: components["schemas"]["HomeDiscoverySynthesisDto"];
 }) {
   const sections = [
@@ -405,6 +410,9 @@ function DiscoveryResult({
       <p className={styles.disclaimer}>
         {copy.disclaimer}
       </p>
+      <Link className={styles.primary} href={`/projects/${projectId}`}>
+        {copy.finishDiscovery}
+      </Link>
     </section>
   );
 }

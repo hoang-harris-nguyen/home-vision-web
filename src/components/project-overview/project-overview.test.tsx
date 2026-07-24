@@ -100,12 +100,14 @@ describe("ProjectOverview", () => {
     expect(
       await screen.findByRole("heading", { name: "Nhà của An" }),
     ).toBeTruthy();
-    expect(screen.getByText("Đang làm Home DNA")).toBeTruthy();
-    expect(screen.getByText("Layer 1/3 · 0/1 câu")).toBeTruthy();
+    expect(screen.getByText("Đang tìm hiểu nhu cầu")).toBeTruthy();
+    expect(screen.getByText("Bước 1/3 · 0/1 câu")).toBeTruthy();
     expect(screen.getByText("Chưa có phiên bản")).toBeTruthy();
     expect(screen.getByText("Chưa mở review")).toBeTruthy();
     expect(
-      screen.getByRole("link", { name: "Tiếp tục Home DNA" }).getAttribute("href"),
+      screen
+        .getByRole("link", { name: "Tiếp tục tìm hiểu nhu cầu" })
+        .getAttribute("href"),
     ).toBe("/projects/00000000-0000-4000-8000-000000000010/home-dna");
     expect(screen.getAllByText("Chưa đến bước này").length).toBeGreaterThan(0);
   });
@@ -145,19 +147,22 @@ describe("ProjectOverview", () => {
       />,
     );
 
-    expect(await screen.findByText("Layer 2/3 · 0/1 câu")).toBeTruthy();
-    const progress = screen.getByRole("list", { name: "Tiến trình Home DNA" });
-    expect(within(progress).getByText("Nền tảng").closest("li")?.dataset.status).toBe(
-      "complete",
-    );
-    expect(within(progress).getByText("Đào sâu").closest("li")?.dataset.status).toBe(
-      "in-progress",
-    );
-    expect(within(progress).getByText("Đào sâu").closest("li")?.ariaCurrent).toBe(
-      "step",
-    );
+    expect(await screen.findByText("Bước 2/3 · 0/1 câu")).toBeTruthy();
+    const progress = screen.getByRole("list", {
+      name: "Tiến độ tìm hiểu nhu cầu",
+    });
     expect(
-      within(progress).getByText("Kiểm chứng").closest("li")?.dataset.status,
+      within(progress).getByText("Điều quan trọng").closest("li")?.dataset
+        .status,
+    ).toBe("complete");
+    expect(
+      within(progress).getByText("Hiểu sâu hơn").closest("li")?.dataset.status,
+    ).toBe("in-progress");
+    expect(
+      within(progress).getByText("Hiểu sâu hơn").closest("li")?.ariaCurrent,
+    ).toBe("step");
+    expect(
+      within(progress).getByText("Kiểm tra lại").closest("li")?.dataset.status,
     ).toBe("not-started");
   });
 

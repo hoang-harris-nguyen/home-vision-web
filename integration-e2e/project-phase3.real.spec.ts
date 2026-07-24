@@ -63,9 +63,16 @@ async function createProject(page: Page, name: string) {
 
 async function answerCurrentLayer(page: Page) {
   const group = page.getByRole("group", { name: "Chọn câu trả lời" });
+  const optionLabels: string[] = [];
   await expect(group).toBeVisible();
   while (await group.isVisible()) {
-    const progress = page.getByText(/^Layer \d · Câu \d+\/\d+$/).first();
+    optionLabels.push(
+      ...(await group
+        .locator("label span")
+        .allTextContents())
+        .filter((label) => !["Khác", "Chưa chắc"].includes(label)),
+    );
+    const progress = page.getByText(/^Bước \d · Câu \d+\/\d+$/).first();
     const previousProgress = await progress.textContent();
     await group.locator("input").first().check();
     const saved = page.waitForResponse(
@@ -80,6 +87,7 @@ async function answerCurrentLayer(page: Page) {
       page.getByText(previousProgress ?? "", { exact: true }),
     ).toHaveCount(0);
   }
+  return optionLabels;
 }
 
 async function advance(page: Page, buttonName: string | RegExp) {
@@ -90,11 +98,13 @@ async function advance(page: Page, buttonName: string | RegExp) {
       response.status() === 200,
   );
   await page.getByRole("button", { name: buttonName }).click();
-  await expect(page.getByText("AI đang phân tích", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("Đang phân tích câu trả lời", { exact: true }),
+  ).toBeVisible();
   await advanced;
 }
 
-test("saves, resumes, adapts three layers, and renders a durable Home DNA profile", async ({
+test("saves, resumes, adapts three steps, and renders a durable needs profile", async ({
   page,
 }, testInfo) => {
   const fixture = fixtureFor(testInfo);
@@ -109,19 +119,21 @@ test("saves, resumes, adapts three layers, and renders a durable Home DNA profil
 
   await answerCurrentLayer(page);
   await expect(
-    page.getByRole("button", { name: "Phân tích và mở Layer 2" }),
+    page.getByRole("button", { name: "Tiếp tục sang bước 2" }),
   ).toBeVisible();
   await page.reload();
   await expect(
-    page.getByRole("button", { name: "Phân tích và mở Layer 2" }),
+    page.getByRole("button", { name: "Tiếp tục sang bước 2" }),
   ).toBeVisible();
 
-  await advance(page, "Phân tích và mở Layer 2");
-  await expect(page.getByText("Layer 2 · Câu 1/", { exact: false })).toBeVisible();
-  await answerCurrentLayer(page);
-  await advance(page, "Phân tích và mở Layer 3");
-  await expect(page.getByText("Layer 3 · Câu 1/", { exact: false })).toBeVisible();
-  await answerCurrentLayer(page);
+  await advance(page, "Tiếp tục sang bước 2");
+  await expect(page.getByText("Bước 2 · Câu 1/", { exact: false })).toBeVisible();
+  const stepTwoOptions = await answerCurrentLayer(page);
+  expect(new Set(stepTwoOptions).size).toBe(stepTwoOptions.length);
+  await advance(page, "Tiếp tục sang bước 3");
+  await expect(page.getByText("Bước 3 · Câu 1/", { exact: false })).toBeVisible();
+  const stepThreeOptions = await answerCurrentLayer(page);
+  expect(new Set(stepThreeOptions).size).toBe(stepThreeOptions.length);
   await advance(page, "Phân tích tổng thể");
 
   await expect(
@@ -139,12 +151,16 @@ test("saves, resumes, adapts three layers, and renders a durable Home DNA profil
       name: "Chân dung nhu cầu của gia đình bạn",
     }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Hoàn tất và về tổng quan dự án" }),
+  ).toBeVisible();
 
   const visibleText = await page.locator("body").innerText();
   expect(visibleText).not.toMatch(
     /\b(?:three_to_four|young_children|work_study|quiet_time|MUST_KEEP|FLEXIBLE)\b/,
   );
   expect(visibleText).not.toContain("Unknown có tác động lớn nhất");
+  expect(visibleText).not.toMatch(/\b(?:AI|Layer|Home DNA)\b/i);
   expect(runtime.failedApiResponses).toEqual([]);
   expect(runtime.consoleProblems).toEqual([]);
 });
