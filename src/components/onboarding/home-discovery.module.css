@@ -1,0 +1,267 @@
+.flow {
+  width: 100%;
+}
+
+.header,
+.layerComplete,
+.thinking,
+.result {
+  display: grid;
+  gap: 16px;
+}
+
+.header h1,
+.layerComplete h1,
+.thinking h1,
+.result > h1 {
+  max-width: 19ch;
+  margin: 0;
+  font-family: var(--font-newsreader), serif;
+  font-size: clamp(2rem, 4vw, 3.35rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+}
+
+.header > p:last-child,
+.layerComplete > p,
+.thinking > p:last-child,
+.profile,
+.disclaimer {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 34px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice {
+  display: grid;
+  min-height: 66px;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--soft-line);
+  border-radius: 4px;
+  padding: 13px 15px;
+  cursor: pointer;
+}
+
+.choice:has(input:checked) {
+  border-color: var(--ink);
+  background: var(--paper);
+}
+
+.choice input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.choice span {
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.other {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.other textarea {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 12px;
+  font: inherit;
+  line-height: 1.55;
+}
+
+.hint,
+.error {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.hint {
+  color: var(--muted);
+}
+
+.error {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--soft-line);
+}
+
+.primary,
+.secondary {
+  min-height: 46px;
+  border-radius: 4px;
+  padding-inline: 20px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.primary {
+  width: fit-content;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--inverse);
+}
+
+.primary:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.secondary {
+  width: fit-content;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding-inline: 0;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.layerComplete {
+  align-items: start;
+}
+
+.layerComplete .primary {
+  margin-top: 14px;
+}
+
+.thinking {
+  min-height: 420px;
+  align-content: center;
+  justify-items: start;
+}
+
+.spinner {
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--soft-line);
+  border-top-color: var(--ink);
+  border-radius: 50%;
+  animation: spin 900ms linear infinite;
+}
+
+.reflection {
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.reflection p {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+.profile {
+  border-left: 3px solid var(--ink);
+  background: var(--paper);
+  padding: 18px;
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.resultGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.resultGrid section {
+  border: 1px solid var(--soft-line);
+  padding: 18px;
+}
+
+.resultGrid h2 {
+  margin: 0 0 12px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.resultGrid ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.resultGrid li {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.disclaimer {
+  margin-top: 14px;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 720px) {
+  .choices,
+  .resultGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}

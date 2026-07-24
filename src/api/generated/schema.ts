@@ -180,6 +180,38 @@ export interface paths {
         patch: operations["saveProjectHomeDnaDraftV1"];
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/discovery/answers/{questionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["saveProjectHomeDiscoveryAnswerV1"];
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/discovery/advance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["advanceProjectHomeDiscoveryV1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{projectId}/confirm-understanding": {
         parameters: {
             query?: never;
@@ -615,6 +647,55 @@ export interface components {
             canGenerate: boolean;
             canInvite: boolean;
         };
+        HomeDiscoveryOptionDto: {
+            id: string;
+            label: string;
+        };
+        HomeDiscoveryQuestionDto: {
+            id: string;
+            /** @enum {number} */
+            layer: 1 | 2 | 3;
+            prompt: string;
+            purpose: string;
+            /** @enum {string} */
+            selectionMode: "SINGLE" | "MULTIPLE";
+            maxSelections: number;
+            options: components["schemas"]["HomeDiscoveryOptionDto"][];
+            /** @enum {boolean} */
+            allowOther: true;
+            allowUnsure: boolean;
+            sourceAnswerIds: string[];
+        };
+        HomeDiscoveryAnswerDto: {
+            id: string;
+            questionId: string;
+            selectedOptionIds: string[];
+            otherText?: string;
+        };
+        HomeDiscoverySynthesisDto: {
+            profile: string;
+            coreNeeds: string[];
+            meaningfulMoments: string[];
+            priorities: string[];
+            tensions: string[];
+            designPrinciples: string[];
+            experienceDirections: string[];
+            openQuestions: string[];
+            /** @enum {string} */
+            confidence: "LOW" | "MEDIUM" | "HIGH";
+            evidenceAnswerIds: string[];
+        };
+        HomeDiscoveryDto: {
+            /** @enum {number} */
+            schemaVersion: 2;
+            /** @enum {string} */
+            status: "LAYER_1" | "GENERATING_LAYER_2" | "LAYER_2" | "GENERATING_LAYER_3" | "LAYER_3" | "GENERATING_HOME_DNA" | "COMPLETED";
+            /** @enum {number} */
+            currentLayer: 1 | 2 | 3;
+            questions: components["schemas"]["HomeDiscoveryQuestionDto"][];
+            answers: components["schemas"]["HomeDiscoveryAnswerDto"][];
+            synthesis: components["schemas"]["HomeDiscoverySynthesisDto"] | null;
+        };
         HomeDnaDraftDto: {
             /** @enum {string} */
             householdSize?: "one_to_two" | "three_to_four" | "five_plus";
@@ -670,6 +751,7 @@ export interface components {
             reason: string;
         };
         HomeDnaDraftStateDto: {
+            discovery: components["schemas"]["HomeDiscoveryDto"];
             draft: components["schemas"]["HomeDnaDraftDto"];
             completion: components["schemas"]["HomeDnaCompletionDto"];
             resumePosition: components["schemas"]["HomeDnaResumePositionDto"];
@@ -933,6 +1015,14 @@ export interface components {
             expectedVersion: number;
             draft: components["schemas"]["HomeDnaDraftDto"];
             resumePosition: components["schemas"]["HomeDnaResumePositionDto"];
+        };
+        SaveHomeDiscoveryAnswerRequestDto: {
+            expectedVersion: number;
+            selectedOptionIds: string[];
+            otherText?: string;
+        };
+        AdvanceHomeDiscoveryRequestDto: {
+            expectedVersion: number;
         };
         ConfirmUnderstandingRequestDto: {
             expectedVersion: number;
@@ -2424,6 +2514,233 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HomeDnaDraftStateDto"];
+                };
+            };
+            /** @description Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST. */
+            400: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            /** @description An unexpected internal error occurred and uses INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "INTERNAL_ERROR",
+                     *         "message": "Đã xảy ra lỗi hệ thống.",
+                     *         "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponseDto"] & {
+                        error: {
+                            /** @enum {string} */
+                            code: "INTERNAL_ERROR";
+                        };
+                    };
+                };
+            };
+        };
+    };
+    saveProjectHomeDiscoveryAnswerV1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                questionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveHomeDiscoveryAnswerRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeDiscoveryDto"];
+                };
+            };
+            /** @description Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST. */
+            400: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            /** @description An unexpected internal error occurred and uses INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "INTERNAL_ERROR",
+                     *         "message": "Đã xảy ra lỗi hệ thống.",
+                     *         "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponseDto"] & {
+                        error: {
+                            /** @enum {string} */
+                            code: "INTERNAL_ERROR";
+                        };
+                    };
+                };
+            };
+        };
+    };
+    advanceProjectHomeDiscoveryV1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdvanceHomeDiscoveryRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeDiscoveryDto"];
                 };
             };
             /** @description Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST. */

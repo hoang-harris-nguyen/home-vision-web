@@ -96,6 +96,17 @@ export function ProjectOverview({
   const inProgressIntake = intakeStatuses.filter(
     (completion) => completion === "IN_PROGRESS",
   ).length;
+  const discovery = project.intake.discovery;
+  const discoveryQuestions = discovery.questions.filter(
+    ({ layer }) => layer === discovery.currentLayer,
+  );
+  const discoveryAnswers = new Set(
+    discovery.answers.map(({ questionId }) => questionId),
+  );
+  const discoveryCompleted = discoveryQuestions.filter(({ id }) =>
+    discoveryAnswers.has(id),
+  ).length;
+  const usesDiscovery = identity.stage === "HOME_DNA_DRAFT";
 
   return (
     <main className={styles.page}>
@@ -145,16 +156,42 @@ export function ProjectOverview({
           <h2 id="snapshot-title">{copy.snapshotTitle}</h2>
         </div>
         <dl>
-          <div><dt>{copy.homeDnaLabel}</dt><dd>{homeDnaProgressLabel(completedIntake, inProgressIntake)}</dd></div>
+          <div>
+            <dt>{copy.homeDnaLabel}</dt>
+            <dd>
+              {usesDiscovery
+                ? discovery.status === "COMPLETED"
+                  ? "Đã tổng hợp Home DNA"
+                  : `Layer ${discovery.currentLayer}/3 · ${discoveryCompleted}/${discoveryQuestions.length} câu`
+                : homeDnaProgressLabel(completedIntake, inProgressIntake)}
+            </dd>
+          </div>
           <div><dt>{copy.versionLabel}</dt><dd>{identity.currentProjectVersionId ? copy.currentVersion : copy.noVersion}</dd></div>
           <div><dt>{copy.familyLabel}</dt><dd>{project.privateReview ? copy.reviewOpen : copy.reviewClosed}</dd></div>
           <div><dt>{copy.analysisLabel}</dt><dd>{analysisSummary(project)}</dd></div>
           <div><dt>{copy.resultLabel}</dt><dd>{project.result?.conceptSummary ?? copy.resultNotReady}</dd></div>
         </dl>
         <ol className={styles.intakeSteps} aria-label={copy.homeDnaProgressLabel}>
-          {homeDnaSteps.map((step, index) => {
-            const completion = project.intake.completion[step.id];
-            const status = intakeStepStatus(completion);
+          {(usesDiscovery
+            ? [
+                { id: 1, label: "Nền tảng" },
+                { id: 2, label: "Đào sâu" },
+                { id: 3, label: "Kiểm chứng" },
+              ]
+            : homeDnaSteps
+          ).map((step, index) => {
+            const status = usesDiscovery
+              ? discovery.status === "COMPLETED" ||
+                Number(step.id) < discovery.currentLayer
+                ? "complete"
+                : Number(step.id) === discovery.currentLayer
+                  ? "in-progress"
+                  : "not-started"
+              : intakeStepStatus(
+                  project.intake.completion[
+                    step.id as keyof typeof project.intake.completion
+                  ],
+                );
             return (
               <li
                 key={step.id}
@@ -163,7 +200,13 @@ export function ProjectOverview({
               >
                 <span>{String(index + 1).padStart(2, "0")}</span>
                 <strong>{step.label}</strong>
-                <small>{intakeStepStatusLabel(completion)}</small>
+                <small>
+                  {status === "complete"
+                    ? "Hoàn thành"
+                    : status === "in-progress"
+                      ? "Đang làm"
+                      : "Chưa bắt đầu"}
+                </small>
               </li>
             );
           })}
@@ -195,14 +238,6 @@ function intakeStepStatus(
   if (completion === "COMPLETE") return "complete" as const;
   if (completion === "IN_PROGRESS") return "in-progress" as const;
   return "not-started" as const;
-}
-
-function intakeStepStatusLabel(
-  completion: IntakeCompletionStatus,
-): string {
-  if (completion === "COMPLETE") return copy.complete;
-  if (completion === "IN_PROGRESS") return copy.inProgress;
-  return copy.notStarted;
 }
 
 function stepStatus(stage: ProjectStage, index: number, current: number) {

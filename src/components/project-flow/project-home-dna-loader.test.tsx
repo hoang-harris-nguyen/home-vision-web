@@ -8,6 +8,8 @@ type ProjectClient = Pick<
   | 'getSession'
   | 'getProject'
   | 'saveProjectHomeDnaDraft'
+  | 'saveProjectHomeDiscoveryAnswer'
+  | 'advanceProjectHomeDiscovery'
   | 'confirmProjectUnderstanding'
 >;
 type ProjectReadModel = Awaited<ReturnType<ProjectClient['getProject']>>;
@@ -26,6 +28,30 @@ function projectResponse(): ProjectReadModel {
     },
     permissions: { canEdit: true, canGenerate: false, canInvite: false },
     intake: {
+      discovery: {
+        schemaVersion: 2,
+        status: 'LAYER_1',
+        currentLayer: 1,
+        questions: [
+          {
+            id: 'arrival-feeling',
+            layer: 1,
+            prompt: 'Khi trở về nhà, bạn muốn cảm nhận điều gì nhất?',
+            purpose: 'Khám phá cảm xúc mong muốn.',
+            selectionMode: 'SINGLE',
+            maxSelections: 1,
+            options: [
+              { id: 'calm', label: 'Bình yên' },
+              { id: 'other', label: 'Khác' },
+            ],
+            allowOther: true,
+            allowUnsure: false,
+            sourceAnswerIds: [],
+          },
+        ],
+        answers: [],
+        synthesis: null,
+      },
       draft: {},
       completion: {
         family: 'NOT_STARTED',
@@ -73,6 +99,12 @@ function clientWithGetProject(
     }),
     getProject,
     saveProjectHomeDnaDraft: vi.fn<ProjectClient['saveProjectHomeDnaDraft']>(),
+    saveProjectHomeDiscoveryAnswer: vi.fn<
+      ProjectClient['saveProjectHomeDiscoveryAnswer']
+    >(),
+    advanceProjectHomeDiscovery: vi.fn<
+      ProjectClient['advanceProjectHomeDiscovery']
+    >(),
     confirmProjectUnderstanding: vi.fn<
       ProjectClient['confirmProjectUnderstanding']
     >(),
@@ -120,11 +152,13 @@ describe('ProjectHomeDnaLoader', () => {
 
     expect(await screen.findByText('Nhà của An')).toBeTruthy();
     expect(
-      screen.getByRole('link', { name: 'Tổng quan dự án' }).getAttribute('href'),
+      screen
+        .getByRole('link', { name: 'Về tổng quan dự án' })
+        .getAttribute('href'),
     ).toBe('/projects/00000000-0000-4000-8000-000000000010');
     expect(
       screen.getByRole('link', { name: 'Tiếp tục sau' }).getAttribute('href'),
-    ).toBe('/console');
+    ).toBe('/projects/00000000-0000-4000-8000-000000000010');
     expect(client.getProject).toHaveBeenCalledWith(
       '00000000-0000-4000-8000-000000000010',
       expect.objectContaining({ signal: expect.any(AbortSignal) }),

@@ -20,6 +20,27 @@ function projectResponse(): ProjectReadModel {
     },
     permissions: { canEdit: true, canGenerate: false, canInvite: false },
     intake: {
+      discovery: {
+        schemaVersion: 2,
+        status: "LAYER_1",
+        currentLayer: 1,
+        questions: [
+          {
+            id: "arrival-feeling",
+            layer: 1,
+            prompt: "Bạn muốn cảm nhận điều gì khi trở về?",
+            purpose: "Hiểu cảm xúc mong muốn.",
+            selectionMode: "SINGLE",
+            maxSelections: 1,
+            options: [{ id: "calm", label: "Bình yên" }],
+            allowOther: true,
+            allowUnsure: false,
+            sourceAnswerIds: [],
+          },
+        ],
+        answers: [],
+        synthesis: null,
+      },
       draft: {},
       completion: {
         family: "IN_PROGRESS",
@@ -80,7 +101,7 @@ describe("ProjectOverview", () => {
       await screen.findByRole("heading", { name: "Nhà của An" }),
     ).toBeTruthy();
     expect(screen.getByText("Đang làm Home DNA")).toBeTruthy();
-    expect(screen.getByText("0/5 phần đã hoàn thành · 1 đang làm")).toBeTruthy();
+    expect(screen.getByText("Layer 1/3 · 0/1 câu")).toBeTruthy();
     expect(screen.getByText("Chưa có phiên bản")).toBeTruthy();
     expect(screen.getByText("Chưa mở review")).toBeTruthy();
     expect(
@@ -89,16 +110,30 @@ describe("ProjectOverview", () => {
     expect(screen.getAllByText("Chưa đến bước này").length).toBeGreaterThan(0);
   });
 
-  it("shows each persisted Home DNA step instead of treating every started step as complete", async () => {
+  it("shows the persisted adaptive discovery layer progress", async () => {
     const filled = projectResponse();
-    filled.intake.completion = {
-      family: "COMPLETE",
-      lifestyle: "COMPLETE",
-      priorities: "COMPLETE",
-      site: "COMPLETE",
-      review: "IN_PROGRESS",
+    filled.intake.discovery = {
+      ...filled.intake.discovery,
+      status: "LAYER_2",
+      currentLayer: 2,
+      questions: [
+        ...filled.intake.discovery.questions,
+        {
+          ...filled.intake.discovery.questions[0],
+          id: "layer-2-question-1",
+          layer: 2,
+          prompt: "Điều nào cần được ưu tiên?",
+          sourceAnswerIds: ["arrival-feeling"],
+        },
+      ],
+      answers: [
+        {
+          id: "arrival-feeling",
+          questionId: "arrival-feeling",
+          selectedOptionIds: ["calm"],
+        },
+      ],
     };
-    filled.intake.resumePosition.stage = "review";
     const client: ProjectClient = {
       getProject: vi.fn().mockResolvedValue(filled),
     };
@@ -110,26 +145,20 @@ describe("ProjectOverview", () => {
       />,
     );
 
-    expect(await screen.findByText("4/5 phần đã hoàn thành · 1 đang làm")).toBeTruthy();
+    expect(await screen.findByText("Layer 2/3 · 0/1 câu")).toBeTruthy();
     const progress = screen.getByRole("list", { name: "Tiến trình Home DNA" });
-    expect(within(progress).getByText("Gia đình").closest("li")?.dataset.status).toBe(
+    expect(within(progress).getByText("Nền tảng").closest("li")?.dataset.status).toBe(
       "complete",
     );
-    expect(within(progress).getByText("Lối sống").closest("li")?.dataset.status).toBe(
-      "complete",
-    );
-    expect(within(progress).getByText("Ưu tiên").closest("li")?.dataset.status).toBe(
-      "complete",
-    );
-    expect(within(progress).getByText("Khu đất").closest("li")?.dataset.status).toBe(
-      "complete",
-    );
-    expect(within(progress).getByText("Rà soát").closest("li")?.dataset.status).toBe(
+    expect(within(progress).getByText("Đào sâu").closest("li")?.dataset.status).toBe(
       "in-progress",
     );
-    expect(within(progress).getByText("Rà soát").closest("li")?.ariaCurrent).toBe(
+    expect(within(progress).getByText("Đào sâu").closest("li")?.ariaCurrent).toBe(
       "step",
     );
+    expect(
+      within(progress).getByText("Kiểm chứng").closest("li")?.dataset.status,
+    ).toBe("not-started");
   });
 
   it("fails closed for an expired session", async () => {

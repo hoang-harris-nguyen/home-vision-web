@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { ApiRequestError, createApiClient } from "@/api/client/api-client";
 import { browserApiClient } from "@/api/client/browser-api-client";
 import { HomeDnaFlow } from "@/components/onboarding/home-dna-flow";
+import { HomeDiscoveryFlow } from "@/components/onboarding/home-discovery-flow";
 import { viProjectCopy } from "@/i18n/locales/vi/project";
 import styles from "./project-home-dna-loader.module.css";
 
@@ -13,6 +14,8 @@ type ProjectClient = Pick<
   | "getSession"
   | "getProject"
   | "saveProjectHomeDnaDraft"
+  | "saveProjectHomeDiscoveryAnswer"
+  | "advanceProjectHomeDiscovery"
   | "confirmProjectUnderstanding"
 >;
 type ProjectReadModel = Awaited<ReturnType<ProjectClient["getProject"]>>;
@@ -69,6 +72,16 @@ export function ProjectHomeDnaLoader({
   }, [attempt, client, projectId]);
 
   if (state.kind === "ready") {
+    if (state.project.project.stage === "HOME_DNA_DRAFT") {
+      return (
+        <HomeDiscoveryFlow
+          projectId={state.project.project.id}
+          projectName={state.project.project.name}
+          initialIntake={state.project.intake}
+          client={client}
+        />
+      );
+    }
     return (
       <HomeDnaFlow
         projectId={state.project.project.id}

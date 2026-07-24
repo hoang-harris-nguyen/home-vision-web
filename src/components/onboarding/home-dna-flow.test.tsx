@@ -18,8 +18,17 @@ type SaveClient = Pick<
   ReturnType<typeof createApiClient>,
   "saveProjectHomeDnaDraft" | "confirmProjectUnderstanding"
 >;
+const EMPTY_DISCOVERY: components["schemas"]["HomeDiscoveryDto"] = {
+  schemaVersion: 2,
+  status: "LAYER_1",
+  currentLayer: 1,
+  questions: [],
+  answers: [],
+  synthesis: null,
+};
 
 const EMPTY_INTAKE: components["schemas"]["HomeDnaDraftStateDto"] = {
+  discovery: EMPTY_DISCOVERY,
   draft: {},
   completion: {
     family: "NOT_STARTED",
@@ -124,6 +133,7 @@ describe("HomeDnaFlow family and lifestyle stages", () => {
 
   it("hydrates only the server-owned intake for the current project", async () => {
     const savedIntake: components["schemas"]["HomeDnaDraftStateDto"] = {
+      discovery: EMPTY_DISCOVERY,
       draft: { householdSize: "three_to_four" },
       completion: {
         family: "COMPLETE",
@@ -552,6 +562,7 @@ describe("HomeDnaFlow review and conditional handoff", () => {
       budgetBand: "unknown",
     };
     const reviewIntake: components["schemas"]["HomeDnaDraftStateDto"] = {
+      discovery: EMPTY_DISCOVERY,
       draft: answers,
       completion: {
         family: "COMPLETE",

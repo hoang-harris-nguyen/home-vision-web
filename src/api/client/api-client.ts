@@ -50,6 +50,16 @@ type SaveProjectHomeDnaDraftBody =
   SaveProjectHomeDnaDraftOperation["requestBody"]["content"]["application/json"];
 type HomeDnaDraftState =
   SaveProjectHomeDnaDraftOperation["responses"][200]["content"]["application/json"];
+type SaveHomeDiscoveryAnswerOperation =
+  operations["saveProjectHomeDiscoveryAnswerV1"];
+type SaveHomeDiscoveryAnswerBody =
+  SaveHomeDiscoveryAnswerOperation["requestBody"]["content"]["application/json"];
+type AdvanceHomeDiscoveryOperation =
+  operations["advanceProjectHomeDiscoveryV1"];
+type AdvanceHomeDiscoveryBody =
+  AdvanceHomeDiscoveryOperation["requestBody"]["content"]["application/json"];
+type HomeDiscovery =
+  SaveHomeDiscoveryAnswerOperation["responses"][200]["content"]["application/json"];
 type ConfirmProjectUnderstandingOperation =
   operations["confirmProjectUnderstandingV1"];
 type ConfirmProjectUnderstandingId =
@@ -261,6 +271,7 @@ function isHomeDnaDraftState(value: unknown): value is HomeDnaDraftState {
     !isRecord(value.draft) ||
     !isRecord(value.completion) ||
     !isRecord(value.resumePosition) ||
+    !isHomeDiscovery(value.discovery) ||
     !Array.isArray(value.followups)
   ) {
     return false;
@@ -302,6 +313,63 @@ function isHomeDnaDraftState(value: unknown): value is HomeDnaDraftState {
     Number.isInteger(value.optimisticVersion) &&
     typeof value.savedAt === "string" &&
     Number.isFinite(Date.parse(value.savedAt))
+  );
+}
+
+function isHomeDiscovery(value: unknown): value is HomeDiscovery {
+  if (
+    !isRecord(value) ||
+    value.schemaVersion !== 2 ||
+    !Number.isInteger(value.currentLayer) ||
+    !Array.isArray(value.questions) ||
+    !Array.isArray(value.answers) ||
+    !(value.synthesis === null || isHomeDiscoverySynthesis(value.synthesis))
+  ) {
+    return false;
+  }
+  return (
+    typeof value.status === "string" &&
+    value.questions.every(
+      (question) =>
+        isRecord(question) &&
+        typeof question.id === "string" &&
+        typeof question.prompt === "string" &&
+        typeof question.purpose === "string" &&
+        Array.isArray(question.options) &&
+        question.options.every(
+          (option) =>
+            isRecord(option) &&
+            typeof option.id === "string" &&
+            typeof option.label === "string",
+        ),
+    ) &&
+    value.answers.every(
+      (answer) =>
+        isRecord(answer) &&
+        typeof answer.id === "string" &&
+        typeof answer.questionId === "string" &&
+        isStringArray(answer.selectedOptionIds) &&
+        (answer.otherText === undefined ||
+          typeof answer.otherText === "string"),
+    )
+  );
+}
+
+function isHomeDiscoverySynthesis(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    typeof value.profile === "string" &&
+    isStringArray(value.meaningfulMoments) &&
+    isStringArray(value.coreNeeds) &&
+    isStringArray(value.priorities) &&
+    isStringArray(value.tensions) &&
+    isStringArray(value.designPrinciples) &&
+    isStringArray(value.experienceDirections) &&
+    isStringArray(value.openQuestions) &&
+    (value.confidence === "LOW" ||
+      value.confidence === "MEDIUM" ||
+      value.confidence === "HIGH") &&
+    isStringArray(value.evidenceAnswerIds)
   );
 }
 
@@ -1221,6 +1289,79 @@ export function createApiClient({
       );
       if (response.status === 401) csrfToken = undefined;
       return readHomeDnaDraftStateResponse(response, sentRequestId);
+    },
+
+    async saveProjectHomeDiscoveryAnswer(
+      projectId: string,
+      questionId: string,
+      body: SaveHomeDiscoveryAnswerBody,
+      options: { signal?: AbortSignal } = {},
+    ): Promise<HomeDiscovery> {
+      if (!csrfToken) {
+        throw new ApiRequestError(401, "Authentication required", {
+          requestId: createSafeRequestId(requestIdFactory),
+          code: "AUTHENTICATION_REQUIRED",
+        });
+      }
+      const sentRequestId = createSafeRequestId(requestIdFactory);
+      const response = await fetcher(
+        `${normalizedBaseUrl}/api/v1/projects/${encodeURIComponent(projectId)}/discovery/answers/${encodeURIComponent(questionId)}`,
+        {
+          method: "PATCH",
+          credentials: "include",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+            "X-CSRF-Token": csrfToken,
+            "X-Request-Id": sentRequestId,
+          },
+          body: JSON.stringify(body),
+          signal: options.signal,
+        },
+      );
+      if (response.status === 401) csrfToken = undefined;
+      return readResultDecisionResponse(
+        response,
+        200,
+        sentRequestId,
+        isHomeDiscovery,
+      );
+    },
+
+    async advanceProjectHomeDiscovery(
+      projectId: string,
+      body: AdvanceHomeDiscoveryBody,
+      options: { signal?: AbortSignal } = {},
+    ): Promise<HomeDiscovery> {
+      if (!csrfToken) {
+        throw new ApiRequestError(401, "Authentication required", {
+          requestId: createSafeRequestId(requestIdFactory),
+          code: "AUTHENTICATION_REQUIRED",
+        });
+      }
+      const sentRequestId = createSafeRequestId(requestIdFactory);
+      const response = await fetcher(
+        `${normalizedBaseUrl}/api/v1/projects/${encodeURIComponent(projectId)}/discovery/advance`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+            "X-CSRF-Token": csrfToken,
+            "X-Request-Id": sentRequestId,
+          },
+          body: JSON.stringify(body),
+          signal: options.signal,
+        },
+      );
+      if (response.status === 401) csrfToken = undefined;
+      return readResultDecisionResponse(
+        response,
+        200,
+        sentRequestId,
+        isHomeDiscovery,
+      );
     },
 
     async confirmProjectUnderstanding(

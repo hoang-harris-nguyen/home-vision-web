@@ -71,6 +71,14 @@ function projectResponse() {
     },
     permissions: { canEdit: true, canGenerate: false, canInvite: false },
     intake: {
+      discovery: {
+        schemaVersion: 2,
+        status: 'LAYER_1',
+        currentLayer: 1,
+        questions: [],
+        answers: [],
+        synthesis: null,
+      },
       draft: {},
       completion: {
         family: 'NOT_STARTED',
@@ -371,6 +379,70 @@ describe('createApiClient saveProjectHomeDnaDraft', () => {
         body: JSON.stringify(HOME_DNA_SAVE_BODY),
         signal: abortController.signal,
       },
+    );
+  });
+});
+
+describe('createApiClient Home Discovery', () => {
+  it('saves answers and advances layers with CSRF-protected generated contracts', async () => {
+    const discovery = projectResponse().intake.discovery;
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(sessionResponse())
+      .mockResolvedValueOnce(
+        Response.json(discovery, {
+          status: 200,
+          headers: { 'X-Request-Id': 'server-discovery-save' },
+        }),
+      )
+      .mockResolvedValueOnce(
+        Response.json(discovery, {
+          status: 200,
+          headers: { 'X-Request-Id': 'server-discovery-advance' },
+        }),
+      );
+    const client = clientFor(fetcher);
+    await client.getSession();
+
+    const answer = {
+      expectedVersion: 0,
+      selectedOptionIds: ['calm', 'other'],
+      otherText: 'Yên tĩnh nhưng vẫn cảm nhận được gia đình.',
+    };
+    await expect(
+      client.saveProjectHomeDiscoveryAnswer(
+        PROJECT_ID,
+        'arrival/feeling',
+        answer,
+      ),
+    ).resolves.toEqual(discovery);
+    await expect(
+      client.advanceProjectHomeDiscovery(PROJECT_ID, { expectedVersion: 1 }),
+    ).resolves.toEqual(discovery);
+
+    expect(fetcher).toHaveBeenNthCalledWith(
+      2,
+      `http://localhost:4000/api/v1/projects/${PROJECT_ID}/discovery/answers/arrival%2Ffeeling`,
+      expect.objectContaining({
+        method: 'PATCH',
+        credentials: 'include',
+        headers: expect.objectContaining({
+          'X-CSRF-Token': 'csrf-project-token',
+        }),
+        body: JSON.stringify(answer),
+      }),
+    );
+    expect(fetcher).toHaveBeenNthCalledWith(
+      3,
+      `http://localhost:4000/api/v1/projects/${PROJECT_ID}/discovery/advance`,
+      expect.objectContaining({
+        method: 'POST',
+        credentials: 'include',
+        headers: expect.objectContaining({
+          'X-CSRF-Token': 'csrf-project-token',
+        }),
+        body: JSON.stringify({ expectedVersion: 1 }),
+      }),
     );
   });
 });
