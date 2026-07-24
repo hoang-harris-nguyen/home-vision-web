@@ -73,3 +73,16 @@ test("keeps the credentialed AI spec out of the deterministic real-stack suite",
 
   assert.match(config, /testIgnore:\s*"project-phase5a-ai\.real\.spec\.ts"/);
 });
+
+test("allows the asynchronous worker to finish inside the protected browser gate", async () => {
+  const [spec, config] = await Promise.all([
+    readFile(
+      new URL("../integration-e2e/project-phase5a-ai.real.spec.ts", import.meta.url),
+      "utf8",
+    ),
+    readFile(new URL("../playwright.phase5a-ai.config.ts", import.meta.url), "utf8"),
+  ]);
+
+  assert.match(spec, /timeout:\s*120_000/);
+  assert.match(config, /timeout:\s*150_000/);
+});

@@ -46,10 +46,12 @@ test("generates one synthetic result through the protected OpenAI worker", async
   await page.getByRole("link", { name: "Bắt đầu phân tích" }).click();
   await page.getByRole("button", { name: "Bắt đầu phân tích" }).click();
 
-  await expect(page.getByRole("link", { name: "Xem kết quả" })).toBeVisible({
-    timeout: 60_000,
-  });
-  await page.getByRole("link", { name: "Xem kết quả" }).click();
+  const resultLink = page.getByRole("link", { name: "Xem kết quả" });
+  await expect(async () => {
+    await page.getByRole("button", { name: "Làm mới trạng thái" }).click();
+    await expect(resultLink).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 120_000, intervals: [1_000, 2_000, 5_000] });
+  await resultLink.click();
   await expect(
     page.getByRole("heading", {
       name: "Gia đình có một nền tảng rõ hơn để thảo luận.",
