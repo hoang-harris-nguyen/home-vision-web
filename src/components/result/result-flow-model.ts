@@ -122,6 +122,7 @@ export function createInitialFlow3State(projectId: string): Flow3State {
           viRuntimeCopy["components_result_resultFlowModel.copy005"],
         ],
         createdAt: "2026-07-16T00:00:00.000Z",
+        restoredFromProjectVersionId: null,
         projectId: mockUuid(projectId),
         result,
         schemaVersion: 1,
@@ -234,6 +235,7 @@ function createV2(state: Flow3State): ProjectVersion {
     changed: preview.changed,
     retained: preview.retained,
     createdAt: "2026-07-16T00:10:00.000Z",
+    restoredFromProjectVersionId: null,
     projectId: mockUuid(state.projectId),
     result: {
       ...state.result,
@@ -423,6 +425,11 @@ export function isFlow3RouteAllowed(
   if (state.stage === "LIGHT_RESULT_READY" && pathname === `${base}/analysis`)
     return true;
   if (state.stage === "VERSION_READY" && pathname === `${base}/changes`)
+    return true;
+  if (
+    pathname === `${base}/versions` &&
+    !["ANALYSIS_PENDING", "ANALYSIS_RUNNING"].includes(state.stage)
+  )
     return true;
   return false;
 }

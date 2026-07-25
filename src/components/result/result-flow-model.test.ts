@@ -212,7 +212,7 @@ describe("Flow 3 deterministic model", () => {
     ).toBe(true);
     expect(
       isFlow3RouteAllowed(resultReady, "/projects/demo-townhouse/versions"),
-    ).toBe(false);
+    ).toBe(true);
     expect(
       isFlow3RouteAllowed(resultReady, "/projects/demo-townhouse/results"),
     ).toBe(true);

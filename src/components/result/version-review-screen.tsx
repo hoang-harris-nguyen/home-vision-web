@@ -1,66 +1,138 @@
 "use client";
+import type { ApiClient } from "@/api/client/api-client";
+import { browserApiClient } from "@/api/client/browser-api-client";
+import { viProjectCopy } from "@/i18n/locales/vi/project";
 import { viRuntimeCopy } from "@/i18n/locales/vi/runtime";
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ConceptBoundary } from "@/components/project-flow/concept-boundary";
 import { ConceptDiagram } from "./concept-diagram";
 import { Flow3Shell } from "./flow3-shell";
 import { useFlow3 } from "./flow3-provider";
-import type { ReviewResponse } from "./result-flow-model";
-import {
-  createOpaqueReviewToken,
-  saveReviewSessionArtifact,
-} from "./review-session-artifact";
+import type { ProjectVersion, ReviewResponse } from "./result-flow-model";
 import styles from "./flow3.module.css";
 import { useSurfaceFocus } from "./use-surface-focus";
 function reviewToken(reviewUrl: string): string {
   return new URL(reviewUrl).pathname.split("/").filter(Boolean).at(-1) ?? "";
 }
-export function VersionScreen({ projectId }: { projectId: string }) {
-  const { state, dispatch } = useFlow3();
+export function VersionScreen({
+  projectId,
+  apiClient = browserApiClient,
+}: {
+  projectId: string;
+  apiClient?: ApiClient;
+}) {
+  const copy = viProjectCopy.versions;
   const headingRef = useSurfaceFocus("versions");
-  function createReviewInvitation() {
-    const token = createOpaqueReviewToken();
-    saveReviewSessionArtifact({
-      schemaVersion: 1,
-      token,
-      projectId,
-      projectVersionId: state.currentProjectVersionId,
-    });
-    dispatch({ type: "CREATE_REVIEW_INVITATION", token });
+  const [versions, setVersions] = useState<ProjectVersion[]>([]);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [selectedVersionId, setSelectedVersionId] = useState<string | null>(
+    null,
+  );
+  const [restoringVersionId, setRestoringVersionId] = useState<string | null>(
+    null,
+  );
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  const loadVersions = useCallback(
+    async (cursor?: string, signal?: AbortSignal) => {
+      const page = await apiClient.listProjectVersions(
+        projectId,
+        { limit: 20, ...(cursor ? { cursor } : {}) },
+        { signal },
+      );
+      setVersions((current) =>
+        cursor ? [...current, ...page.data] : page.data,
+      );
+      setNextCursor(page.pageInfo.nextCursor);
+    },
+    [apiClient, projectId],
+  );
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void apiClient
+      .listProjectVersions(projectId, { limit: 20 }, {
+        signal: controller.signal,
+      })
+      .then((page) => {
+        setVersions(page.data);
+        setNextCursor(page.pageInfo.nextCursor);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setError(copy.loadError);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [apiClient, copy.loadError, projectId]);
+
+  async function restoreVersion(projectVersionId: string) {
+    setRestoringVersionId(projectVersionId);
+    setError("");
+    setMessage("");
+    try {
+      if (!apiClient.getCsrfToken()) await apiClient.getSession();
+      const latest = await apiClient.getProject(projectId);
+      await apiClient.restoreProjectVersion(
+        projectId,
+        projectVersionId,
+        { expectedVersion: latest.project.optimisticVersion },
+        { idempotencyKey: `restore-${crypto.randomUUID()}` },
+      );
+      await loadVersions();
+      setSelectedVersionId(null);
+      setMessage(copy.restored);
+    } catch {
+      setError(copy.restoreError);
+    } finally {
+      setRestoringVersionId(null);
+    }
   }
-  if (state.versions.length < 2) {
+
+  if (loading) {
     return (
       <Flow3Shell projectId={projectId} currentStage={4}>
         <header className={styles.intro}>
-          <p className={styles.eyebrow}>
-            {viRuntimeCopy["components_result_versionReviewScreen.copy001"]}
-          </p>
+          <p className={styles.eyebrow}>{copy.eyebrow}</p>
           <h1 ref={headingRef} tabIndex={-1}>
-            {viRuntimeCopy["components_result_versionReviewScreen.copy002"]}
+            {copy.title}
           </h1>
         </header>
-        <Link
-          className={styles.primary}
-          href={`/projects/${projectId}/changes`}
-        >
-          {viRuntimeCopy["components_result_versionReviewScreen.copy003"]}
-        </Link>
+        <p role="status">{copy.loading}</p>
       </Flow3Shell>
     );
   }
+
   return (
     <Flow3Shell projectId={projectId} currentStage={4}>
       <header className={styles.intro}>
-        <p className={styles.eyebrow}>Immutable versions</p>
+        <p className={styles.eyebrow}>{copy.eyebrow}</p>
         <h1 ref={headingRef} tabIndex={-1}>
-          {viRuntimeCopy["components_result_versionReviewScreen.copy004"]}
+          {copy.title}
         </h1>
-        <p>{viRuntimeCopy["components_result_versionReviewScreen.copy005"]}</p>
+        <p>{copy.description}</p>
       </header>
+      {error ? <p role="alert">{error}</p> : null}
+      {message ? (
+        <p aria-label={copy.restoredStatusLabel} role="status">
+          {message}
+        </p>
+      ) : null}
+      {versions.length === 0 ? (
+        <Link className={styles.primary} href={`/projects/${projectId}/changes`}>
+          {copy.createFirstChange}
+        </Link>
+      ) : null}
       <div className={styles.versionGrid}>
-        {state.versions.map((version) => {
-          const current = version.id === state.currentProjectVersionId;
+        {versions.map((version) => {
+          const current = version.isCurrent;
+          const selected = selectedVersionId === version.id;
           return (
             <article
               aria-label={version.label}
@@ -70,33 +142,19 @@ export function VersionScreen({ projectId }: { projectId: string }) {
               <header>
                 <h2>{version.label}</h2>
                 <span>
-                  {current
-                    ? "Current"
-                    : viRuntimeCopy[
-                        "components_result_versionReviewScreen.copy006"
-                      ]}
+                  {current ? copy.current : copy.previous}
                 </span>
               </header>
               <ConceptDiagram diagram={version.result.diagram} />
-              <h3>
-                {viRuntimeCopy["components_result_versionReviewScreen.copy007"]}
-              </h3>
+              <h3>{copy.changed}</h3>
               <ul>
                 {version.changed.length ? (
                   version.changed.map((item) => <li key={item}>{item}</li>)
                 ) : (
-                  <li>
-                    {
-                      viRuntimeCopy[
-                        "components_result_versionReviewScreen.copy008"
-                      ]
-                    }
-                  </li>
+                  <li>{copy.noChanges}</li>
                 )}
               </ul>
-              <h3>
-                {viRuntimeCopy["components_result_versionReviewScreen.copy009"]}
-              </h3>
+              <h3>{copy.retained}</h3>
               <ul>
                 {version.retained.map((item) => (
                   <li key={item}>{item}</li>
@@ -106,36 +164,49 @@ export function VersionScreen({ projectId }: { projectId: string }) {
                 <button
                   className={styles.secondaryButton}
                   type="button"
-                  onClick={() =>
-                    dispatch({ type: "SELECT_VERSION", versionId: version.id })
-                  }
+                  onClick={() => setSelectedVersionId(version.id)}
                 >
-                  {version.versionNumber === 1
-                    ? viRuntimeCopy[
-                        "components_result_versionReviewScreen.copy010"
-                      ]
-                    : viRuntimeCopy[
-                        "components_result_versionReviewScreen.copy011"
-                      ]}
+                  {copy.restore(version.versionNumber)}
                 </button>
+              ) : null}
+              {selected ? (
+                <div className={styles.restoreConfirm}>
+                  <p>{copy.confirmation}</p>
+                  <div>
+                    <button
+                      className={styles.secondaryButton}
+                      disabled={restoringVersionId !== null}
+                      type="button"
+                      onClick={() => restoreVersion(version.id)}
+                    >
+                      {restoringVersionId === version.id
+                        ? copy.restoring
+                        : copy.confirmRestore}
+                    </button>
+                    <button
+                      className={styles.secondary}
+                      disabled={restoringVersionId !== null}
+                      type="button"
+                      onClick={() => setSelectedVersionId(null)}
+                    >
+                      {copy.cancel}
+                    </button>
+                  </div>
+                </div>
               ) : null}
             </article>
           );
         })}
       </div>
-      <p className={styles.notice}>
-        <strong>Constraint retention:</strong>
-        {viRuntimeCopy["components_result_versionReviewScreen.copy012"]}
-      </p>
-      <div className={styles.actions}>
+      {nextCursor ? (
         <button
-          className={styles.primary}
+          className={styles.secondaryButton}
           type="button"
-          onClick={createReviewInvitation}
+          onClick={() => loadVersions(nextCursor)}
         >
-          {viRuntimeCopy["components_result_versionReviewScreen.copy013"]}
+          {copy.loadMore}
         </button>
-      </div>
+      ) : null}
     </Flow3Shell>
   );
 }

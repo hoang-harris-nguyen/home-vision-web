@@ -65,7 +65,7 @@ function projectResponse() {
       homeType: 'townhouse',
       stage: 'HOME_DNA_DRAFT',
       optimisticVersion: 0,
-      currentProjectVersionId: null,
+      currentProjectVersionId: null as string | null,
       createdAt: '2026-07-20T00:00:00.000Z',
       updatedAt: '2026-07-20T00:00:00.000Z',
     },
@@ -900,4 +900,101 @@ describe('createApiClient project result decisions', () => {
       ).rejects.toMatchObject({ status: 200, requestId: CLIENT_REQUEST_ID });
     },
   );
+});
+
+describe('createApiClient project versions', () => {
+  const version = {
+    id: '40000000-0000-4000-8000-000000000001',
+    projectId: PROJECT_ID,
+    versionNumber: 1,
+    label: 'Phân tích đầu tiên',
+    isCurrent: false,
+    changed: [],
+    retained: ['Ưu tiên không gian chung'],
+    createdAt: '2026-07-22T09:00:00.000Z',
+    restoredFromProjectVersionId: null,
+    result: {
+      id: '40000000-0000-4000-8000-000000000002',
+      projectVersionId: '40000000-0000-4000-8000-000000000001',
+      conceptSummary: 'Không gian chung là trung tâm.',
+      recommendations: [],
+      insight: {
+        kind: 'HIGHEST_IMPACT_UNKNOWN',
+        unknown: 'Chưa xác nhận hướng tiếp cận.',
+      },
+      diagram: {
+        schemaVersion: 1,
+        zones: [],
+        relationships: [],
+        assumptions: [],
+      },
+      assumptions: [],
+      professionalChecks: [],
+      ahaDecision: null,
+      createdAt: '2026-07-22T09:00:00.000Z',
+    },
+    schemaVersion: 1,
+  } as const;
+
+  it('lists a validated version page with its cursor', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(
+      Response.json({
+        data: [version],
+        pageInfo: {
+          itemCount: 1,
+          hasNextPage: true,
+          nextCursor: 'next-version-cursor',
+        },
+      }),
+    );
+
+    await expect(
+      clientFor(fetcher).listProjectVersions(PROJECT_ID, {
+        limit: 1,
+        cursor: 'current-version-cursor',
+      }),
+    ).resolves.toMatchObject({ data: [version] });
+    expect(fetcher).toHaveBeenCalledWith(
+      `http://localhost:4000/api/v1/projects/${PROJECT_ID}/versions?limit=1&cursor=current-version-cursor`,
+      expect.objectContaining({
+        method: 'GET',
+        credentials: 'include',
+      }),
+    );
+  });
+
+  it('restores with CSRF and idempotency headers', async () => {
+    const restored = projectResponse();
+    restored.project.optimisticVersion = 1;
+    restored.project.currentProjectVersionId =
+      '40000000-0000-4000-8000-000000000003';
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(sessionResponse())
+      .mockResolvedValueOnce(Response.json(restored));
+    const client = clientFor(fetcher);
+    await client.getSession();
+
+    await expect(
+      client.restoreProjectVersion(
+        PROJECT_ID,
+        version.id,
+        { expectedVersion: 0 },
+        { idempotencyKey: 'restore-version-1' },
+      ),
+    ).resolves.toEqual(restored);
+    expect(fetcher).toHaveBeenNthCalledWith(
+      2,
+      `http://localhost:4000/api/v1/projects/${PROJECT_ID}/versions/${version.id}/restore`,
+      expect.objectContaining({
+        method: 'POST',
+        credentials: 'include',
+        headers: expect.objectContaining({
+          'Idempotency-Key': 'restore-version-1',
+          'X-CSRF-Token': 'csrf-project-token',
+        }),
+        body: JSON.stringify({ expectedVersion: 0 }),
+      }),
+    );
+  });
 });

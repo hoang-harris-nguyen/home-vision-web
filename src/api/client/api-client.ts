@@ -104,6 +104,20 @@ type ConfirmOverallBody =
   ConfirmOverallOperation["requestBody"]["content"]["application/json"];
 type ProjectStateMutation =
   ConfirmOverallOperation["responses"][200]["content"]["application/json"];
+type ListProjectVersionsOperation = operations["listProjectVersionsV1"];
+type ListProjectVersionsId =
+  ListProjectVersionsOperation["parameters"]["path"]["projectId"];
+type ListProjectVersionsQuery =
+  ListProjectVersionsOperation["parameters"]["query"];
+type ProjectVersionPage =
+  ListProjectVersionsOperation["responses"][200]["content"]["application/json"];
+type RestoreProjectVersionOperation = operations["restoreProjectVersionV1"];
+type RestoreProjectVersionPath =
+  RestoreProjectVersionOperation["parameters"]["path"];
+type RestoreProjectVersionBody =
+  RestoreProjectVersionOperation["requestBody"]["content"]["application/json"];
+type RestoreProjectVersionIdempotencyKey =
+  RestoreProjectVersionOperation["parameters"]["header"]["Idempotency-Key"];
 type ApiErrorEnvelope = components["schemas"]["ApiErrorResponseDto"];
 type ApiErrorCode = ApiErrorEnvelope["error"]["code"];
 type ApiErrorDetails = ApiErrorEnvelope["error"]["details"];
@@ -446,6 +460,50 @@ function isProjectPage(value: unknown): value is ProjectPage {
   );
 }
 
+function isProjectVersionPage(value: unknown): value is ProjectVersionPage {
+  if (!isRecord(value) || !Array.isArray(value.data) || !isRecord(value.pageInfo)) {
+    return false;
+  }
+  const validVersions = value.data.every(
+    (version) =>
+      isRecord(version) &&
+      typeof version.id === "string" &&
+      typeof version.projectId === "string" &&
+      Number.isInteger(version.versionNumber) &&
+      typeof version.label === "string" &&
+      typeof version.isCurrent === "boolean" &&
+      isStringArray(version.changed) &&
+      isStringArray(version.retained) &&
+      typeof version.createdAt === "string" &&
+      Number.isFinite(Date.parse(version.createdAt)) &&
+      (version.restoredFromProjectVersionId === null ||
+        typeof version.restoredFromProjectVersionId === "string") &&
+      Number.isInteger(version.schemaVersion) &&
+      isRecord(version.result) &&
+      typeof version.result.id === "string" &&
+      version.result.projectVersionId === version.id &&
+      typeof version.result.conceptSummary === "string" &&
+      Array.isArray(version.result.recommendations) &&
+      isRecord(version.result.insight) &&
+      isRecord(version.result.diagram) &&
+      isStringArray(version.result.assumptions) &&
+      isStringArray(version.result.professionalChecks) &&
+      (version.result.ahaDecision === null ||
+        version.result.ahaDecision === "YES_NEW_DECISION" ||
+        version.result.ahaDecision === "NO_NEW_VALUE") &&
+      typeof version.result.createdAt === "string" &&
+      Number.isFinite(Date.parse(version.result.createdAt)),
+  );
+  const { itemCount, hasNextPage, nextCursor } = value.pageInfo;
+  return (
+    validVersions &&
+    Number.isInteger(itemCount) &&
+    itemCount === value.data.length &&
+    typeof hasNextPage === "boolean" &&
+    (nextCursor === null || typeof nextCursor === "string")
+  );
+}
+
 function isJobResource(value: unknown): value is JobResource {
   if (!isRecord(value)) return false;
   const statuses = new Set([
@@ -644,6 +702,50 @@ async function readProjectPageResponse(
     });
   }
   if (!isProjectPage(value)) {
+    throw new ApiRequestError(response.status, "Invalid API response body", {
+      requestId,
+    });
+  }
+  return value;
+}
+
+async function readProjectVersionPageResponse(
+  response: Response,
+  sentRequestId: string,
+): Promise<ProjectVersionPage> {
+  const responseRequestId = response.headers.get("X-Request-Id");
+  const requestId = isRequestId(responseRequestId)
+    ? responseRequestId
+    : sentRequestId;
+  if (!response.ok) {
+    const envelope = await readErrorEnvelope(response);
+    throw new ApiRequestError(
+      response.status,
+      envelope?.error.message ??
+        `API request failed with status ${response.status}`,
+      {
+        requestId,
+        code: envelope?.error.code,
+        details: envelope?.error.details,
+      },
+    );
+  }
+  if (response.status !== 200) {
+    throw new ApiRequestError(
+      response.status,
+      `Unexpected API response status ${response.status}`,
+      { requestId },
+    );
+  }
+  let value: unknown;
+  try {
+    value = await response.json();
+  } catch {
+    throw new ApiRequestError(response.status, "Invalid API response body", {
+      requestId,
+    });
+  }
+  if (!isProjectVersionPage(value)) {
     throw new ApiRequestError(response.status, "Invalid API response body", {
       requestId,
     });
@@ -1583,6 +1685,68 @@ export function createApiClient({
         sentRequestId,
         isProjectStateMutation,
       );
+    },
+
+    async listProjectVersions(
+      projectId: ListProjectVersionsId,
+      query: ListProjectVersionsQuery = {},
+      options: { signal?: AbortSignal } = {},
+    ): Promise<ProjectVersionPage> {
+      const sentRequestId = createSafeRequestId(requestIdFactory);
+      const search = new URLSearchParams();
+      if (query.limit !== undefined) search.set("limit", String(query.limit));
+      if (query.cursor !== undefined) search.set("cursor", query.cursor);
+      const suffix = search.size > 0 ? `?${search.toString()}` : "";
+      const response = await fetcher(
+        `${normalizedBaseUrl}/api/v1/projects/${encodeURIComponent(projectId)}/versions${suffix}`,
+        {
+          method: "GET",
+          credentials: "include",
+          headers: {
+            Accept: "application/json",
+            "X-Request-Id": sentRequestId,
+          },
+          signal: options.signal,
+        },
+      );
+      if (response.status === 401) csrfToken = undefined;
+      return readProjectVersionPageResponse(response, sentRequestId);
+    },
+
+    async restoreProjectVersion(
+      projectId: RestoreProjectVersionPath["projectId"],
+      projectVersionId: RestoreProjectVersionPath["projectVersionId"],
+      body: RestoreProjectVersionBody,
+      options: {
+        idempotencyKey: RestoreProjectVersionIdempotencyKey;
+        signal?: AbortSignal;
+      },
+    ): Promise<ProjectFlowReadModel> {
+      if (!csrfToken) {
+        throw new ApiRequestError(401, "Authentication required", {
+          requestId: createSafeRequestId(requestIdFactory),
+          code: "AUTHENTICATION_REQUIRED",
+        });
+      }
+      const sentRequestId = createSafeRequestId(requestIdFactory);
+      const response = await fetcher(
+        `${normalizedBaseUrl}/api/v1/projects/${encodeURIComponent(projectId)}/versions/${encodeURIComponent(projectVersionId)}/restore`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+            "Idempotency-Key": options.idempotencyKey,
+            "X-CSRF-Token": csrfToken,
+            "X-Request-Id": sentRequestId,
+          },
+          body: JSON.stringify(body),
+          signal: options.signal,
+        },
+      );
+      if (response.status === 401) csrfToken = undefined;
+      return readProjectResponse(response, 200, sentRequestId);
     },
 
     async getHealth(

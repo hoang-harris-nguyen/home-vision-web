@@ -1,6 +1,7 @@
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockUuid } from "@/api/mock-contract";
+import type { ApiClient } from "@/api/client/api-client";
 import { ChangeScreen } from "./change-screen";
 import { Flow3Provider } from "./flow3-provider";
 import { createInitialFlow3State, flow3Reducer, classifyChange } from "./result-flow-model";
@@ -61,19 +62,79 @@ describe("Flow 3 controlled change and decision history", () => {
     expect(screen.getByRole("link", { name: "Mở lại Home DNA" })).toBeTruthy();
   });
 
-  it("restores a version by moving only the current pointer", async () => {
+  it("restores an older API version as a new immutable version", async () => {
     let state = overallConfirmed();
     state = flow3Reducer(state, { type: "PREVIEW_CHANGE", preview: classifyChange("storage") });
     state = flow3Reducer(state, { type: "CREATE_VERSION" });
-    sessionStorage.setItem(flow3StorageKey("demo-townhouse"), serializeFlow3State(state));
+    const [v1, v2] = state.versions;
+    const restored = {
+      ...v1,
+      id: mockUuid("demo-townhouse:version:3"),
+      versionNumber: 3,
+      label: "Khôi phục V1",
+      isCurrent: true,
+      restoredFromProjectVersionId: v1.id,
+    };
+    const listProjectVersions = vi
+      .fn()
+      .mockResolvedValueOnce({
+        data: [
+          { ...v2, isCurrent: true },
+          { ...v1, isCurrent: false },
+        ],
+        pageInfo: { itemCount: 2, hasNextPage: false, nextCursor: null },
+      })
+      .mockResolvedValueOnce({
+        data: [
+          restored,
+          { ...v2, isCurrent: false },
+          { ...v1, isCurrent: false },
+        ],
+        pageInfo: { itemCount: 3, hasNextPage: false, nextCursor: null },
+      });
+    const restoreProjectVersion = vi.fn().mockResolvedValue({});
+    const apiClient = {
+      getProject: vi.fn().mockResolvedValue({
+        project: { optimisticVersion: 13 },
+      }),
+      listProjectVersions,
+      getCsrfToken: vi.fn().mockReturnValue("csrf"),
+      restoreProjectVersion,
+    } as unknown as ApiClient;
 
-    render(<Flow3Provider projectId="demo-townhouse"><VersionScreen projectId="demo-townhouse" /></Flow3Provider>);
+    render(
+      <Flow3Provider projectId="demo-townhouse">
+        <VersionScreen projectId="demo-townhouse" apiClient={apiClient} />
+      </Flow3Provider>,
+    );
 
-    const v2 = await screen.findByRole("article", { name: /V2/ });
-    expect(within(v2).getByText("Current")).toBeTruthy();
+    const currentV2 = await screen.findByRole("article", { name: /V2/ });
+    expect(within(currentV2).getByText("Đang sử dụng")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Khôi phục V1" }));
-    const v1 = screen.getByRole("article", { name: /V1/ });
-    expect(within(v1).getByText("Current")).toBeTruthy();
+    expect(
+      screen.getByText(/Lịch sử hiện tại vẫn được giữ nguyên/),
+    ).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Xác nhận khôi phục" }),
+    );
+
+    await waitFor(() =>
+      expect(restoreProjectVersion).toHaveBeenCalledWith(
+        "demo-townhouse",
+        v1.id,
+        { expectedVersion: 13 },
+        expect.objectContaining({
+          idempotencyKey: expect.any(String),
+        }),
+      ),
+    );
+    const currentV3 = await screen.findByRole("article", {
+      name: "Khôi phục V1",
+    });
+    expect(within(currentV3).getByText("Đang sử dụng")).toBeTruthy();
+    expect(
+      screen.getByRole("status", { name: "Kết quả khôi phục" }).textContent,
+    ).toContain("Đã khôi phục thành một phiên bản mới");
   });
 
   it("accepts one AGREE, CONCERN, or QUESTION response tied to a version", async () => {

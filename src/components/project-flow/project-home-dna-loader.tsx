@@ -87,9 +87,9 @@ export function ProjectHomeDnaLoader({
     if (state.project.confirmedUnderstanding?.schemaVersion === 2) {
       return (
         <main className={styles.stateShell}>
-          <h1>Hồ sơ nhu cầu đã hoàn tất</h1>
+          <h1>{viProjectCopy.homeDnaComplete.title}</h1>
           <Link href={`/projects/${projectId}/analysis`}>
-            Tiếp tục đến phân tích
+            {viProjectCopy.homeDnaComplete.continueAnalysis}
           </Link>
         </main>
       );

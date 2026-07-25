@@ -963,6 +963,8 @@ export interface components {
             retained: string[];
             /** Format: date-time */
             createdAt: string;
+            /** Format: uuid */
+            restoredFromProjectVersionId: string | null;
         };
         ProjectEntitlementSummaryDto: {
             successfulChangesRemaining: number | null;
@@ -1109,6 +1111,8 @@ export interface components {
             retained: string[];
             /** Format: date-time */
             createdAt: string;
+            /** Format: uuid */
+            restoredFromProjectVersionId: Record<string, never> | null;
             /** Format: uuid */
             projectId: string;
             result: components["schemas"]["LightResultDto"];
@@ -3548,24 +3552,12 @@ export interface operations {
                     };
                 };
             };
-            /** @description Interface exists but application logic is not implemented. */
-            501: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
         };
     };
     confirmProjectChangeV1: {
         parameters: {
             query?: never;
             header: {
-                "idempotency-key": string;
                 "Idempotency-Key": string;
             };
             path: {
@@ -3674,17 +3666,6 @@ export interface operations {
                             code: "INTERNAL_ERROR";
                         };
                     };
-                };
-            };
-            /** @description Interface exists but application logic is not implemented. */
-            501: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
                 };
             };
         };
@@ -3800,24 +3781,12 @@ export interface operations {
                     };
                 };
             };
-            /** @description Interface exists but application logic is not implemented. */
-            501: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
         };
     };
     restoreProjectVersionV1: {
         parameters: {
             query?: never;
             header: {
-                "idempotency-key": string;
                 "Idempotency-Key": string;
             };
             path: {
@@ -3926,17 +3895,6 @@ export interface operations {
                             code: "INTERNAL_ERROR";
                         };
                     };
-                };
-            };
-            /** @description Interface exists but application logic is not implemented. */
-            501: {
-                headers: {
-                    /** @description Correlation identifier for this HTTP response. */
-                    "X-Request-Id"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
                 };
             };
         };
