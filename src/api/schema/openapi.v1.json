@@ -3147,6 +3147,220 @@
         ]
       }
     },
+    "/api/v1/projects/{projectId}/discovery/confirm": {
+      "post": {
+        "operationId": "confirmProjectDiscoveryV1",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmUnderstandingRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmedUnderstandingDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected internal error occurred and uses INTERNAL_ERROR.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Correlation identifier for this HTTP response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiErrorResponseDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "required": [
+                            "code"
+                          ],
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "INTERNAL_ERROR"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "Đã xảy ra lỗi hệ thống.",
+                    "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
     "/api/v1/projects/{projectId}/confirm-understanding": {
       "post": {
         "operationId": "confirmProjectUnderstandingV1",
@@ -7193,6 +7407,145 @@
           "broadArea"
         ]
       },
+      "HomeDiscoverySynthesisDto": {
+        "type": "object",
+        "properties": {
+          "profile": {
+            "type": "string"
+          },
+          "coreNeeds": {
+            "minItems": 2,
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "meaningfulMoments": {
+            "minItems": 2,
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "priorities": {
+            "minItems": 2,
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tensions": {
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "designPrinciples": {
+            "minItems": 2,
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "experienceDirections": {
+            "minItems": 2,
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "openQuestions": {
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ]
+          },
+          "evidenceAnswerIds": {
+            "minItems": 2,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "profile",
+          "coreNeeds",
+          "meaningfulMoments",
+          "priorities",
+          "tensions",
+          "designPrinciples",
+          "experienceDirections",
+          "openQuestions",
+          "confidence",
+          "evidenceAnswerIds"
+        ]
+      },
+      "ConfirmedDiscoveryEvidenceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "otherText": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "question",
+          "answers"
+        ]
+      },
+      "ConfirmedAdaptiveDiscoveryDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ADAPTIVE_DISCOVERY"
+            ]
+          },
+          "synthesis": {
+            "$ref": "#/components/schemas/HomeDiscoverySynthesisDto"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConfirmedDiscoveryEvidenceDto"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "synthesis",
+          "evidence"
+        ]
+      },
       "ReadinessAnswersDto": {
         "type": "object",
         "properties": {
@@ -7473,95 +7826,6 @@
           "id",
           "questionId",
           "selectedOptionIds"
-        ]
-      },
-      "HomeDiscoverySynthesisDto": {
-        "type": "object",
-        "properties": {
-          "profile": {
-            "type": "string"
-          },
-          "coreNeeds": {
-            "minItems": 2,
-            "maxItems": 5,
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "meaningfulMoments": {
-            "minItems": 2,
-            "maxItems": 5,
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "priorities": {
-            "minItems": 2,
-            "maxItems": 5,
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "tensions": {
-            "maxItems": 4,
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "designPrinciples": {
-            "minItems": 2,
-            "maxItems": 5,
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "experienceDirections": {
-            "minItems": 2,
-            "maxItems": 5,
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "openQuestions": {
-            "maxItems": 5,
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "confidence": {
-            "type": "string",
-            "enum": [
-              "LOW",
-              "MEDIUM",
-              "HIGH"
-            ]
-          },
-          "evidenceAnswerIds": {
-            "minItems": 2,
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "profile",
-          "coreNeeds",
-          "meaningfulMoments",
-          "priorities",
-          "tensions",
-          "designPrinciples",
-          "experienceDirections",
-          "openQuestions",
-          "confidence",
-          "evidenceAnswerIds"
         ]
       },
       "HomeDiscoveryDto": {
@@ -7950,19 +8214,26 @@
           "answers": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/ConfirmedKnownSiteHomeDnaDto"
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/ConfirmedKnownSiteHomeDnaDto"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ConfirmedUnknownSiteHomeDnaDto"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "siteMode",
+                  "mapping": {
+                    "known": "#/components/schemas/ConfirmedKnownSiteHomeDnaDto",
+                    "unknown": "#/components/schemas/ConfirmedUnknownSiteHomeDnaDto"
+                  }
+                }
               },
               {
-                "$ref": "#/components/schemas/ConfirmedUnknownSiteHomeDnaDto"
+                "$ref": "#/components/schemas/ConfirmedAdaptiveDiscoveryDto"
               }
-            ],
-            "discriminator": {
-              "propertyName": "siteMode",
-              "mapping": {
-                "known": "#/components/schemas/ConfirmedKnownSiteHomeDnaDto",
-                "unknown": "#/components/schemas/ConfirmedUnknownSiteHomeDnaDto"
-              }
-            }
+            ]
           },
           "projectStage": {
             "type": "string",

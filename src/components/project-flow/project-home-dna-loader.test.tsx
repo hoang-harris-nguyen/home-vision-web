@@ -10,6 +10,7 @@ type ProjectClient = Pick<
   | 'saveProjectHomeDnaDraft'
   | 'saveProjectHomeDiscoveryAnswer'
   | 'advanceProjectHomeDiscovery'
+  | 'confirmProjectDiscovery'
   | 'confirmProjectUnderstanding'
 >;
 type ProjectReadModel = Awaited<ReturnType<ProjectClient['getProject']>>;
@@ -104,6 +105,9 @@ function clientWithGetProject(
     >(),
     advanceProjectHomeDiscovery: vi.fn<
       ProjectClient['advanceProjectHomeDiscovery']
+    >(),
+    confirmProjectDiscovery: vi.fn<
+      ProjectClient['confirmProjectDiscovery']
     >(),
     confirmProjectUnderstanding: vi.fn<
       ProjectClient['confirmProjectUnderstanding']

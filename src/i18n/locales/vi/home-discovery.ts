@@ -18,6 +18,7 @@ export const homeDiscoveryCopy = {
     "Câu hỏi tiếp theo chỉ dựa trên những điều bạn đã chia sẻ.",
   saving: "Đang lưu…",
   thinking: "Đang phân tích câu trả lời…",
+  confirming: "Đang chuẩn bị bước phân tích…",
   saved: "Đã lưu",
   answerLegend: "Chọn câu trả lời",
   otherLabel: "Chia sẻ theo cách của bạn",
@@ -59,7 +60,7 @@ export const homeDiscoveryCopy = {
   openQuestions: "Điều còn cần làm rõ",
   disclaimer:
     "Đây là hồ sơ nhu cầu và trải nghiệm, không phải mặt bằng hay bản vẽ kỹ thuật.",
-  finishDiscovery: "Hoàn tất và về tổng quan dự án",
+  continueToAnalysis: "Tiếp tục đến phân tích",
   overviewStage: "Đang tìm hiểu nhu cầu",
   overviewJourneyStep: "Tìm hiểu nhu cầu",
   overviewLabel: "Hồ sơ nhu cầu",

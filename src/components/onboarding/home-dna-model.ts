@@ -35,8 +35,15 @@ export type HomeDnaSummary = {
     body: string;
   };
 };
+type ConfirmedUnderstandingContract =
+  components["schemas"]["ConfirmedUnderstandingDto"];
 export type ConfirmedHomeDnaSnapshot = Readonly<
-  components["schemas"]["ConfirmedUnderstandingDto"]
+  Omit<ConfirmedUnderstandingContract, "schemaVersion" | "answers"> & {
+    schemaVersion: 1;
+    answers:
+      | components["schemas"]["ConfirmedKnownSiteHomeDnaDto"]
+      | components["schemas"]["ConfirmedUnknownSiteHomeDnaDto"];
+  }
 >;
 export type HomeDnaFollowup = components["schemas"]["HomeDnaFollowupDto"];
 export type HomeDnaValidation =

@@ -13,19 +13,30 @@ type Discovery = components["schemas"]["HomeDiscoveryDto"];
 type Question = components["schemas"]["HomeDiscoveryQuestionDto"];
 type Client = Pick<
   ReturnType<typeof createApiClient>,
-  "saveProjectHomeDiscoveryAnswer" | "advanceProjectHomeDiscovery"
+  | "saveProjectHomeDiscoveryAnswer"
+  | "advanceProjectHomeDiscovery"
+  | "confirmProjectDiscovery"
 >;
+type FlowState =
+  | "IDLE"
+  | "SAVING"
+  | "THINKING"
+  | "CONFIRMING"
+  | "ERROR"
+  | "CONFLICT";
 
 export function HomeDiscoveryFlow({
   projectId,
   projectName,
   initialIntake,
   client,
+  onNavigate = (href) => window.location.assign(href),
 }: {
   projectId: string;
   projectName: string;
   initialIntake: components["schemas"]["HomeDnaDraftStateDto"];
   client: Client;
+  onNavigate?: (href: string) => void;
 }) {
   const [discovery, setDiscovery] = useState(initialIntake.discovery);
   const [version, setVersion] = useState(initialIntake.optimisticVersion);
@@ -34,9 +45,7 @@ export function HomeDiscoveryFlow({
   );
   const [selection, setSelection] = useState<string[]>([]);
   const [otherText, setOtherText] = useState("");
-  const [state, setState] = useState<
-    "IDLE" | "SAVING" | "THINKING" | "ERROR" | "CONFLICT"
-  >("IDLE");
+  const [state, setState] = useState<FlowState>("IDLE");
 
   const layerQuestions = useMemo(
     () =>
@@ -180,6 +189,23 @@ export function HomeDiscoveryFlow({
     }
   }
 
+  async function continueToAnalysis() {
+    setState("CONFIRMING");
+    try {
+      await client.confirmProjectDiscovery(projectId, {
+        expectedVersion: version,
+      });
+      onNavigate(`/projects/${projectId}/analysis`);
+    } catch (error) {
+      setState(
+        error instanceof ApiRequestError &&
+          error.code === "PROJECT_VERSION_CONFLICT"
+          ? "CONFLICT"
+          : "ERROR",
+      );
+    }
+  }
+
   const currentIndex = question
     ? layerQuestions.findIndex(({ id }) => id === question.id)
     : -1;
@@ -208,6 +234,8 @@ export function HomeDiscoveryFlow({
           ? copy.saving
           : state === "THINKING"
             ? copy.thinking
+            : state === "CONFIRMING"
+              ? copy.confirming
             : copy.saved
       }
       lang="vi"
@@ -215,8 +243,9 @@ export function HomeDiscoveryFlow({
       <div className={styles.flow}>
         {discovery.status === "COMPLETED" && discovery.synthesis ? (
           <DiscoveryResult
-            projectId={projectId}
             synthesis={discovery.synthesis}
+            state={state}
+            onContinue={continueToAnalysis}
           />
         ) : state === "THINKING" ? (
           <Thinking layer={discovery.currentLayer} />
@@ -334,7 +363,7 @@ function firstUnanswered(discovery: Discovery): Question | undefined {
 function StatusMessage({
   state,
 }: {
-  state: "IDLE" | "SAVING" | "THINKING" | "ERROR" | "CONFLICT";
+  state: FlowState;
 }) {
   if (state === "CONFLICT") {
     return (
@@ -371,11 +400,13 @@ function Thinking({ layer }: { layer: number }) {
 }
 
 function DiscoveryResult({
-  projectId,
   synthesis,
+  state,
+  onContinue,
 }: {
-  projectId: string;
   synthesis: components["schemas"]["HomeDiscoverySynthesisDto"];
+  state: FlowState;
+  onContinue: () => void;
 }) {
   const sections = [
     [copy.meaningfulMoments, synthesis.meaningfulMoments],
@@ -410,9 +441,15 @@ function DiscoveryResult({
       <p className={styles.disclaimer}>
         {copy.disclaimer}
       </p>
-      <Link className={styles.primary} href={`/projects/${projectId}`}>
-        {copy.finishDiscovery}
-      </Link>
+      <button
+        className={styles.primary}
+        disabled={state === "CONFIRMING"}
+        type="button"
+        onClick={onContinue}
+      >
+        {state === "CONFIRMING" ? copy.confirming : copy.continueToAnalysis}
+      </button>
+      <StatusMessage state={state} />
     </section>
   );
 }

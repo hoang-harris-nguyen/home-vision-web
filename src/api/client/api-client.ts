@@ -58,6 +58,12 @@ type AdvanceHomeDiscoveryOperation =
   operations["advanceProjectHomeDiscoveryV1"];
 type AdvanceHomeDiscoveryBody =
   AdvanceHomeDiscoveryOperation["requestBody"]["content"]["application/json"];
+type ConfirmProjectDiscoveryOperation =
+  operations["confirmProjectDiscoveryV1"];
+type ConfirmProjectDiscoveryId =
+  ConfirmProjectDiscoveryOperation["parameters"]["path"]["projectId"];
+type ConfirmProjectDiscoveryBody =
+  ConfirmProjectDiscoveryOperation["requestBody"]["content"]["application/json"];
 type HomeDiscovery =
   SaveHomeDiscoveryAnswerOperation["responses"][200]["content"]["application/json"];
 type ConfirmProjectUnderstandingOperation =
@@ -1378,6 +1384,37 @@ export function createApiClient({
       const sentRequestId = createSafeRequestId(requestIdFactory);
       const response = await fetcher(
         `${normalizedBaseUrl}/api/v1/projects/${encodeURIComponent(projectId)}/confirm-understanding`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+            "X-CSRF-Token": csrfToken,
+            "X-Request-Id": sentRequestId,
+          },
+          body: JSON.stringify(body),
+          signal: options.signal,
+        },
+      );
+      if (response.status === 401) csrfToken = undefined;
+      return readConfirmedUnderstandingResponse(response, sentRequestId);
+    },
+
+    async confirmProjectDiscovery(
+      projectId: ConfirmProjectDiscoveryId,
+      body: ConfirmProjectDiscoveryBody,
+      options: { signal?: AbortSignal } = {},
+    ): Promise<ConfirmedUnderstanding> {
+      if (!csrfToken) {
+        throw new ApiRequestError(401, "Authentication required", {
+          requestId: createSafeRequestId(requestIdFactory),
+          code: "AUTHENTICATION_REQUIRED",
+        });
+      }
+      const sentRequestId = createSafeRequestId(requestIdFactory);
+      const response = await fetcher(
+        `${normalizedBaseUrl}/api/v1/projects/${encodeURIComponent(projectId)}/discovery/confirm`,
         {
           method: "POST",
           credentials: "include",

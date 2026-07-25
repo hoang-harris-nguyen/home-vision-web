@@ -6,6 +6,7 @@ import { ApiRequestError, createApiClient } from "@/api/client/api-client";
 import { browserApiClient } from "@/api/client/browser-api-client";
 import { HomeDnaFlow } from "@/components/onboarding/home-dna-flow";
 import { HomeDiscoveryFlow } from "@/components/onboarding/home-discovery-flow";
+import type { ConfirmedHomeDnaSnapshot } from "@/components/onboarding/home-dna-model";
 import { viProjectCopy } from "@/i18n/locales/vi/project";
 import styles from "./project-home-dna-loader.module.css";
 
@@ -16,6 +17,7 @@ type ProjectClient = Pick<
   | "saveProjectHomeDnaDraft"
   | "saveProjectHomeDiscoveryAnswer"
   | "advanceProjectHomeDiscovery"
+  | "confirmProjectDiscovery"
   | "confirmProjectUnderstanding"
 >;
 type ProjectReadModel = Awaited<ReturnType<ProjectClient["getProject"]>>;
@@ -82,12 +84,24 @@ export function ProjectHomeDnaLoader({
         />
       );
     }
+    if (state.project.confirmedUnderstanding?.schemaVersion === 2) {
+      return (
+        <main className={styles.stateShell}>
+          <h1>Hồ sơ nhu cầu đã hoàn tất</h1>
+          <Link href={`/projects/${projectId}/analysis`}>
+            Tiếp tục đến phân tích
+          </Link>
+        </main>
+      );
+    }
     return (
       <HomeDnaFlow
         projectId={state.project.project.id}
         projectName={state.project.project.name}
         initialIntake={state.project.intake}
-        initialConfirmedUnderstanding={state.project.confirmedUnderstanding}
+        initialConfirmedUnderstanding={
+          state.project.confirmedUnderstanding as ConfirmedHomeDnaSnapshot | null
+        }
         client={client}
       />
     );

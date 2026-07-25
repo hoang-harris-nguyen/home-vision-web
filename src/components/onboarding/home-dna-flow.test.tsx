@@ -69,7 +69,7 @@ describe("HomeDnaFlow family and lifestyle stages", () => {
       screen.getByRole("region", { name: "Home Vision đang hiểu" }),
     ).toBeTruthy();
     expect(
-      screen.getByText(/Concept để thảo luận — không phải bản vẽ thi công/),
+      screen.getByText(/Định hướng để trao đổi — không phải bản vẽ thi công/),
     ).toBeTruthy();
   });
 

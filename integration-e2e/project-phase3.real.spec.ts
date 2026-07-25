@@ -66,6 +66,11 @@ async function answerCurrentLayer(page: Page) {
   const optionLabels: string[] = [];
   await expect(group).toBeVisible();
   while (await group.isVisible()) {
+    const firstChoice = group.locator("label").first();
+    await expect(firstChoice).toHaveCSS(
+      "border-top-color",
+      "rgba(0, 0, 0, 0)",
+    );
     optionLabels.push(
       ...(await group
         .locator("label span")
@@ -75,14 +80,18 @@ async function answerCurrentLayer(page: Page) {
     const progress = page.getByText(/^Bước \d · Câu \d+\/\d+$/).first();
     const previousProgress = await progress.textContent();
     await group.locator("input").first().check();
+    await expect(firstChoice).not.toHaveCSS(
+      "border-top-color",
+      "rgba(0, 0, 0, 0)",
+    );
     const saved = page.waitForResponse(
       (response) =>
         response.request().method() === "PATCH" &&
-        /\/discovery\/answers\//.test(new URL(response.url()).pathname) &&
-        response.status() === 200,
+        /\/discovery\/answers\//.test(new URL(response.url()).pathname),
     );
     await page.getByRole("button", { name: "Tiếp tục" }).click();
-    await saved;
+    const response = await saved;
+    expect(response.status(), await response.text()).toBe(200);
     await expect(
       page.getByText(previousProgress ?? "", { exact: true }),
     ).toHaveCount(0);
@@ -94,14 +103,14 @@ async function advance(page: Page, buttonName: string | RegExp) {
   const advanced = page.waitForResponse(
     (response) =>
       response.request().method() === "POST" &&
-      /\/discovery\/advance$/.test(new URL(response.url()).pathname) &&
-      response.status() === 200,
+      /\/discovery\/advance$/.test(new URL(response.url()).pathname),
   );
   await page.getByRole("button", { name: buttonName }).click();
   await expect(
     page.getByText("Đang phân tích câu trả lời", { exact: true }),
   ).toBeVisible();
-  await advanced;
+  const response = await advanced;
+  expect(response.status(), await response.text()).toBe(200);
 }
 
 test("saves, resumes, adapts three steps, and renders a durable needs profile", async ({
@@ -143,6 +152,9 @@ test("saves, resumes, adapts three steps, and renders a durable needs profile", 
   ).toBeVisible();
   await expect(page.getByRole("heading", { name: "Nhu cầu cốt lõi" })).toBeVisible();
   await expect(
+    page.getByRole("heading", { name: "Nhu cầu cốt lõi" }).locator(".."),
+  ).toHaveCSS("border-top-width", "0px");
+  await expect(
     page.getByText(/không phải mặt bằng hay bản vẽ kỹ thuật/),
   ).toBeVisible();
   await page.reload();
@@ -152,7 +164,7 @@ test("saves, resumes, adapts three steps, and renders a durable needs profile", 
     }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Hoàn tất và về tổng quan dự án" }),
+    page.getByRole("button", { name: "Tiếp tục đến phân tích" }),
   ).toBeVisible();
 
   const visibleText = await page.locator("body").innerText();
@@ -161,6 +173,19 @@ test("saves, resumes, adapts three steps, and renders a durable needs profile", 
   );
   expect(visibleText).not.toContain("Unknown có tác động lớn nhất");
   expect(visibleText).not.toMatch(/\b(?:AI|Layer|Home DNA|Concept)\b/i);
+
+  const confirmed = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      /\/discovery\/confirm$/.test(new URL(response.url()).pathname),
+  );
+  await page.getByRole("button", { name: "Tiếp tục đến phân tích" }).click();
+  const confirmedResponse = await confirmed;
+  expect(confirmedResponse.status()).toBe(201);
+  await expect(page).toHaveURL(/\/projects\/[^/]+\/analysis$/);
+  await expect(
+    page.getByRole("button", { name: "Bắt đầu phân tích" }),
+  ).toBeVisible();
   expect(runtime.failedApiResponses).toEqual([]);
   expect(runtime.consoleProblems).toEqual([]);
 });

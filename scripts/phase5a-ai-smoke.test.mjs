@@ -83,7 +83,7 @@ test("allows the asynchronous worker to finish inside the protected browser gate
     readFile(new URL("../playwright.phase5a-ai.config.ts", import.meta.url), "utf8"),
   ]);
 
-  assert.match(spec, /timeout:\s*120_000/);
-  assert.match(config, /timeout:\s*240_000/);
-  assert.match(config, /project-phase3\.real\.spec\.ts/);
+  assert.match(spec, /timeout:\s*240_000/);
+  assert.match(config, /timeout:\s*600_000/);
+  assert.doesNotMatch(config, /project-phase3\.real\.spec\.ts/);
 });

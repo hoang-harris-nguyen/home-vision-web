@@ -448,6 +448,51 @@ describe('createApiClient Home Discovery', () => {
 });
 
 describe('createApiClient confirmProjectUnderstanding', () => {
+  it('confirms completed discovery through the protected discovery endpoint', async () => {
+    const confirmed = {
+      snapshotId: '20000000-0000-4000-8000-000000000001',
+      schemaVersion: 2,
+      answers: {
+        kind: 'ADAPTIVE_DISCOVERY',
+        synthesis: {
+          profile: 'Gia đình muốn một nơi trở về bình yên.',
+          meaningfulMoments: ['Quây quần sau một ngày dài.'],
+          coreNeeds: ['Bình yên', 'Kết nối'],
+          priorities: ['Gần gũi'],
+          tensions: [],
+          designPrinciples: ['Chuyển tiếp mềm giữa chung và riêng.'],
+          experienceDirections: ['Thư thái khi trở về.'],
+          openQuestions: [],
+          confidence: 'HIGH',
+          evidenceAnswerIds: ['answer-arrival'],
+        },
+        evidence: [],
+      },
+      projectStage: 'UNDERSTANDING_REVIEW',
+      optimisticVersion: 4,
+      confirmedAt: '2026-07-24T02:00:00.000Z',
+    };
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(sessionResponse())
+      .mockResolvedValueOnce(Response.json(confirmed, { status: 201 }));
+    const client = clientFor(fetcher);
+    await client.getSession();
+
+    await expect(
+      client.confirmProjectDiscovery(PROJECT_ID, { expectedVersion: 3 }),
+    ).resolves.toEqual(confirmed);
+    expect(fetcher).toHaveBeenNthCalledWith(
+      2,
+      `http://localhost:4000/api/v1/projects/${PROJECT_ID}/discovery/confirm`,
+      expect.objectContaining({
+        method: 'POST',
+        credentials: 'include',
+        body: JSON.stringify({ expectedVersion: 3 }),
+      }),
+    );
+  });
+
   it('posts only the generated expected version with CSRF protection', async () => {
     const confirmed = {
       snapshotId: '20000000-0000-4000-8000-000000000001',

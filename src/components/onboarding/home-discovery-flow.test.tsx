@@ -4,10 +4,14 @@ import type { components } from "@/api/generated/schema";
 import { createApiClient } from "@/api/client/api-client";
 import { HomeDiscoveryFlow } from "./home-discovery-flow";
 
+const push = vi.fn();
+
 type Discovery = components["schemas"]["HomeDiscoveryDto"];
 type Client = Pick<
   ReturnType<typeof createApiClient>,
-  "saveProjectHomeDiscoveryAnswer" | "advanceProjectHomeDiscovery"
+  | "saveProjectHomeDiscoveryAnswer"
+  | "advanceProjectHomeDiscovery"
+  | "confirmProjectDiscovery"
 >;
 
 const questions: components["schemas"]["HomeDiscoveryQuestionDto"][] = [
@@ -83,13 +87,18 @@ function discovery(overrides: Partial<Discovery> = {}): Discovery {
   };
 }
 
-function renderFlow(source: Discovery, client: Client) {
+function renderFlow(
+  source: Discovery,
+  client: Client,
+  onNavigate?: (href: string) => void,
+) {
   return render(
     <HomeDiscoveryFlow
       projectId="00000000-0000-4000-8000-000000000010"
       projectName="Nhà của An"
       initialIntake={intake(source)}
       client={client}
+      onNavigate={onNavigate}
     />,
   );
 }
@@ -112,6 +121,7 @@ describe("HomeDiscoveryFlow", () => {
     const client: Client = {
       saveProjectHomeDiscoveryAnswer: vi.fn().mockResolvedValue(saved),
       advanceProjectHomeDiscovery: vi.fn(),
+      confirmProjectDiscovery: vi.fn(),
     };
     renderFlow(source, client);
 
@@ -159,6 +169,7 @@ describe("HomeDiscoveryFlow", () => {
             resolveAdvance = resolve;
           }),
       ),
+      confirmProjectDiscovery: vi.fn(),
     };
     renderFlow(source, client);
 
@@ -197,7 +208,7 @@ describe("HomeDiscoveryFlow", () => {
     ).toBeTruthy();
   });
 
-  it("renders the grounded synthesis as needs, not a mock floor plan", () => {
+  it("confirms the grounded synthesis before continuing to analysis", async () => {
     const synthesis: components["schemas"]["HomeDiscoverySynthesisDto"] = {
       profile: "Gia đình coi trọng sự gần gũi và khoảng riêng linh hoạt.",
       meaningfulMoments: ["Bữa ăn chung", "Thời gian hồi phục"],
@@ -210,12 +221,22 @@ describe("HomeDiscoveryFlow", () => {
       confidence: "HIGH",
       evidenceAnswerIds: ["arrival-feeling", "togetherness"],
     };
+    const client: Client = {
+      saveProjectHomeDiscoveryAnswer: vi.fn(),
+      advanceProjectHomeDiscovery: vi.fn(),
+      confirmProjectDiscovery: vi.fn().mockResolvedValue({
+        snapshotId: "20000000-0000-4000-8000-000000000001",
+        schemaVersion: 2,
+        answers: {},
+        projectStage: "UNDERSTANDING_REVIEW",
+        optimisticVersion: 1,
+        confirmedAt: "2026-07-24T00:05:00.000Z",
+      }),
+    };
     renderFlow(
       discovery({ status: "COMPLETED", currentLayer: 3, synthesis }),
-      {
-        saveProjectHomeDiscoveryAnswer: vi.fn(),
-        advanceProjectHomeDiscovery: vi.fn(),
-      },
+      client,
+      push,
     );
 
     expect(
@@ -228,11 +249,18 @@ describe("HomeDiscoveryFlow", () => {
       screen.getByText(/không phải mặt bằng hay bản vẽ kỹ thuật/),
     ).toBeTruthy();
     expect(screen.queryByText(/Sơ đồ phân khu/)).toBeNull();
-    const continueLink = screen.getByRole("link", {
-      name: "Hoàn tất và về tổng quan dự án",
+    const continueButton = screen.getByRole("button", {
+      name: "Tiếp tục đến phân tích",
     });
-    expect(continueLink.getAttribute("href")).toBe(
-      "/projects/00000000-0000-4000-8000-000000000010",
+    fireEvent.click(continueButton);
+    await waitFor(() =>
+      expect(client.confirmProjectDiscovery).toHaveBeenCalledWith(
+        "00000000-0000-4000-8000-000000000010",
+        { expectedVersion: 0 },
+      ),
+    );
+    expect(push).toHaveBeenCalledWith(
+      "/projects/00000000-0000-4000-8000-000000000010/analysis",
     );
     expect(screen.queryByText(/AI|Layer|Home DNA/i)).toBeNull();
   });

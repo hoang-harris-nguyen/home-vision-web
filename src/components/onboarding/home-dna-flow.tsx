@@ -83,7 +83,7 @@ type HomeDnaFlowProps = {
   projectId: string;
   projectName: string;
   initialIntake?: components["schemas"]["HomeDnaDraftStateDto"];
-  initialConfirmedUnderstanding?: components["schemas"]["ConfirmedUnderstandingDto"] | null;
+  initialConfirmedUnderstanding?: ConfirmedHomeDnaSnapshot | null;
   client?: Pick<
     ReturnType<typeof createApiClient>,
     "saveProjectHomeDnaDraft" | "confirmProjectUnderstanding"
@@ -118,7 +118,7 @@ function HomeDnaFlowSession({
   projectId: string;
   projectName: string;
   initialIntake?: components["schemas"]["HomeDnaDraftStateDto"];
-  initialConfirmedUnderstanding?: components["schemas"]["ConfirmedUnderstandingDto"] | null;
+  initialConfirmedUnderstanding?: ConfirmedHomeDnaSnapshot | null;
   client?: Pick<
     ReturnType<typeof createApiClient>,
     "saveProjectHomeDnaDraft" | "confirmProjectUnderstanding"
@@ -282,9 +282,11 @@ function HomeDnaFlowSession({
       saveInFlightRef.current = true;
       setSaveState("SAVING");
       try {
-        const snapshot = await client.confirmProjectUnderstanding(projectId, {
-          expectedVersion: optimisticVersion,
-        });
+        const snapshot = legacySnapshot(
+          await client.confirmProjectUnderstanding(projectId, {
+            expectedVersion: optimisticVersion,
+          }),
+        );
         setConfirmedSnapshot(snapshot);
         setOptimisticVersion(snapshot.optimisticVersion);
         setFollowupIndex(0);
@@ -573,4 +575,17 @@ function HomeDnaFlowSession({
       )}
     </ProjectFlowShell>
   );
+}
+
+function legacySnapshot(
+  snapshot: components["schemas"]["ConfirmedUnderstandingDto"],
+): ConfirmedHomeDnaSnapshot {
+  if (
+    snapshot.schemaVersion !== 1 ||
+    ("kind" in snapshot.answers &&
+      snapshot.answers.kind === "ADAPTIVE_DISCOVERY")
+  ) {
+    throw new Error("Legacy Home DNA confirmation returned an invalid schema.");
+  }
+  return snapshot as ConfirmedHomeDnaSnapshot;
 }

@@ -212,6 +212,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/discovery/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["confirmProjectDiscoveryV1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{projectId}/confirm-understanding": {
         parameters: {
             query?: never;
@@ -598,6 +614,31 @@ export interface components {
             siteMode: "unknown";
             broadArea: string;
         };
+        HomeDiscoverySynthesisDto: {
+            profile: string;
+            coreNeeds: string[];
+            meaningfulMoments: string[];
+            priorities: string[];
+            tensions: string[];
+            designPrinciples: string[];
+            experienceDirections: string[];
+            openQuestions: string[];
+            /** @enum {string} */
+            confidence: "LOW" | "MEDIUM" | "HIGH";
+            evidenceAnswerIds: string[];
+        };
+        ConfirmedDiscoveryEvidenceDto: {
+            id: string;
+            question: string;
+            answers: string[];
+            otherText?: string;
+        };
+        ConfirmedAdaptiveDiscoveryDto: {
+            /** @enum {string} */
+            kind: "ADAPTIVE_DISCOVERY";
+            synthesis: components["schemas"]["HomeDiscoverySynthesisDto"];
+            evidence: components["schemas"]["ConfirmedDiscoveryEvidenceDto"][];
+        };
         ReadinessAnswersDto: {
             /** @enum {string} */
             homeType: "townhouse" | "villa" | "apartment" | "renovation" | "other";
@@ -671,19 +712,6 @@ export interface components {
             questionId: string;
             selectedOptionIds: string[];
             otherText?: string;
-        };
-        HomeDiscoverySynthesisDto: {
-            profile: string;
-            coreNeeds: string[];
-            meaningfulMoments: string[];
-            priorities: string[];
-            tensions: string[];
-            designPrinciples: string[];
-            experienceDirections: string[];
-            openQuestions: string[];
-            /** @enum {string} */
-            confidence: "LOW" | "MEDIUM" | "HIGH";
-            evidenceAnswerIds: string[];
         };
         HomeDiscoveryDto: {
             /** @enum {number} */
@@ -766,7 +794,7 @@ export interface components {
             /** Format: uuid */
             snapshotId: string;
             schemaVersion: number;
-            answers: components["schemas"]["ConfirmedKnownSiteHomeDnaDto"] | components["schemas"]["ConfirmedUnknownSiteHomeDnaDto"];
+            answers: (components["schemas"]["ConfirmedKnownSiteHomeDnaDto"] | components["schemas"]["ConfirmedUnknownSiteHomeDnaDto"]) | components["schemas"]["ConfirmedAdaptiveDiscoveryDto"];
             /** @enum {string} */
             projectStage: "READINESS" | "HOME_DNA_DRAFT" | "UNDERSTANDING_REVIEW" | "ANALYSIS_PENDING" | "ANALYSIS_RUNNING" | "LIGHT_RESULT_READY" | "OVERALL_CONFIRMED" | "CHANGE_DRAFT" | "CHANGE_PREVIEW" | "VERSION_GENERATING" | "VERSION_READY" | "PRIVATE_REVIEW" | "COMPLETED" | "PAUSED";
             optimisticVersion: number;
@@ -2741,6 +2769,119 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HomeDiscoveryDto"];
+                };
+            };
+            /** @description Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST. */
+            400: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            422: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            /** @description An unexpected internal error occurred and uses INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "INTERNAL_ERROR",
+                     *         "message": "Đã xảy ra lỗi hệ thống.",
+                     *         "requestId": "req_01JZ8F4AJQK0P7GJABCD123456"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiErrorResponseDto"] & {
+                        error: {
+                            /** @enum {string} */
+                            code: "INTERNAL_ERROR";
+                        };
+                    };
+                };
+            };
+        };
+    };
+    confirmProjectDiscoveryV1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmUnderstandingRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    /** @description Correlation identifier for this HTTP response. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfirmedUnderstandingDto"];
                 };
             };
             /** @description Syntactically malformed HTTP input, including invalid JSON, uses BAD_REQUEST. */

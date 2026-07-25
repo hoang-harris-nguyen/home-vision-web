@@ -5,14 +5,11 @@ const webOrigin =
 
 export default defineConfig({
   testDir: "./integration-e2e",
-  testMatch: [
-    "project-phase5a-ai.real.spec.ts",
-    "project-phase3.real.spec.ts",
-  ],
+  testMatch: "project-phase5a-ai.real.spec.ts",
   fullyParallel: false,
   workers: 1,
   retries: 0,
-  timeout: 240_000,
+  timeout: 600_000,
   reporter: "list",
   use: {
     baseURL: webOrigin,

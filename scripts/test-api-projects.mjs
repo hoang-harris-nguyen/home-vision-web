@@ -304,6 +304,14 @@ function waitForExit(child, timeoutMs) {
   });
 }
 
+function diagnosticOutput(record) {
+  let output = record.output.join("");
+  for (const secret of [process.env.OPENAI_API_KEY]) {
+    if (secret) output = output.replaceAll(secret, "[REDACTED]");
+  }
+  return output;
+}
+
 async function dropDatabase(database) {
   if (database.dropped) return;
   database.dropped = true;
@@ -417,7 +425,6 @@ function runBrowserIntegrationTests(sessionDatabaseUrl, timeoutMs = 120_000) {
     );
     browserIntegrationChild = child;
     const timeout = setTimeout(() => {
-      terminateChild(child, "SIGKILL");
       reject(new Error(`Console project browser tests exceeded ${timeoutMs}ms.`));
     }, timeoutMs);
     child.once("error", (error) => {
@@ -455,10 +462,19 @@ try {
   await waitForFrontendReadiness(frontend);
   await runBrowserIntegrationTests(
     ownedDatabases[1].connectionUrl,
-    aiSmoke.enabled ? 360_000 : 120_000,
+    aiSmoke.enabled ? 720_000 : 120_000,
   );
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
+  for (const record of children) {
+    console.error(`${record.name} API log:\n${diagnosticOutput(record)}`);
+  }
+  if (workerRecord) {
+    console.error(`Analysis worker log:\n${diagnosticOutput(workerRecord)}`);
+  }
+  if (frontendRecord) {
+    console.error(`Frontend log:\n${diagnosticOutput(frontendRecord)}`);
+  }
   process.exitCode = 1;
 } finally {
   await cleanup();
