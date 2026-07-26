@@ -1,9 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getMarketingCopy } from "@/i18n/marketing-copy";
 import type { Locale } from "@/lib/i18n";
+import {
+  saveLocalePreference,
+  useLocalePreference,
+} from "@/lib/locale-preference";
 import styles from "./appearance-controls.module.css";
 
 type Theme = "light" | "dark";
@@ -12,15 +15,12 @@ const themeStorageKey = "home-vision-theme";
 
 type AppearanceControlsProps = {
   locale: Locale;
-  alternateHref: string;
 };
 
-export function AppearanceControls({
-  locale,
-  alternateHref,
-}: AppearanceControlsProps) {
+export function AppearanceControls({ locale }: AppearanceControlsProps) {
   const [theme, setTheme] = useState<Theme | null>(null);
-  const copy = getMarketingCopy(locale).controls;
+  const selectedLocale = useLocalePreference(locale);
+  const copy = getMarketingCopy(selectedLocale).controls;
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -35,8 +35,17 @@ export function AppearanceControls({
     const nextTheme: Theme = theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = nextTheme;
     document.documentElement.style.colorScheme = nextTheme;
-    localStorage.setItem(themeStorageKey, nextTheme);
+    try {
+      localStorage.setItem(themeStorageKey, nextTheme);
+    } catch {
+      // Keep the control usable when storage is unavailable.
+    }
     setTheme(nextTheme);
+  }
+
+  function toggleLocale() {
+    const nextLocale: Locale = selectedLocale === "vi" ? "en" : "vi";
+    saveLocalePreference(nextLocale);
   }
 
   const isDark = theme === "dark";
@@ -62,15 +71,15 @@ export function AppearanceControls({
           </svg>
         )}
       </button>
-      <Link
+      <button
         className={styles.languageLink}
-        href={alternateHref}
-        hrefLang={locale === "vi" ? "en" : "vi"}
+        type="button"
         aria-label={copy.switchLanguage}
         title={copy.switchLanguage}
+        onClick={toggleLocale}
       >
-        {locale === "vi" ? "EN" : "VI"}
-      </Link>
+        {selectedLocale === "vi" ? "EN" : "VI"}
+      </button>
     </div>
   );
 }

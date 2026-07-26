@@ -60,10 +60,7 @@ export function ProjectFlowShell({
           ) : null}
           {!projectHref ? continueLater : null}
           {headerActions}
-          <AppearanceControls
-            locale={lang === "en" ? "en" : "vi"}
-            alternateHref={lang === "en" ? "/" : "/en"}
-          />
+          <AppearanceControls locale={lang === "en" ? "en" : "vi"} />
           <AuthSessionControls locale={lang === "en" ? "en" : "vi"} />
         </div>
       </header>

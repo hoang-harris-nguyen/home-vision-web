@@ -11,7 +11,7 @@ describe("AppearanceControls", () => {
   });
 
   it("toggles and persists the explicit theme", () => {
-    render(<AppearanceControls locale="vi" alternateHref="/en" />);
+    render(<AppearanceControls locale="vi" />);
 
     fireEvent.click(
       screen.getByRole("button", { name: "Chuyển sang giao diện tối" }),
@@ -21,13 +21,16 @@ describe("AppearanceControls", () => {
     expect(localStorage.getItem("home-vision-theme")).toBe("dark");
   });
 
-  it("exposes the alternate language as a real link", () => {
-    render(<AppearanceControls locale="en" alternateHref="/" />);
+  it("persists language without navigating away", () => {
+    window.history.pushState({}, "", "/get-started?step=2");
+    render(<AppearanceControls locale="vi" />);
 
-    const link = screen.getByRole("link", {
-      name: "Chuyển sang tiếng Việt",
-    });
-    expect(link).toHaveProperty("pathname", "/");
-    expect(link.getAttribute("hreflang")).toBe("vi");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Switch to English" }),
+    );
+
+    expect(window.location.pathname).toBe("/get-started");
+    expect(window.location.search).toBe("?step=2");
+    expect(localStorage.getItem("home-vision-locale")).toBe("en");
   });
 });

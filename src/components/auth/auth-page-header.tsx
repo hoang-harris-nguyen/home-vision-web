@@ -6,6 +6,6 @@ import styles from "./auth-page-header.module.css";
 export function AuthPageHeader() {
   return <header className={styles.header}>
     <Link href="/" aria-label="Home Vision"><Image src="/brand/home-vision-logo-horizontal.svg" alt="Home Vision" width={180} height={56} priority /></Link>
-        <AppearanceControls locale="vi" alternateHref="/en" />
+        <AppearanceControls locale="vi" />
   </header>;
 }
