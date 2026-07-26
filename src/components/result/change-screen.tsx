@@ -28,7 +28,16 @@ const presets = [
   ],
 ] as const;
 export function ChangeScreen({ projectId }: { projectId: string }) {
-  const { state, dispatch } = useFlow3();
+  const {
+    state,
+    dispatch,
+    remote,
+    changeError,
+    changeStatus,
+    previewChange,
+    confirmChange,
+    refreshAnalysis,
+  } = useFlow3();
   const [selection, setSelection] = useState<
     "storage" | "living" | "bedroom" | "custom" | ""
   >("");
@@ -37,6 +46,15 @@ export function ChangeScreen({ projectId }: { projectId: string }) {
   const headingRef = useSurfaceFocus(preview?.id ?? "change-request");
   function submitPreview() {
     if (!selection || (selection === "custom" && !custom.trim())) return;
+    const request =
+      selection === "custom"
+        ? custom.trim()
+        : presets.find(([value]) => value === selection)?.[2];
+    if (!request) return;
+    if (remote) {
+      void previewChange(request);
+      return;
+    }
     dispatch({
       type: "PREVIEW_CHANGE",
       preview: classifyChange(
@@ -47,9 +65,66 @@ export function ChangeScreen({ projectId }: { projectId: string }) {
       ),
     });
   }
+  if (state.stage === "VERSION_GENERATING") {
+    return (
+      <Flow3Shell projectId={projectId} currentStage={3}>
+        <header className={styles.intro}>
+          <p className={styles.eyebrow}>
+            {viRuntimeCopy["components_result_changeScreen.copy033"]}
+          </p>
+          <h1>{viRuntimeCopy["components_result_changeScreen.copy034"]}</h1>
+          <p>{viRuntimeCopy["components_result_changeScreen.copy035"]}</p>
+        </header>
+        <div
+          className={styles.notice}
+          role="status"
+          aria-label={viRuntimeCopy["components_result_changeScreen.copy036"]}
+        >
+          {viRuntimeCopy["components_result_changeScreen.copy037"]}
+        </div>
+        <div className={styles.actions}>
+          <button
+            className={styles.secondary}
+            type="button"
+            disabled={changeStatus === "loading"}
+            onClick={() => void refreshAnalysis()}
+          >
+            {viRuntimeCopy["components_result_changeScreen.copy038"]}
+          </button>
+        </div>
+      </Flow3Shell>
+    );
+  }
+  if (state.stage === "VERSION_READY" && !preview) {
+    return (
+      <Flow3Shell projectId={projectId} currentStage={3}>
+        <header className={styles.intro}>
+          <p className={styles.eyebrow}>
+            {viRuntimeCopy["components_result_changeScreen.copy039"]}
+          </p>
+          <h1>{viRuntimeCopy["components_result_changeScreen.copy040"]}</h1>
+          <p>{viRuntimeCopy["components_result_changeScreen.copy041"]}</p>
+        </header>
+        <div className={styles.actions}>
+          <Link
+            className={styles.primary}
+            href={`/projects/${projectId}/versions`}
+          >
+            {viRuntimeCopy["components_result_changeScreen.copy022"]}
+          </Link>
+        </div>
+      </Flow3Shell>
+    );
+  }
   if (preview) {
     const foundational = preview.scope === "FOUNDATIONAL";
     const v2Exists = state.versions.length > 1;
+    const scopeLabel =
+      preview.scope === "SMALL"
+        ? viRuntimeCopy["components_result_changeScreen.copy001"]
+        : preview.scope === "MEDIUM"
+          ? viRuntimeCopy["components_result_changeScreen.copy004"]
+          : viRuntimeCopy["components_result_changeScreen.copy007"];
     return (
       <Flow3Shell projectId={projectId} currentStage={3}>
         <header className={styles.intro}>
@@ -60,10 +135,7 @@ export function ChangeScreen({ projectId }: { projectId: string }) {
             {preview.changed[0]}
           </h1>
           <p>
-            {viRuntimeCopy["components_result_changeScreen.copy011"]}
-            <strong>{preview.scope}</strong>
-            {viRuntimeCopy["components_result_changeScreen.copy012"]}
-            {preview.reasonCode}
+            <strong>{scopeLabel}</strong>
           </p>
         </header>
         <div className={styles.impactGrid}>
@@ -123,7 +195,7 @@ export function ChangeScreen({ projectId }: { projectId: string }) {
             >
               {viRuntimeCopy["components_result_changeScreen.copy021"]}
             </Link>
-          ) : v2Exists ? (
+          ) : !remote && v2Exists ? (
             <Link
               className={styles.primary}
               href={`/projects/${projectId}/versions`}
@@ -134,12 +206,18 @@ export function ChangeScreen({ projectId }: { projectId: string }) {
             <button
               className={styles.primary}
               type="button"
-              onClick={() => dispatch({ type: "CREATE_VERSION" })}
+              disabled={changeStatus === "loading"}
+              onClick={() =>
+                remote
+                  ? void confirmChange()
+                  : dispatch({ type: "CREATE_VERSION" })
+              }
             >
               {viRuntimeCopy["components_result_changeScreen.copy023"]}
             </button>
           )}
         </div>
+        {changeError ? <p role="alert">{changeError.message}</p> : null}
       </Flow3Shell>
     );
   }
@@ -209,13 +287,18 @@ export function ChangeScreen({ projectId }: { projectId: string }) {
       <div className={styles.actions}>
         <button
           className={styles.primary}
-          disabled={!selection || (selection === "custom" && !custom.trim())}
+          disabled={
+            changeStatus === "loading" ||
+            !selection ||
+            (selection === "custom" && !custom.trim())
+          }
           type="button"
           onClick={submitPreview}
         >
           {viRuntimeCopy["components_result_changeScreen.copy032"]}
         </button>
       </div>
+      {changeError ? <p role="alert">{changeError.message}</p> : null}
     </Flow3Shell>
   );
 }

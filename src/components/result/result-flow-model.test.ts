@@ -99,6 +99,19 @@ describe("Flow 3 deterministic model", () => {
     expect(unchanged.versions).toHaveLength(1);
   });
 
+  it("clears a proposal hydrated from the canonical project state", () => {
+    const state = {
+      ...createInitialFlow3State("demo-townhouse"),
+      stage: "OVERALL_CONFIRMED" as const,
+      changePreview: classifyChange("bedroom"),
+    };
+
+    const cleared = flow3Reducer(state, { type: "CLEAR_CHANGE" });
+
+    expect(cleared.changePreview).toBeNull();
+    expect(cleared.stage).toBe("OVERALL_CONFIRMED");
+  });
+
   it("records one bounded private response against the reviewed version", () => {
     const initial = createOverallConfirmed();
     const preview = classifyChange("storage");
@@ -201,12 +214,12 @@ describe("Flow 3 deterministic model", () => {
       value: "CONFIRMED",
     });
     expect(getCanonicalFlow3Route(overallConfirmed)).toBe(
-      "/projects/demo-townhouse/results",
+      "/projects/demo-townhouse/changes",
     );
     expect(overallConfirmed.pausedResumeTarget).toBeNull();
     expect(
       isFlow3RouteAllowed(overallConfirmed, "/projects/demo-townhouse/changes"),
-    ).toBe(false);
+    ).toBe(true);
     expect(
       isFlow3RouteAllowed(overallConfirmed, "/projects/demo-townhouse/results"),
     ).toBe(true);

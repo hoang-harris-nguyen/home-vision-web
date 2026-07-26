@@ -64,58 +64,38 @@ test("restores V1 as immutable V3 through the real API and UI", async ({
     .split("/")
     .at(-1)!;
 
-  const session = await apiRequest(page, "/auth/session");
-  expect(session.status).toBe(200);
-  const csrfToken = (session.body as { csrfToken: string }).csrfToken;
-  const initial = await apiRequest(page, `/projects/${projectId}`);
-  expect(initial.status).toBe(200);
-  const expectedVersion = (
-    initial.body as { project: { optimisticVersion: number } }
-  ).project.optimisticVersion;
+  await page.goto(`/projects/${projectId}/changes`);
+  await page.getByRole("radio", { name: /Thêm một phòng ngủ/ }).click();
+  await page.getByRole("button", { name: "Xem phạm vi và tác động" }).click();
+  await expect(
+    page.getByText("Không tạo phiên bản và không dùng quota."),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Xác nhận và tạo phiên bản mới" }),
+  ).toHaveCount(0);
 
-  const proposal = await apiRequest(
-    page,
-    `/projects/${projectId}/change-proposals`,
-    {
-      method: "POST",
-      csrfToken,
-      body: {
-        expectedVersion,
-        request: "Ưu tiên thêm ánh sáng tự nhiên",
-      },
-    },
-  );
-  expect(proposal.status).toBe(201);
-  const preview = proposal.body as { id: string; previewVersion: string };
-  const afterProposal = await apiRequest(page, `/projects/${projectId}`);
-  const confirmVersion = (
-    afterProposal.body as { project: { optimisticVersion: number } }
-  ).project.optimisticVersion;
-  const job = await apiRequest(
-    page,
-    `/projects/${projectId}/changes/${preview.id}/confirm`,
-    {
-      method: "POST",
-      csrfToken,
-      idempotencyKey: `phase5c3-change-${testInfo.project.name}`,
-      body: {
-        expectedVersion: confirmVersion,
-        previewVersion: preview.previewVersion,
-      },
-    },
-  );
-  expect(job.status).toBe(202);
-  const jobId = (job.body as { id: string }).id;
-  await expect
-    .poll(
-      async () =>
-        ((await apiRequest(page, `/jobs/${jobId}`)).body as { status: string })
-          .status,
-      { timeout: 20_000 },
-    )
-    .toBe("SUCCEEDED");
+  await page.getByRole("button", { name: "Sửa yêu cầu" }).click();
+  await page.getByRole("radio", { name: /Tăng lưu trữ ở bếp/ }).click();
+  await page.getByRole("button", { name: "Xem phạm vi và tác động" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Tăng lưu trữ ở bếp" }),
+  ).toBeVisible();
+  await expect(page.getByText("SMALL", { exact: true })).toHaveCount(0);
 
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Tăng lưu trữ ở bếp" }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Xác nhận và tạo phiên bản mới" })
+    .click();
+  await expect(page).toHaveURL(/\/results$/, { timeout: 20_000 });
+  await page
+    .getByRole("radio", { name: "Có, tôi thấy điều cần trao đổi" })
+    .click();
+  await page.getByRole("radio", { name: "Đúng hướng để tiếp tục" }).click();
   await page.goto(`/projects/${projectId}/versions`);
+
   await expect(
     page.getByRole("heading", {
       name: "Xem lại các phiên bản của ngôi nhà",

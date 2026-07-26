@@ -292,9 +292,9 @@ export const viRuntimeCopy = {
   "components_result_changeScreen.copy009":
     "Thay đổi chương trình không gian và khả năng bố trí.",
   "components_result_changeScreen.copy010":
-    "Impact preview · Chưa tạo phiên bản",
-  "components_result_changeScreen.copy011": "Phân loại: ",
-  "components_result_changeScreen.copy012": " · Lý do: ",
+    "Xem trước tác động · Chưa tạo phiên bản",
+  "components_result_changeScreen.copy011": "Mức thay đổi",
+  "components_result_changeScreen.copy012": "Lý do phân loại",
   "components_result_changeScreen.copy013": "Sẽ thay đổi",
   "components_result_changeScreen.copy014": "Giữ nguyên",
   "components_result_changeScreen.copy015": "Tác động và chưa chắc",
@@ -302,14 +302,14 @@ export const viRuntimeCopy = {
     "Không tạo phiên bản và không dùng quota.",
   "components_result_changeScreen.copy017": "Cần mở lại: ",
   "components_result_changeScreen.copy018":
-    ". V1 cùng lịch sử quyết định được giữ nguyên.",
+    ". Các phiên bản và quyết định trước đó vẫn được giữ nguyên.",
   "components_result_changeScreen.copy019":
-    "Chỉ ghi nhận một lượt thay đổi thành công sau khi V2 được tạo. Preview này chưa dùng quota.",
+    "Chỉ ghi nhận một lượt thay đổi thành công sau khi phiên bản mới được tạo. Bước xem trước này chưa dùng lượt.",
   "components_result_changeScreen.copy020": "Sửa yêu cầu",
   "components_result_changeScreen.copy021": "Mở lại Home DNA",
-  "components_result_changeScreen.copy022": "So sánh V1 và V2",
-  "components_result_changeScreen.copy023": "Xác nhận và tạo V2",
-  "components_result_changeScreen.copy024": "Controlled change · Một vòng thử",
+  "components_result_changeScreen.copy022": "Xem và so sánh các phiên bản",
+  "components_result_changeScreen.copy023": "Xác nhận và tạo phiên bản mới",
+  "components_result_changeScreen.copy024": "Một vòng thay đổi có kiểm soát",
   "components_result_changeScreen.copy025":
     "Bạn muốn kiểm tra điều gì mà không làm mất quyết định trước?",
   "components_result_changeScreen.copy026":
@@ -318,9 +318,21 @@ export const viRuntimeCopy = {
   "components_result_changeScreen.copy028": "Cần phân loại",
   "components_result_changeScreen.copy029": "Mô tả theo cách của bạn",
   "components_result_changeScreen.copy030":
-    "Fixture phân loại custom là MEDIUM, không giả vờ hiểu bằng AI.",
+    "Mô tả ngắn điều bạn muốn thay đổi; Home Vision sẽ kiểm tra phạm vi trước.",
   "components_result_changeScreen.copy031": "Thay đổi muốn kiểm tra",
   "components_result_changeScreen.copy032": "Xem phạm vi và tác động",
+  "components_result_changeScreen.copy033": "Đang xử lý thay đổi đã xác nhận",
+  "components_result_changeScreen.copy034": "Đang tạo phiên bản mới",
+  "components_result_changeScreen.copy035":
+    "Home Vision đang áp dụng đúng phạm vi bạn đã duyệt và giữ lại các quyết định còn hiệu lực.",
+  "components_result_changeScreen.copy036": "Tiến độ tạo phiên bản",
+  "components_result_changeScreen.copy037":
+    "Đang tạo phiên bản mới. Bạn có thể ở lại trang này hoặc quay lại sau.",
+  "components_result_changeScreen.copy038": "Làm mới trạng thái",
+  "components_result_changeScreen.copy039": "Phiên bản mới đã sẵn sàng",
+  "components_result_changeScreen.copy040": "Thay đổi đã được áp dụng",
+  "components_result_changeScreen.copy041":
+    "Phiên bản trước vẫn được giữ nguyên để bạn xem lại và so sánh.",
   "components_result_conceptDiagram.copy001": "Không theo tỷ lệ",
   "components_result_conceptDiagram.copy002":
     "Sơ đồ zoning concept của gia đình",

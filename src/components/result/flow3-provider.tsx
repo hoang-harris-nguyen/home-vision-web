@@ -38,31 +38,41 @@ export type AnalysisUiError = {
 type Flow3ContextValue = {
   state: Flow3State;
   dispatch: (action: Flow3Action) => void;
+  remote: boolean;
   hydrated: boolean;
   remoteStatus: "idle" | "loading" | "ready" | "error";
   analysisError: AnalysisUiError | null;
   decisionError: AnalysisUiError | null;
   decisionStatus: "idle" | "loading";
+  changeError: AnalysisUiError | null;
+  changeStatus: "idle" | "loading";
   startAnalysis: () => Promise<void>;
   refreshAnalysis: () => Promise<void>;
   recordAha: (value: "YES_NEW_DECISION" | "NO_NEW_VALUE") => Promise<void>;
   confirmOverall: (value: "CONFIRMED" | "PAUSED") => Promise<void>;
+  previewChange: (request: string) => Promise<void>;
+  confirmChange: () => Promise<void>;
 };
 
 const Flow3Context = createContext<Flow3ContextValue | null>(null);
 
 function analysisStep(step: Job["step"]): 0 | 1 | 2 {
   if (step === "CHECKING_CONFLICTS") return 1;
-  if (["CHECKING_BOUNDARIES", "GENERATING_VERSION", "COMPLETED"].includes(step)) {
+  if (
+    ["CHECKING_BOUNDARIES", "GENERATING_VERSION", "COMPLETED"].includes(step)
+  ) {
     return 2;
   }
   return 0;
 }
 
-function analysisStatus(status: Job["status"]): Flow3State["analysis"]["status"] {
+function analysisStatus(
+  status: Job["status"],
+): Flow3State["analysis"]["status"] {
   if (status === "SUCCEEDED") return "SUCCEEDED";
   if (["FAILED", "CANCELLED"].includes(status)) return "FAILED";
-  if (["LEASED", "RUNNING", "RETRY_SCHEDULED"].includes(status)) return "RUNNING";
+  if (["LEASED", "RUNNING", "RETRY_SCHEDULED"].includes(status))
+    return "RUNNING";
   return "PENDING";
 }
 
@@ -96,22 +106,34 @@ export function Flow3Provider({
 }) {
   const [state, setState] = useState(() => createInitialFlow3State(projectId));
   const [hydrated, setHydrated] = useState(false);
-  const [remoteStatus, setRemoteStatus] = useState<Flow3ContextValue["remoteStatus"]>(
-    remote ? "loading" : "idle",
+  const [remoteStatus, setRemoteStatus] = useState<
+    Flow3ContextValue["remoteStatus"]
+  >(remote ? "loading" : "idle");
+  const [analysisError, setAnalysisError] = useState<AnalysisUiError | null>(
+    null,
   );
-  const [analysisError, setAnalysisError] = useState<AnalysisUiError | null>(null);
-  const [decisionError, setDecisionError] = useState<AnalysisUiError | null>(null);
+  const [decisionError, setDecisionError] = useState<AnalysisUiError | null>(
+    null,
+  );
   const [decisionStatus, setDecisionStatus] = useState<"idle" | "loading">(
     "idle",
   );
+  const [changeError, setChangeError] = useState<AnalysisUiError | null>(null);
+  const [changeStatus, setChangeStatus] = useState<"idle" | "loading">("idle");
   const expectedVersion = useRef(0);
   const confirmedSnapshotId = useRef<string | null>(null);
 
   const applyJob = useCallback((job: Job) => {
+    const change = job.type === "CHANGE_GENERATION";
     setState((current) => ({
       ...current,
-      stage:
-        job.status === "SUCCEEDED"
+      stage: change
+        ? job.status === "SUCCEEDED"
+          ? "VERSION_READY"
+          : ["FAILED", "CANCELLED"].includes(job.status)
+            ? "OVERALL_CONFIRMED"
+            : "VERSION_GENERATING"
+        : job.status === "SUCCEEDED"
           ? "LIGHT_RESULT_READY"
           : ["FAILED", "CANCELLED"].includes(job.status)
             ? "ANALYSIS_PENDING"
@@ -124,19 +146,20 @@ export function Flow3Provider({
         currentStep: analysisStep(job.step),
       },
     }));
-    if (job.failure) {
-      setAnalysisError({
+    const error = job.failure
+      ? {
         message: job.failure.message,
         retryable: job.failure.isRetryable,
-      });
-    } else {
-      setAnalysisError(null);
-    }
+        }
+      : null;
+    if (change) setChangeError(error);
+    else setAnalysisError(error);
   }, []);
 
   const applyProject = useCallback((project: ProjectReadModel) => {
     expectedVersion.current = project.project.optimisticVersion;
-    confirmedSnapshotId.current = project.confirmedUnderstanding?.snapshotId ?? null;
+    confirmedSnapshotId.current =
+      project.confirmedUnderstanding?.snapshotId ?? null;
     setState((current) => {
       const activeJob = project.activeJob;
       const result = project.result;
@@ -173,26 +196,30 @@ export function Flow3Provider({
             ? { jobId: null, status: "SUCCEEDED", currentStep: 2 }
             : { jobId: null, status: "PENDING", currentStep: 0 },
         result: result ?? current.result,
-        aha: result?.ahaDecision ?? current.aha,
+        aha: result?.ahaDecision ?? null,
         overall:
           stage === "OVERALL_CONFIRMED"
             ? "CONFIRMED"
             : stage === "PAUSED"
               ? "PAUSED"
-              : current.overall,
+              : null,
         changePreview: project.activeChangeProposal,
         pausedResumeTarget: project.pausedResumeTarget,
         currentProjectVersionId:
-          project.project.currentProjectVersionId ?? current.currentProjectVersionId,
+          project.project.currentProjectVersionId ??
+          current.currentProjectVersionId,
       };
     });
-    if (project.activeJob?.failure) {
-      setAnalysisError({
+    const error = project.activeJob?.failure
+      ? {
         message: project.activeJob.failure.message,
         retryable: project.activeJob.failure.isRetryable,
-      });
+        }
+      : null;
+    if (project.activeJob?.type === "CHANGE_GENERATION") {
+      setChangeError(error);
     } else {
-      setAnalysisError(null);
+      setAnalysisError(error);
     }
   }, []);
 
@@ -237,7 +264,10 @@ export function Flow3Provider({
 
   useEffect(() => {
     if (remote || !hydrated) return;
-    sessionStorage.setItem(flow3StorageKey(projectId), serializeFlow3State(state));
+    sessionStorage.setItem(
+      flow3StorageKey(projectId),
+      serializeFlow3State(state),
+    );
   }, [hydrated, projectId, remote, state]);
 
   useEffect(() => {
@@ -255,18 +285,33 @@ export function Flow3Provider({
       void apiClient
         .getJob(jobId, { signal: controller.signal })
         .then(async (job) => {
-          if (job.status === "SUCCEEDED") await loadProject(controller.signal);
-          else applyJob(job);
+          if (["SUCCEEDED", "FAILED", "CANCELLED"].includes(job.status)) {
+            await loadProject(controller.signal);
+          } else applyJob(job);
         })
         .catch((error: unknown) => {
-          if (!controller.signal.aborted) setAnalysisError(uiError(error));
+          if (controller.signal.aborted) return;
+          if (state.stage === "VERSION_GENERATING")
+            setChangeError(uiError(error));
+          else setAnalysisError(uiError(error));
         });
     }, pollIntervalMs);
     return () => {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [apiClient, applyJob, hydrated, loadProject, pollIntervalMs, remote, state.analysis.jobId, state.analysis.status, state.analysis.currentStep]);
+  }, [
+    apiClient,
+    applyJob,
+    hydrated,
+    loadProject,
+    pollIntervalMs,
+    remote,
+    state.analysis.jobId,
+    state.analysis.status,
+    state.analysis.currentStep,
+    state.stage,
+  ]);
 
   const startAnalysis = useCallback(async () => {
     if (!remote) {
@@ -306,11 +351,14 @@ export function Flow3Provider({
 
   const refreshAnalysis = useCallback(async () => {
     if (!remote) {
-      setState((current) => flow3Reducer(current, { type: "ADVANCE_ANALYSIS" }));
+      setState((current) =>
+        flow3Reducer(current, { type: "ADVANCE_ANALYSIS" }),
+      );
       return;
     }
     setRemoteStatus("loading");
-    setAnalysisError(null);
+    if (state.stage === "VERSION_GENERATING") setChangeError(null);
+    else setAnalysisError(null);
     try {
       const jobId = state.analysis.jobId;
       if (jobId && ["PENDING", "RUNNING"].includes(state.analysis.status)) {
@@ -322,14 +370,80 @@ export function Flow3Provider({
       }
       setRemoteStatus("ready");
     } catch (error) {
-      setAnalysisError(uiError(error));
+      if (state.stage === "VERSION_GENERATING") setChangeError(uiError(error));
+      else setAnalysisError(uiError(error));
       setRemoteStatus("error");
     }
-  }, [apiClient, applyJob, loadProject, remote, state.analysis.jobId, state.analysis.status]);
+  }, [
+    apiClient,
+    applyJob,
+    loadProject,
+    remote,
+    state.analysis.jobId,
+    state.analysis.status,
+    state.stage,
+  ]);
 
   const ensureCsrfSession = useCallback(async () => {
     if (!apiClient.getCsrfToken()) await apiClient.getSession();
   }, [apiClient]);
+
+  const previewChange = useCallback(
+    async (request: string) => {
+      if (!remote) return;
+      setChangeStatus("loading");
+      setChangeError(null);
+      try {
+        await ensureCsrfSession();
+        await apiClient.createProjectChangeProposal(projectId, {
+          expectedVersion: expectedVersion.current,
+          request,
+        });
+        await loadProject();
+      } catch (error) {
+        setChangeError(uiError(error));
+      } finally {
+        setChangeStatus("idle");
+      }
+    },
+    [apiClient, ensureCsrfSession, loadProject, projectId, remote],
+  );
+
+  const confirmChange = useCallback(async () => {
+    const preview = state.changePreview;
+    if (!remote || !preview?.canConfirm) return;
+    setChangeStatus("loading");
+    setChangeError(null);
+    try {
+      await ensureCsrfSession();
+      const version = expectedVersion.current;
+      const job = await apiClient.confirmProjectChange(
+        projectId,
+        preview.id,
+        {
+          expectedVersion: version,
+          previewVersion: preview.previewVersion,
+        },
+        {
+          idempotencyKey: `change-${projectId}-${version}-${globalThis.crypto.randomUUID()}`,
+        },
+      );
+      if (job.status === "SUCCEEDED") await loadProject();
+      else applyJob(job);
+    } catch (error) {
+      setChangeError(uiError(error));
+    } finally {
+      setChangeStatus("idle");
+    }
+  }, [
+    apiClient,
+    applyJob,
+    ensureCsrfSession,
+    loadProject,
+    projectId,
+    remote,
+    state.changePreview,
+  ]);
 
   const recordAha = useCallback(
     async (value: "YES_NEW_DECISION" | "NO_NEW_VALUE") => {
@@ -355,7 +469,15 @@ export function Flow3Provider({
       } finally {
         setDecisionStatus("idle");
       }
-    }, [apiClient, ensureCsrfSession, loadProject, projectId, remote, state.currentProjectVersionId],
+    },
+    [
+      apiClient,
+      ensureCsrfSession,
+      loadProject,
+      projectId,
+      remote,
+      state.currentProjectVersionId,
+    ],
   );
 
   const confirmOverall = useCallback(
@@ -381,7 +503,8 @@ export function Flow3Provider({
       } finally {
         setDecisionStatus("idle");
       }
-    }, [apiClient, ensureCsrfSession, loadProject, projectId, remote, state.aha],
+    },
+    [apiClient, ensureCsrfSession, loadProject, projectId, remote, state.aha],
   );
 
   const dispatch = useCallback((action: Flow3Action) => {
@@ -392,20 +515,44 @@ export function Flow3Provider({
     () => ({
       state,
       dispatch,
+      remote,
       hydrated,
       remoteStatus,
       analysisError,
       decisionError,
       decisionStatus,
+      changeError,
+      changeStatus,
       startAnalysis,
       refreshAnalysis,
       recordAha,
       confirmOverall,
+      previewChange,
+      confirmChange,
     }),
-    [analysisError, confirmOverall, decisionError, decisionStatus, dispatch, hydrated, recordAha, refreshAnalysis, remoteStatus, startAnalysis, state],
+    [
+      analysisError,
+      changeError,
+      changeStatus,
+      confirmChange,
+      confirmOverall,
+      decisionError,
+      decisionStatus,
+      dispatch,
+      hydrated,
+      previewChange,
+      recordAha,
+      refreshAnalysis,
+      remote,
+      remoteStatus,
+      startAnalysis,
+      state,
+    ],
   );
 
-  return <Flow3Context.Provider value={value}>{children}</Flow3Context.Provider>;
+  return (
+    <Flow3Context.Provider value={value}>{children}</Flow3Context.Provider>
+  );
 }
 
 export function useFlow3(): Flow3ContextValue {

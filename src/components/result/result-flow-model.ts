@@ -38,6 +38,7 @@ export interface Flow3State {
     | "LIGHT_RESULT_READY"
     | "OVERALL_CONFIRMED"
     | "CHANGE_PREVIEW"
+    | "VERSION_GENERATING"
     | "VERSION_READY"
     | "PRIVATE_REVIEW"
     | "PAUSED"
@@ -310,8 +311,12 @@ export function flow3Reducer(
         changePreview: action.preview,
       };
     case "CLEAR_CHANGE":
-      if (state.stage !== "CHANGE_PREVIEW") return state;
-      return { ...state, changePreview: null };
+      if (!state.changePreview) return state;
+      return {
+        ...state,
+        stage: "OVERALL_CONFIRMED",
+        changePreview: null,
+      };
     case "CREATE_VERSION": {
       if (
         state.stage !== "CHANGE_PREVIEW" ||
@@ -404,8 +409,8 @@ export function getCanonicalFlow3Route(state: Flow3State): string {
         ? `${base}/results`
         : `${base}/analysis`;
     case "OVERALL_CONFIRMED":
-      return `${base}/results`;
     case "CHANGE_PREVIEW":
+    case "VERSION_GENERATING":
       return `${base}/changes`;
     case "VERSION_READY":
       return `${base}/versions`;
@@ -423,6 +428,8 @@ export function isFlow3RouteAllowed(
   // Keep the completed screen visible when it contains an explicit next-step CTA.
   // This avoids surprising navigation immediately after a radio/button action.
   if (state.stage === "LIGHT_RESULT_READY" && pathname === `${base}/analysis`)
+    return true;
+  if (state.stage === "OVERALL_CONFIRMED" && pathname === `${base}/results`)
     return true;
   if (state.stage === "VERSION_READY" && pathname === `${base}/changes`)
     return true;
