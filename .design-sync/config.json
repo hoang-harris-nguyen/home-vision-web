@@ -1,0 +1,9 @@
+{
+  "projectId": "57907bea-1cbb-4078-abd0-902b717ad505",
+  "pkg": "home-vision-web",
+  "globalName": "HomeVision",
+  "shape": "package",
+  "srcDir": "src",
+  "tsconfig": "tsconfig.json",
+  "cssEntry": "src/app/globals.css"
+}

@@ -1,0 +1,141 @@
+{
+  "globalName": "HomeVision",
+  "publicAssets": [
+    "brand/home-vision-logo-horizontal.svg",
+    "brand/home-vision-mark.svg",
+    "images/clarify-needs-before-townhouse-design-v2.webp",
+    "images/define-site-criteria-from-needs-v2.webp",
+    "images/home-vision-needs-brief-v2.webp",
+    "images/site-analysis-before-townhouse-design-v2.webp"
+  ],
+  "components": [
+    {
+      "name": "SelectField",
+      "group": "UI",
+      "module": "@/components/ui/select-field",
+      "export": "SelectField",
+      "summary": "Accessible custom select (listbox) with label, placeholder and controlled value.",
+      "dts": "export interface SelectFieldProps {\n  /** Id shared by the label and the listbox trigger. */\n  id: string;\n  /** Field label rendered above the control. */\n  label: string;\n  /** Text shown when no option is selected. */\n  placeholder: string;\n  /** Currently selected option code (empty string = none). */\n  value: string;\n  /** Available options as [code, displayName] tuples. */\n  options: readonly (readonly [string, string])[];\n  /** Marks the control invalid for validation styling. */\n  invalid?: boolean;\n  /** Called with the selected option code (or \"\" when cleared). */\n  onChange: (value: string) => void;\n}"
+    },
+    {
+      "name": "AppearanceControls",
+      "group": "UI",
+      "module": "@/components/ui/appearance-controls",
+      "export": "AppearanceControls",
+      "summary": "Theme (light/dark) and locale (vi/en) toggle pair persisted to localStorage.",
+      "dts": "export interface AppearanceControlsProps {\n  /** Active locale; controls label copy and the locale toggle default. */\n  locale: \"vi\" | \"en\";\n}"
+    },
+    {
+      "name": "MarketingHeader",
+      "group": "Marketing",
+      "module": "@/components/marketing/marketing-header",
+      "export": "MarketingHeader",
+      "summary": "Sticky marketing site header: brand mark, in-page nav, appearance controls, primary CTA.",
+      "dts": "import type { MarketingCopy } from \"./_marketing-copy\";\nexport interface MarketingHeaderProps {\n  /** Active locale; drives home href and localized labels. */\n  locale: \"vi\" | \"en\";\n  /** Localized marketing copy from getMarketingCopy(locale). */\n  copy: MarketingCopy;\n  /** Override for the primary \"get started\" href. */\n  entryHref?: string;\n}"
+    },
+    {
+      "name": "HeroSection",
+      "group": "Marketing",
+      "module": "@/components/marketing/hero-section",
+      "export": "HeroSection",
+      "summary": "Landing hero: eyebrow, headline, lead, dual CTAs and product illustration.",
+      "dts": "import type { MarketingCopy } from \"./_marketing-copy\";\nexport interface HeroSectionProps {\n  /** Active locale; drives CTA hrefs. */\n  locale: \"vi\" | \"en\";\n  /** Localized marketing copy from getMarketingCopy(locale). */\n  copy: MarketingCopy;\n  /** Override for the primary \"get started\" href. */\n  entryHref?: string;\n}"
+    },
+    {
+      "name": "ProblemSection",
+      "group": "Marketing",
+      "module": "@/components/marketing/problem-section",
+      "export": "ProblemSection",
+      "summary": "Problem framing: intro plus a list of tension rows (title + body).",
+      "dts": "import type { MarketingCopy } from \"./_marketing-copy\";\nexport interface ProblemSectionProps {\n  /** Localized marketing copy from getMarketingCopy(locale). */\n  copy: MarketingCopy;\n}"
+    },
+    {
+      "name": "ProcessSection",
+      "group": "Marketing",
+      "module": "@/components/marketing/process-section",
+      "export": "ProcessSection",
+      "summary": "\"How it works\" — statement column beside an ordered list of steps.",
+      "dts": "import type { MarketingCopy } from \"./_marketing-copy\";\nexport interface ProcessSectionProps {\n  /** Localized marketing copy from getMarketingCopy(locale). */\n  copy: MarketingCopy;\n}"
+    },
+    {
+      "name": "ProofSection",
+      "group": "Marketing",
+      "module": "@/components/marketing/proof-section",
+      "export": "ProofSection",
+      "summary": "Sample-brief proof block: eyebrow, title, intro and a bulleted list.",
+      "dts": "import type { MarketingCopy } from \"./_marketing-copy\";\nexport interface ProofSectionProps {\n  /** Localized marketing copy from getMarketingCopy(locale). */\n  copy: MarketingCopy;\n}"
+    },
+    {
+      "name": "ScopeSection",
+      "group": "Marketing",
+      "module": "@/components/marketing/scope-section",
+      "export": "ScopeSection",
+      "summary": "Scope explorer panel: intro plus a grid of scope items (title + body).",
+      "dts": "import type { MarketingCopy } from \"./_marketing-copy\";\nexport interface ScopeSectionProps {\n  /** Localized marketing copy from getMarketingCopy(locale). */\n  copy: MarketingCopy;\n}"
+    },
+    {
+      "name": "PathsSection",
+      "group": "Marketing",
+      "module": "@/components/marketing/paths-section",
+      "export": "PathsSection",
+      "summary": "Two-path comparison (known vs exploring) with supporting illustrations.",
+      "dts": "import type { MarketingCopy } from \"./_marketing-copy\";\nexport interface PathsSectionProps {\n  /** Localized marketing copy from getMarketingCopy(locale). */\n  copy: MarketingCopy;\n}"
+    },
+    {
+      "name": "FaqSection",
+      "group": "Marketing",
+      "module": "@/components/marketing/faq-section",
+      "export": "FaqSection",
+      "summary": "FAQ list rendered as native disclosure (details/summary) rows.",
+      "dts": "import type { MarketingCopy } from \"./_marketing-copy\";\nexport interface FaqSectionProps {\n  /** Localized marketing copy from getMarketingCopy(locale). */\n  copy: MarketingCopy;\n}"
+    },
+    {
+      "name": "ChangeSection",
+      "group": "Marketing",
+      "module": "@/components/marketing/change-section",
+      "export": "ChangeSection",
+      "summary": "Change-request illustration: a quoted request beside a details definition list.",
+      "dts": "import type { MarketingCopy } from \"./_marketing-copy\";\nexport interface ChangeSectionProps {\n  /** Localized marketing copy from getMarketingCopy(locale). */\n  copy: MarketingCopy;\n}"
+    },
+    {
+      "name": "FinalCtaSection",
+      "group": "Marketing",
+      "module": "@/components/marketing/final-cta-section",
+      "export": "FinalCtaSection",
+      "summary": "Closing CTA panel plus marketing footer.",
+      "dts": "import type { MarketingCopy } from \"./_marketing-copy\";\nexport interface FinalCtaSectionProps {\n  /** Active locale; drives home href. */\n  locale: \"vi\" | \"en\";\n  /** Localized marketing copy from getMarketingCopy(locale). */\n  copy: MarketingCopy;\n  /** Override for the primary \"get started\" href. */\n  entryHref?: string;\n}"
+    },
+    {
+      "name": "AuthPageHeader",
+      "group": "Structure",
+      "module": "@/components/auth/auth-page-header",
+      "export": "AuthPageHeader",
+      "summary": "Auth-flow header: brand logo link plus appearance controls.",
+      "dts": "export interface AuthPageHeaderProps {}"
+    },
+    {
+      "name": "ConsoleBrand",
+      "group": "Structure",
+      "module": "@/components/console/console-brand",
+      "export": "ConsoleBrand",
+      "summary": "Console brand lockup — the horizontal Home Vision logo linking home.",
+      "dts": "export interface ConsoleBrandProps {}"
+    },
+    {
+      "name": "ProjectStageRail",
+      "group": "Structure",
+      "module": "@/components/project-flow/project-stage-rail",
+      "export": "ProjectStageRail",
+      "summary": "Vertical stepper rail showing complete / current / upcoming project stages.",
+      "dts": "export type ProjectFlowStage = {\n  id: string;\n  label: string;\n  status: \"complete\" | \"current\" | \"upcoming\";\n  detail?: string;\n};\nexport interface ProjectStageRailProps {\n  /** Accessible label for the navigation rail. */\n  label: string;\n  /** Ordered stages to render. */\n  stages: ProjectFlowStage[];\n}"
+    },
+    {
+      "name": "ProjectReflectionPanel",
+      "group": "Structure",
+      "module": "@/components/project-flow/project-reflection-panel",
+      "export": "ProjectReflectionPanel",
+      "summary": "Collapsible aside panel for reflective guidance content.",
+      "dts": "import type { ReactNode } from \"react\";\nexport interface ProjectReflectionPanelProps {\n  /** Panel heading / toggle label. */\n  label: string;\n  /** Panel body revealed when expanded. */\n  children: ReactNode;\n}"
+    }
+  ]
+}
