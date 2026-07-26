@@ -998,3 +998,84 @@ describe('createApiClient project versions', () => {
     );
   });
 });
+
+describe('createApiClient controlled changes', () => {
+  const proposal = {
+    id: '60000000-0000-4000-8000-000000000001',
+    projectId: PROJECT_ID,
+    baseProjectVersionId: '40000000-0000-4000-8000-000000000001',
+    scope: 'SMALL',
+    reasonCode: 'BOUNDED_PREFERENCE_ADJUSTMENT',
+    changed: ['Tăng lưu trữ ở bếp'],
+    retained: ['Không gian chung yên tĩnh'],
+    impacts: ['Cần cân bằng diện tích lưu trữ và thao tác'],
+    uncertainties: [],
+    quotaEffect: 'CONSUME_ON_SUCCESS',
+    canConfirm: true,
+    rebriefGroups: [],
+    previewVersion: 'preview-version-1',
+    createdAt: '2026-07-26T04:00:00.000Z',
+  } as const;
+
+  it('creates a validated server-owned preview with CSRF', async () => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(sessionResponse())
+      .mockResolvedValueOnce(Response.json(proposal, { status: 201 }));
+    const client = clientFor(fetcher);
+    await client.getSession();
+
+    await expect(
+      client.createProjectChangeProposal(PROJECT_ID, {
+        expectedVersion: 9,
+        request: 'Tăng lưu trữ ở bếp',
+      }),
+    ).resolves.toEqual(proposal);
+    expect(fetcher).toHaveBeenNthCalledWith(
+      2,
+      `http://localhost:4000/api/v1/projects/${PROJECT_ID}/change-proposals`,
+      expect.objectContaining({
+        method: 'POST',
+        credentials: 'include',
+        headers: expect.objectContaining({
+          'X-CSRF-Token': 'csrf-project-token',
+        }),
+      }),
+    );
+  });
+
+  it('confirms the current preview with CSRF and idempotency', async () => {
+    const changeJob = {
+      ...ANALYSIS_JOB,
+      type: 'CHANGE_GENERATION',
+      step: 'GENERATING_VERSION',
+    } as const;
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(sessionResponse())
+      .mockResolvedValueOnce(Response.json(changeJob, { status: 202 }));
+    const client = clientFor(fetcher);
+    await client.getSession();
+
+    await expect(
+      client.confirmProjectChange(
+        PROJECT_ID,
+        proposal.id,
+        { expectedVersion: 10, previewVersion: proposal.previewVersion },
+        { idempotencyKey: 'confirm-change-1' },
+      ),
+    ).resolves.toEqual(changeJob);
+    expect(fetcher).toHaveBeenNthCalledWith(
+      2,
+      `http://localhost:4000/api/v1/projects/${PROJECT_ID}/changes/${proposal.id}/confirm`,
+      expect.objectContaining({
+        method: 'POST',
+        credentials: 'include',
+        headers: expect.objectContaining({
+          'Idempotency-Key': 'confirm-change-1',
+          'X-CSRF-Token': 'csrf-project-token',
+        }),
+      }),
+    );
+  });
+});

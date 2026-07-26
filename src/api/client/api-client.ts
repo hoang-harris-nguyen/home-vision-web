@@ -104,6 +104,21 @@ type ConfirmOverallBody =
   ConfirmOverallOperation["requestBody"]["content"]["application/json"];
 type ProjectStateMutation =
   ConfirmOverallOperation["responses"][200]["content"]["application/json"];
+type CreateChangeProposalOperation =
+  operations["createProjectChangeProposalV1"];
+type CreateChangeProposalId =
+  CreateChangeProposalOperation["parameters"]["path"]["projectId"];
+type CreateChangeProposalBody =
+  CreateChangeProposalOperation["requestBody"]["content"]["application/json"];
+type ChangeProposal =
+  CreateChangeProposalOperation["responses"][201]["content"]["application/json"];
+type ConfirmProjectChangeOperation = operations["confirmProjectChangeV1"];
+type ConfirmProjectChangePath =
+  ConfirmProjectChangeOperation["parameters"]["path"];
+type ConfirmProjectChangeBody =
+  ConfirmProjectChangeOperation["requestBody"]["content"]["application/json"];
+type ConfirmProjectChangeIdempotencyKey =
+  ConfirmProjectChangeOperation["parameters"]["header"]["Idempotency-Key"];
 type ListProjectVersionsOperation = operations["listProjectVersionsV1"];
 type ListProjectVersionsId =
   ListProjectVersionsOperation["parameters"]["path"]["projectId"];
@@ -561,6 +576,41 @@ function isResultFeedback(value: unknown): value is ResultFeedback {
       value.ahaDecision === "NO_NEW_VALUE") &&
     typeof value.recordedAt === "string" &&
     Number.isFinite(Date.parse(value.recordedAt))
+  );
+}
+
+function isChangeProposal(value: unknown): value is ChangeProposal {
+  return (
+    isRecord(value) &&
+    typeof value.id === "string" &&
+    typeof value.projectId === "string" &&
+    typeof value.baseProjectVersionId === "string" &&
+    ["SMALL", "MEDIUM", "FOUNDATIONAL"].includes(String(value.scope)) &&
+    [
+      "BOUNDED_PREFERENCE_ADJUSTMENT",
+      "LAYOUT_RELATIONSHIP_ADJUSTMENT",
+      "SPATIAL_PROGRAM_CHANGE",
+      "LOCKED_CONSTRAINT_CONFLICT",
+      "INSUFFICIENT_INFORMATION",
+      "OTHER_REVIEW_REQUIRED",
+    ].includes(String(value.reasonCode)) &&
+    isStringArray(value.changed) &&
+    isStringArray(value.retained) &&
+    isStringArray(value.impacts) &&
+    isStringArray(value.uncertainties) &&
+    ["CONSUME_ON_SUCCESS", "NO_QUOTA_FOR_REBRIEF"].includes(
+      String(value.quotaEffect),
+    ) &&
+    typeof value.canConfirm === "boolean" &&
+    Array.isArray(value.rebriefGroups) &&
+    value.rebriefGroups.every((group) =>
+      ["family", "lifestyle", "priorities", "site", "review"].includes(
+        String(group),
+      ),
+    ) &&
+    typeof value.previewVersion === "string" &&
+    typeof value.createdAt === "string" &&
+    Number.isFinite(Date.parse(value.createdAt))
   );
 }
 
@@ -1685,6 +1735,78 @@ export function createApiClient({
         sentRequestId,
         isProjectStateMutation,
       );
+    },
+
+    async createProjectChangeProposal(
+      projectId: CreateChangeProposalId,
+      body: CreateChangeProposalBody,
+      options: { signal?: AbortSignal } = {},
+    ): Promise<ChangeProposal> {
+      if (!csrfToken) {
+        throw new ApiRequestError(401, "Authentication required", {
+          requestId: createSafeRequestId(requestIdFactory),
+          code: "AUTHENTICATION_REQUIRED",
+        });
+      }
+      const sentRequestId = createSafeRequestId(requestIdFactory);
+      const response = await fetcher(
+        `${normalizedBaseUrl}/api/v1/projects/${encodeURIComponent(projectId)}/change-proposals`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+            "X-CSRF-Token": csrfToken,
+            "X-Request-Id": sentRequestId,
+          },
+          body: JSON.stringify(body),
+          signal: options.signal,
+        },
+      );
+      if (response.status === 401) csrfToken = undefined;
+      return readResultDecisionResponse(
+        response,
+        201,
+        sentRequestId,
+        isChangeProposal,
+      );
+    },
+
+    async confirmProjectChange(
+      projectId: ConfirmProjectChangePath["projectId"],
+      changeId: ConfirmProjectChangePath["changeId"],
+      body: ConfirmProjectChangeBody,
+      options: {
+        idempotencyKey: ConfirmProjectChangeIdempotencyKey;
+        signal?: AbortSignal;
+      },
+    ): Promise<JobResource> {
+      if (!csrfToken) {
+        throw new ApiRequestError(401, "Authentication required", {
+          requestId: createSafeRequestId(requestIdFactory),
+          code: "AUTHENTICATION_REQUIRED",
+        });
+      }
+      const sentRequestId = createSafeRequestId(requestIdFactory);
+      const response = await fetcher(
+        `${normalizedBaseUrl}/api/v1/projects/${encodeURIComponent(projectId)}/changes/${encodeURIComponent(changeId)}/confirm`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+            "Idempotency-Key": options.idempotencyKey,
+            "X-CSRF-Token": csrfToken,
+            "X-Request-Id": sentRequestId,
+          },
+          body: JSON.stringify(body),
+          signal: options.signal,
+        },
+      );
+      if (response.status === 401) csrfToken = undefined;
+      return readAnalysisJobResponse(response, 202, sentRequestId);
     },
 
     async listProjectVersions(
