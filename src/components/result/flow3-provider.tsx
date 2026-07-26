@@ -281,11 +281,15 @@ export function Flow3Provider({
       return;
     }
     const controller = new AbortController();
-    const timer = window.setTimeout(() => {
+    let inFlight = false;
+    const timer = window.setInterval(() => {
+      if (inFlight) return;
+      inFlight = true;
       void apiClient
         .getJob(jobId, { signal: controller.signal })
         .then(async (job) => {
           if (["SUCCEEDED", "FAILED", "CANCELLED"].includes(job.status)) {
+            window.clearInterval(timer);
             await loadProject(controller.signal);
           } else applyJob(job);
         })
@@ -294,10 +298,13 @@ export function Flow3Provider({
           if (state.stage === "VERSION_GENERATING")
             setChangeError(uiError(error));
           else setAnalysisError(uiError(error));
+        })
+        .finally(() => {
+          inFlight = false;
         });
     }, pollIntervalMs);
     return () => {
-      window.clearTimeout(timer);
+      window.clearInterval(timer);
       controller.abort();
     };
   }, [

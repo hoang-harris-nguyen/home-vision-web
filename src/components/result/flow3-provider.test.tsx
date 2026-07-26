@@ -99,11 +99,16 @@ const changeProposal = {
   createdAt: "2026-07-26T04:00:00.000Z",
 };
 
-function changeJob(status: "PENDING" | "SUCCEEDED" | "FAILED") {
+function changeJob(status: "PENDING" | "RUNNING" | "SUCCEEDED" | "FAILED") {
   return {
     ...job(status),
     type: "CHANGE_GENERATION" as const,
-    step: status === "PENDING" ? ("QUEUED" as const) : ("COMPLETED" as const),
+    step:
+      status === "PENDING"
+        ? ("QUEUED" as const)
+        : status === "RUNNING"
+          ? ("GENERATING_VERSION" as const)
+          : ("COMPLETED" as const),
   };
 }
 
@@ -397,7 +402,11 @@ describe("Flow3Provider", () => {
       getSession: vi.fn(),
       createProjectChangeProposal: vi.fn().mockResolvedValue(changeProposal),
       confirmProjectChange: vi.fn().mockResolvedValue(changeJob("PENDING")),
-      getJob: vi.fn().mockResolvedValue(changeJob("SUCCEEDED")),
+      getJob: vi
+        .fn()
+        .mockResolvedValueOnce(changeJob("RUNNING"))
+        .mockResolvedValueOnce(changeJob("RUNNING"))
+        .mockResolvedValueOnce(changeJob("SUCCEEDED")),
     } as unknown as ApiClient;
 
     render(
@@ -405,7 +414,7 @@ describe("Flow3Provider", () => {
         projectId={PROJECT_ID}
         remote
         apiClient={apiClient}
-        pollIntervalMs={60_000}
+        pollIntervalMs={1}
       >
         <Probe />
       </Flow3Provider>,
@@ -435,8 +444,8 @@ describe("Flow3Provider", () => {
       }),
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "refresh" }));
     expect(await screen.findByText("LIGHT_RESULT_READY")).toBeTruthy();
+    expect(apiClient.getJob).toHaveBeenCalledTimes(3);
     expect(screen.getByText("NO_AHA")).toBeTruthy();
     expect(screen.getByText("NO_OVERALL")).toBeTruthy();
     expect(screen.getByText("NO_CHANGE_PREVIEW")).toBeTruthy();

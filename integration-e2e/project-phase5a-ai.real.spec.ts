@@ -81,7 +81,7 @@ async function advance(page: Page, name: string) {
   expect(response.status(), await response.text()).toBe(200);
 }
 
-test("generates one synthetic result through the protected OpenAI worker", async ({
+test("generates analysis and a controlled change through the protected OpenAI worker", async ({
   page,
 }) => {
   const runtime = observeRuntimeFailures(page);
@@ -123,10 +123,7 @@ test("generates one synthetic result through the protected OpenAI worker", async
   expect(startedResponse.status()).toBe(202);
 
   const resultLink = page.getByRole("link", { name: "Xem kết quả" });
-  await expect(async () => {
-    await page.getByRole("button", { name: "Làm mới trạng thái" }).click();
-    await expect(resultLink).toBeVisible({ timeout: 1_000 });
-  }).toPass({ timeout: 240_000, intervals: [1_000, 2_000, 5_000] });
+  await expect(resultLink).toBeVisible({ timeout: 240_000 });
   await resultLink.click();
   await expect(
     page.getByRole("heading", {
@@ -146,6 +143,56 @@ test("generates one synthetic result through the protected OpenAI worker", async
       visibleResultText.includes(label),
     ),
   ).toBe(false);
+
+  await page
+    .getByRole("radio", { name: "Có, tôi thấy điều cần trao đổi" })
+    .click();
+  await page.getByRole("radio", { name: "Đúng hướng để tiếp tục" }).click();
+  const projectId = new URL(page.url()).pathname.split("/").at(-2)!;
+  await page.goto(`/projects/${projectId}/changes`);
+
+  await page.getByRole("radio", { name: /Tăng lưu trữ ở bếp/ }).click();
+  const previewed = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      /\/change-proposals$/.test(new URL(response.url()).pathname),
+  );
+  await page.getByRole("button", { name: "Xem phạm vi và tác động" }).click();
+  expect((await previewed).status()).toBe(201);
+  await expect(
+    page.getByRole("heading", { name: "Tăng lưu trữ ở bếp" }),
+  ).toBeVisible();
+
+  const confirmedChange = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      /\/changes\/[^/]+\/confirm$/.test(new URL(response.url()).pathname),
+  );
+  await page
+    .getByRole("button", { name: "Xác nhận và tạo phiên bản mới" })
+    .click();
+  expect((await confirmedChange).status()).toBe(202);
+  await expect(page).toHaveURL(/\/results$/, { timeout: 240_000 });
+
+  const newAha = page.getByRole("radio", {
+    name: "Có, tôi thấy điều cần trao đổi",
+  });
+  const newOverall = page.getByRole("radio", {
+    name: "Đúng hướng để tiếp tục",
+  });
+  await expect(newAha).toBeEnabled();
+  await expect(newAha).not.toBeChecked();
+  await expect(newOverall).toBeDisabled();
+  await expect(newOverall).not.toBeChecked();
+  await newAha.click();
+  await expect(newOverall).toBeEnabled();
+  await newOverall.click();
+
+  await page.goto(`/projects/${projectId}/versions`);
+  await expect(page.getByRole("article")).toHaveCount(2);
+  await expect(
+    page.getByRole("article").filter({ hasText: "Đang sử dụng" }),
+  ).toHaveCount(1);
   expect(runtime.failedApiResponses).toEqual([]);
   expect(runtime.consoleErrors).toEqual([]);
 });

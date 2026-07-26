@@ -75,6 +75,18 @@ test("restores V1 as immutable V3 through the real API and UI", async ({
   ).toHaveCount(0);
 
   await page.getByRole("button", { name: "Sửa yêu cầu" }).click();
+  await page
+    .getByRole("radio", { name: /Mở rộng không gian sinh hoạt chung/ })
+    .click();
+  await page.getByRole("button", { name: "Xem phạm vi và tác động" }).click();
+  await expect(
+    page.getByRole("heading", {
+      name: "Mở rộng không gian sinh hoạt chung",
+    }),
+  ).toBeVisible();
+  await expect(page.getByText("Trung bình", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Sửa yêu cầu" }).click();
   await page.getByRole("radio", { name: /Tăng lưu trữ ở bếp/ }).click();
   await page.getByRole("button", { name: "Xem phạm vi và tác động" }).click();
   await expect(
