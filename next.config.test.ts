@@ -9,7 +9,22 @@ describe("legacy route redirects", () => {
       expect.arrayContaining([
         {
           source: "/auth/dang-ky",
-          destination: "/auth/register",
+          destination: "/register",
+          permanent: true,
+        },
+        {
+          source: "/auth/register",
+          destination: "/register",
+          permanent: true,
+        },
+        {
+          source: "/auth/reset-password",
+          destination: "/reset-password",
+          permanent: true,
+        },
+        {
+          source: "/auth/verify-email",
+          destination: "/verify-email",
           permanent: true,
         },
         {
